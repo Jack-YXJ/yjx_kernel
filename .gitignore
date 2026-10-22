@@ -1,0 +1,19 @@
+# 临时探针与缓存
+.write_probe*
+.perm_probe*
+__pycache__/
+*.py[cod]
+.cache/
+
+# 密钥绝不入库
+.env
+.env.*
+*.key
+*_key.json
+auth.json
+
+# 大文件
+*.zip
+*.tar.xz
+*.ncu-rep
+backups/
