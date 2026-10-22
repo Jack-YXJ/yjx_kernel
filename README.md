@@ -84,7 +84,7 @@ nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name --format=csv
 - 停止原因：`prefix_checkpoint`（只验证链路闭环，**不做对比**，`run-scope.json` 里 `comparison: false`）
 - 经验库：4 张卡（Swish / GELU / ReLU / 一张「评测前核对候选身份」的元经验）
 - 预算：1000 万总账，已计 5,609,096，**剩 4,390,904**
-- 无实验进程在跑；GPU 0 有约 2.2 GB 占用但 0% 利用率（**按框架判定标准算「被占用」，不能直接启动**）
+- 无实验进程在跑；4 张卡全部空闲（`0%` / `4 MiB` / 无计算进程，2026-10-22 实测），可直接启动
 
 ---
 
