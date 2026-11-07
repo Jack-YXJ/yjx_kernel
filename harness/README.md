@@ -2,6 +2,8 @@
 
 实机适配补充：驱动580.105.08不支持CSV查询的minor_number字段；现在用同UUID的nvidia-smi XML读取真实设备号。CUDA初始化在只读/proc挂载下报Error304；独立namespace探针表明保留私有PID namespace的/proc可写即可初始化并计算单元素。生产worker仍禁网、只暴露单GPU，宿主依赖和输入均只读，未绑定宿主/proc。此修复不改变随机输入、正确性阈值或计时合同；完整GPU评测仍待实跑。
 
+compile实机适配：固定USER/LOGNAME为仅用于缓存命名的yjx-worker，不把它冒充真实登录身份；不挂载宿主passwd。只读提供ld.so.cache、alternatives和localtime三个运行依赖，与队友原执行器范围一致。小张量对照探针确认缺用户标识或ldconfig缓存分别使Inductor失败，两者补齐后compile输出通过；这不是完整KernelBench通过证明。
+
 已提供可执行代码与 CPU 单元测试。**尚未运行 GPU、Linux bwrap、torch.compile GPU 路径或付费模型；这些不能报告为通过。** Lead 负责同步到服务器、选择空闲单卡、接入模型并运行；Verifier 独立复核结果。防经验泄漏由 AgentDev 负责，本目录没有声称完成泄漏测试。最新接口和隔离边界见 `INTEGRATION.md`。
 
 ## 固定接口

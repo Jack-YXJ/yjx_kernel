@@ -61,6 +61,7 @@ def worker_environment(python_executable, gpu_uuid):
         "PYTHONDONTWRITEBYTECODE": "1", "PYTHONNOUSERSITE": "1", "PYTHONHASHSEED": "0",
         "PYTHONIOENCODING": "utf-8", "CUBLAS_WORKSPACE_CONFIG": ":4096:8", "OMP_NUM_THREADS": "1",
         "LANG": "C.UTF-8",
+        "USER": "yjx-worker", "LOGNAME": "yjx-worker",
     }
 
 
@@ -72,7 +73,8 @@ def _absolute(path):
 
 
 def build_command(*, bwrap, python_executable, prefixes, libraries, harness_files,
-                  source, contract, request_path, output_directory, gpu_nodes, environment):
+                  source, contract, request_path, output_directory, gpu_nodes, environment,
+                  runtime_paths=()):
     """Pure command builder (also tested with explicit synthetic path fixtures)."""
     bwrap, python_executable = _absolute(bwrap), _absolute(python_executable)
     output_directory = _absolute(output_directory)
@@ -103,6 +105,10 @@ def build_command(*, bwrap, python_executable, prefixes, libraries, harness_file
         mounts.append({"type": flag.removeprefix("--"), "source": host, "target": inside})
 
     for path in readonly:
+        mount("--ro-bind", path, path)
+    for path in runtime_paths:
+        if path not in ("/etc/ld.so.cache", "/etc/alternatives", "/etc/localtime"):
+            raise EvidenceError("Unsupported runtime identity/library path")
         mount("--ro-bind", path, path)
     # /bin and /sbin do not expose additional host trees.
     command += ["--symlink", "/usr/bin", "/bin", "--symlink", "/usr/sbin", "/sbin"]
@@ -162,7 +168,8 @@ def prepare(request, gpu):
         libraries=[p for p in ("/lib", "/lib64", "/lib32") if Path(p).exists()],
         harness_files=harness_files, source=Path(request["source"]).resolve(),
         contract=Path(request["contract"]).resolve(), request_path=request_path,
-        output_directory=directory, gpu_nodes=nodes, environment=environment)
+        output_directory=directory, gpu_nodes=nodes, environment=environment,
+        runtime_paths=[path for path in ("/etc/ld.so.cache", "/etc/alternatives", "/etc/localtime") if Path(path).exists()])
     manifest = {"mode": "linux_bwrap_empty_root", "bwrap": info, "command": command,
                 "mounts": mounts, "environment": environment, "gpu": gpu,
                 "network": "unshare-all; no network namespace sharing",

@@ -36,6 +36,22 @@ class SandboxCommandTests(unittest.TestCase):
         self.assertNotIn("/proc", readonly_remounts)
         self.assertNotIn("/proc", [mount["source"] for mount in mounts])
 
+    def test_compile_cache_identity_does_not_need_host_passwd(self):
+        environment = worker_environment('/usr/bin/python3', 'GPU-fixture')
+        self.assertEqual(environment['USER'], 'yjx-worker')
+        self.assertEqual(environment['LOGNAME'], 'yjx-worker')
+
+    def test_runtime_libraries_are_narrow_readonly_mounts(self):
+        arguments = self.arguments()
+        arguments['runtime_paths'] = ['/etc/ld.so.cache', '/etc/alternatives', '/etc/localtime']
+        _, mounts = build_command(**arguments)
+        runtime_mounts = [mount for mount in mounts if mount['source'].startswith('/etc/')]
+        self.assertEqual(len(runtime_mounts), 3)
+        self.assertTrue(all(mount['type'] == 'ro-bind' for mount in runtime_mounts))
+        arguments['runtime_paths'] = ['/etc']
+        with self.assertRaises(EvidenceError):
+            build_command(**arguments)
+
     def test_only_worker_output_and_its_shm_are_writable(self):
         arguments = self.arguments()
         _, mounts = build_command(**arguments)
