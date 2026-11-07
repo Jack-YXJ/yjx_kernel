@@ -156,20 +156,21 @@ def evaluate(*, reference, candidate=None, output, device, seed, config=DEFAULT_
             raise EvidenceError("Metadata git_commit does not match evaluator checkout")
         result["git_commit"] = revision
         result["harness_sha256"] = {p.name: sha256(p) for p in sorted(Path(__file__).parent.glob("*.py"))}
-        from .sandbox import require_bwrap
+        from .sandbox import require_bwrap, gpu_binding
         result["isolation"]["bwrap"] = require_bwrap()
         snapshot = subprocess.run(["nvidia-smi", "-i", str(device),
-                                   "--query-gpu=index,uuid,minor_number,name,memory.total,memory.used,utilization.gpu,driver_version",
+                                   "--query-gpu=index,uuid,name,memory.total,memory.used,utilization.gpu,driver_version",
                                    "--format=csv,noheader"], capture_output=True, text=True, check=True, timeout=20)
         if not snapshot.stdout.strip():
             raise EvidenceError("GPU identity/occupancy snapshot missing")
         result["gpu_snapshot_before"] = snapshot.stdout.strip()
-        gpu_rows = list(csv.reader(snapshot.stdout.strip().splitlines(), skipinitialspace=True))
-        if len(gpu_rows) != 1 or len(gpu_rows[0]) != 8 or int(gpu_rows[0][0]) != device:
-            raise EvidenceError("Ambiguous GPU identity snapshot")
-        gpu = {"index": device, "uuid": gpu_rows[0][1], "device_node": "/dev/nvidia" + str(int(gpu_rows[0][2]))}
-        if not gpu["uuid"].startswith("GPU-"):
-            raise EvidenceError("Only a full physical NVIDIA GPU is supported (no guessed MIG device mapping)")
+        identity = subprocess.run(["nvidia-smi", "-i", str(device), "-q", "-x"],
+                                  capture_output=True, text=True, check=True, timeout=20)
+        identity_path = directory / "gpu-identity.xml"
+        identity_path.write_text(identity.stdout, encoding="utf-8")
+        gpu = gpu_binding(snapshot.stdout, device, identity.stdout)
+        result["gpu_identity_xml_sha256"] = sha256(identity_path)
+        result["gpu_probe_commands"] = [snapshot.args, identity.args]
         result["gpu_binding"] = gpu
         # Copy trusted inputs before execution and verify after EVERY process.
         snapshots = {"reference": directory / "reference.py", "contract": directory / "contract.json"}

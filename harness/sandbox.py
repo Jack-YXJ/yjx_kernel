@@ -6,6 +6,7 @@ are evidence; Linux/GPU isolation must still be exercised on the target host.
 from __future__ import annotations
 
 import errno
+import csv
 import json
 import os
 import shutil
@@ -13,9 +14,30 @@ import socket
 import stat
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
 
 from .contract import EvidenceError
+
+
+def gpu_binding(snapshot, device, identity_xml):
+    rows = list(csv.reader(snapshot.strip().splitlines(), skipinitialspace=True))
+    if len(rows) != 1 or len(rows[0]) != 7 or rows[0][0] != str(device):
+        raise EvidenceError("Ambiguous GPU identity snapshot")
+    identifier = rows[0][1]
+    if not identifier.startswith("GPU-"):
+        raise EvidenceError("Only a full physical NVIDIA GPU is supported")
+    try:
+        devices = ET.fromstring(identity_xml).findall("gpu")
+    except ET.ParseError as error:
+        raise EvidenceError("Malformed NVIDIA XML identity") from error
+    if len(devices) != 1 or devices[0].findtext("uuid") != identifier:
+        raise EvidenceError("CSV and XML GPU identities disagree")
+    minor = devices[0].findtext("minor_number")
+    if minor is None or not minor.isdecimal():
+        raise EvidenceError("NVIDIA XML is missing a valid device minor number")
+    return {"index": device, "uuid": identifier, "device_node": "/dev/nvidia" + str(int(minor)),
+            "mapping_source": "nvidia-smi CSV identity plus XML minor_number"}
 
 
 def require_bwrap():
