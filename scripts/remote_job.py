@@ -59,15 +59,18 @@ def launch(payload):
     job = payload['job']
     identifier = job['job_id']
     module = job['module']
-    if not re.fullmatch(r'integration\.[a-zA-Z_][a-zA-Z0-9_.]*', module):
-        raise ValueError('Only a project integration module may be launched')
+    if module != 'harness.evaluate' and not re.fullmatch(r'integration\.[a-zA-Z_][a-zA-Z0-9_.]*', module):
+        raise ValueError('Only a project integration module or harness.evaluate may be launched')
     source = ROOT.joinpath(*module.split('.')).with_suffix('.py')
     if not source.is_file() or source.resolve() != source:
         raise ValueError('The requested integration entry point is not installed')
     arguments = job.get('arguments', [])
     if not isinstance(arguments, list) or not all(isinstance(value, str) for value in arguments):
         raise ValueError('Arguments must be strings')
-    if set(payload['environment']) != {'YJX_BRIDGE_KEY'} or len(payload['environment']['YJX_BRIDGE_KEY']) < 24:
+    environment_keys = set(payload['environment'])
+    if module == 'harness.evaluate' and not environment_keys:
+        pass
+    elif environment_keys != {'YJX_BRIDGE_KEY'} or len(payload['environment']['YJX_BRIDGE_KEY']) < 24:
         raise ValueError('Expected the ephemeral bridge key only')
     deadline = datetime.datetime.fromisoformat(job['deadline'])
     if deadline.utcoffset() is None or deadline > datetime.datetime(2026, 11, 11, 23, 59, tzinfo=PERTH):

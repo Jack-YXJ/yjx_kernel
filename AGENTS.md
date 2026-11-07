@@ -56,3 +56,5 @@ C0 独立、C1 成功经验、C2 成功与失败经验、C3 使用同一合格�
 用户 2026-11-08 补充：质量优先、无需节省推理 token，尽量少提问；用户预计11:00前不回复。已授权必要时使用其两张重置卡，但不得猜测卡密、读取 pass.txt 或虚报已使用。API $26 明确硬上限仍保留，除非用户明确调整金额。SSH 暂时断联由本地 scripts/connection_watch.py 每300秒重试，日志在 logs/reconnect.jsonl；此脚本只检查和重建 SSH 连接，不冒充能唤醒已退出的 Codex 或自动重启未知实验进程。
 
 用户随后要求当前小任务收尾后暂时暂停以关闭fast。恢复时保持标准速度：主会话由用户切换；子智能体遵循根会话service tier，不另请求fast/priority。内层agent/codex_backend.py显式设置service_tier=default、features.fast_mode=false、features.ultrafast_mode=false。不得以用户曾说token充足覆盖这条最新速度偏好。
+
+用户现已关闭Fast并恢复目标，明确授权Lead按子任务难度调整子智能体模型与思考强度，也允许保持继承值。当前原生接线与独立复核使用高思考强度；简单证据整理可用中等强度。此授权仅用于科研协作子智能体，不改变C0–C3必须一致的实验内层模型和参数。
