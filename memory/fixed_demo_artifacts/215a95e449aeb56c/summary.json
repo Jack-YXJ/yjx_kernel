@@ -1,0 +1,71 @@
+{
+  "kind": "CPU-only protocol verification; no model request or GPU measurement",
+  "time_utc": "2026-11-07T19:16:55.059426+00:00",
+  "command": [
+    "C:\\Users\\LanTF\\miniconda3\\python.exe",
+    "-B",
+    "-m",
+    "memory.fixed_demo"
+  ],
+  "cwd": "C:\\Users\\LanTF\\Documents\\ChatGPT\\Researching\\yjx_kernel",
+  "python": "3.11.13",
+  "git_commit": "63b746ee48c00138813b9a952fe19839dfdb8bc5",
+  "model": null,
+  "model_parameters": null,
+  "gpu": null,
+  "paid_llm_calls": 0,
+  "protocol_id": "sha256:8ea7820f4f7687fd051a6622c966110bebb12c8cb51b3fc80b3f685f4a502671",
+  "pool_id": "sha256:1060a65567a1868cb82c2a35a81bdac79329ea7d17437447a399ba9a11917271",
+  "snapshot_id": "sha256:51bd953531d20aa4484698b17edf2608ea5f8800370ea3f78a4a3329f831f621",
+  "seed": 17,
+  "tokenizer_id": "test-only/utf8-byte-symbols-v1",
+  "tokenizer_binding": {
+    "kind": "test",
+    "model_id": null,
+    "tokenizer_revision": "byte-symbols-v1",
+    "mapping_evidence": null,
+    "tokenizer_source": "memory/fixed_demo.py; one UTF-8 byte per test symbol",
+    "model_match_verified": false,
+    "registered_counter": false
+  },
+  "provider_input_token_equality_verified": false,
+  "paired_counts_equal": true,
+  "conditions": {
+    "C2": {
+      "selected_ids": [
+        "demo-a",
+        "demo-b"
+      ],
+      "whole_block_tokens": 4096,
+      "empty_padding_tokens": 2422,
+      "padding_token_delta": 1674,
+      "padding_standalone_tokens": 1674,
+      "padding_fraction": 0.40869140625,
+      "truncated_fields": 1
+    },
+    "C3": {
+      "selected_ids": [
+        "demo-b",
+        "demo-a"
+      ],
+      "whole_block_tokens": 4096,
+      "empty_padding_tokens": 2422,
+      "padding_token_delta": 1674,
+      "padding_standalone_tokens": 1674,
+      "padding_fraction": 0.40869140625,
+      "truncated_fields": 1
+    }
+  },
+  "source_sha256": {
+    "__init__.py": "fd4b90f4deef0fe355afd582bd1c4b825842facc73e0d217d90ef16e6f9d2e99",
+    "fixed_demo.py": "87a3ffef6c8dbe91016d51438d19d4395b4dd642dd1de9d4485972dbb5166663",
+    "fixed_length.py": "0a301fb5e7e57288017ed20679e2e9607b7c3e8a77d70be64a2e28d1a047bbe6",
+    "retrieval.py": "ecc9e87c8b4323a58a2d767b1e1e74a3b9c8c1017d5fbf92395fcb70115d7c7c",
+    "run_tests.py": "da30eb8d263060459f61c5bbfe54073f5e023d10d8d3544e0d3acf5f71482e03",
+    "schema.py": "e7112677c9e43c19c8bcd048b182dec9e2e93667cacb9ea3be9e059b6da5503d",
+    "store.py": "bc59f9a252933b4b6032657b3e05c68d1f6a37f681bc979afeb8426f7a784049"
+  },
+  "source_id": "215a95e449aeb56ce8e8b10180db3458084782f2c29e9115438eed8ceae5f6ca",
+  "actual_model_injections": 0,
+  "artifact_directory": "C:\\Users\\LanTF\\Documents\\ChatGPT\\Researching\\yjx_kernel\\memory\\fixed_demo_artifacts\\215a95e449aeb56c"
+}

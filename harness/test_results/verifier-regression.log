@@ -1,0 +1,40 @@
+test_actual_injection_must_equal_preparation (__main__.ReviewTests.test_actual_injection_must_equal_preparation) ... ok
+test_actual_torch_reduction_rejected (__main__.ReviewTests.test_actual_torch_reduction_rejected) ... ok
+test_builtin_shape_minmax_not_tensor_fallback (__main__.ReviewTests.test_builtin_shape_minmax_not_tensor_fallback) ... ok
+test_c3_mismatch_is_not_silently_injected (__main__.ReviewTests.test_c3_mismatch_is_not_silently_injected) ... ok
+test_c3_same_pool_and_exact_fixture_count (__main__.ReviewTests.test_c3_same_pool_and_exact_fixture_count) ... ok
+test_contract_input_counts_and_fresh_seeds (__main__.ReviewTests.test_contract_input_counts_and_fresh_seeds) ... ok
+test_empty_fast_p_is_missing_not_zero (__main__.ReviewTests.test_empty_fast_p_is_missing_not_zero) ... ok
+test_freeze_and_snapshot_detachment (__main__.ReviewTests.test_freeze_and_snapshot_detachment) ... ok
+test_gm_failure_one_is_not_fast_p_success (__main__.ReviewTests.test_gm_failure_one_is_not_fast_p_success) ... ok
+test_missing_measurement_not_converted_to_failure_one (__main__.ReviewTests.test_missing_measurement_not_converted_to_failure_one) ... ok
+test_mixed_evidence_ancestor_and_history_excluded (__main__.ReviewTests.test_mixed_evidence_ancestor_and_history_excluded) ... ok
+test_pending_task_not_converted_to_measured_failure (__main__.ReviewTests.test_pending_task_not_converted_to_measured_failure) ... ok
+test_price_maximum_and_round_up_units (__main__.ReviewTests.test_price_maximum_and_round_up_units) ... ok
+test_unknown_sources_and_current_shape_stay_excluded (__main__.ReviewTests.test_unknown_sources_and_current_shape_stay_excluded) ... ok
+test_zero_success_unit_cost_undefined (__main__.ReviewTests.test_zero_success_unit_cost_undefined) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.035s
+
+OK
+{
+  "cpu_unit_fixtures_only": true,
+  "started_at_utc": "2026-11-07T19:21:00.916198+00:00",
+  "finished_at_utc": "2026-11-07T19:21:00.954509+00:00",
+  "tests_run": 15,
+  "failures": [],
+  "errors": [],
+  "source_hashes": {
+    "memory/schema.py": "e7112677c9e43c19c8bcd048b182dec9e2e93667cacb9ea3be9e059b6da5503d",
+    "memory/store.py": "bc59f9a252933b4b6032657b3e05c68d1f6a37f681bc979afeb8426f7a784049",
+    "memory/retrieval.py": "ecc9e87c8b4323a58a2d767b1e1e74a3b9c8c1017d5fbf92395fcb70115d7c7c",
+    "harness/metrics.py": "f80abc129a260f04348d5bd792bd578617690f73c646ee4a4568307d460cbb1a",
+    "harness/static_check.py": "ca6cd0e41501b145edcf8da79ee31b49e700db03416d37913f9f218c9a491183",
+    "harness/cost.py": "cbf7fd4e63943da758bcf8c4b9a7e5c706050cb4f5d5a4d9ad67baadab843f65",
+    "harness/contract.py": "0ef855c4a988d762f6a530237550e5491bc4d5c60879a490e59ba383d3646f3f",
+    "harness/contract.json": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f",
+    "reviews/test_contract_review.py": "a016ef5b82c9866fcdd68c27d27b2d44e1974dffcfb2a80ca9a5329ce9f93751"
+  },
+  "sources_unchanged": true
+}

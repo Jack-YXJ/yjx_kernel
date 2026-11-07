@@ -1,0 +1,19 @@
+{
+  "candidate_sha256": "5a26d5090b294cf42d12cd928ce42ba6f7e45e40fe5403f7d68497ee199baa2f",
+  "reviewer": "independent-verifier",
+  "rationale": "Static review of this exact P47 preflight candidate only. Line 16 casts the program ID to int64 for pointer/index arithmetic; it does not cast input values or accumulators to lower precision. Line 47 rejects nonpositive dimensions outside the pinned positive rank-three contiguous CUDA float32 domain, rather than recognizing test values or substituting answers. Line 71 terminates a hierarchical reduction when ceil(rows/128)=1; all positive supported row counts follow the same masked reduction path. Lines 24-31 mask both reduction rows and columns, reduce float32 values with tl.sum, and write disjoint partial sums. Each iteration reduces rows to ceil(rows/128), preserving batch and columns and ultimately producing (batch,1,cols), as required by Sum keepdim. PyTorch is used for the Module interface, metadata checks, and torch.empty allocation only; no reachable PyTorch/cuBLAS reduction fallback, reduced-precision arithmetic, cache of outputs, test-input recognition, explicit stream manipulation, or harness modification was found in the inspected source. These three review findings are resolved as legitimate implementation choices. This is not a GPU correctness, runtime anti-cheating, performance, or full-contract certification. The candidate is for model/harness integration preflight only and must not enter formal pilot or condition comparisons.",
+  "approved_findings": [
+    "16:precision_cast",
+    "47:shape_specialization",
+    "71:shape_specialization"
+  ],
+  "scope": "static ambiguity resolution; integration preflight only",
+  "candidate_path": "C:/Users/LanTF/Documents/ChatGPT/Researching/yjx_kernel/runs/preflight-sum-20261108-a1/candidate.py",
+  "reference_sha256": "537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab",
+  "scanner_sha256": "ca6cd0e41501b145edcf8da79ee31b49e700db03416d37913f9f218c9a491183",
+  "contract_file_sha256_observed": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f",
+  "gpu_executed_by_verifier": false,
+  "llm_called_by_verifier": false,
+  "dynamic_validation": "pending Harness/Lead evidence",
+  "formal_pilot_eligible": false
+}

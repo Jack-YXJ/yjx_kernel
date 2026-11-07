@@ -1,0 +1,87 @@
+{
+  "scope": "Independent CPU checks only; no GPU, LLM, or benchmark certification",
+  "contract_suite": {
+    "tool_output_id": "e2aa6c",
+    "command": "C:/Users/LanTF/miniconda3/python.exe -B reviews/test_contract_review.py",
+    "cwd": "C:/Users/LanTF/Documents/ChatGPT/Researching/yjx_kernel",
+    "started_at_utc": "2026-11-07T19:24:37.886022+00:00",
+    "finished_at_utc": "2026-11-07T19:24:37.919438+00:00",
+    "tests_run": 15,
+    "passed": 15,
+    "failed": 0,
+    "errors": 0,
+    "elapsed_seconds_reported_by_unittest": 0.031,
+    "exit_code": 0,
+    "source_hashes": {
+      "memory/schema.py": "e7112677c9e43c19c8bcd048b182dec9e2e93667cacb9ea3be9e059b6da5503d",
+      "memory/store.py": "bc59f9a252933b4b6032657b3e05c68d1f6a37f681bc979afeb8426f7a784049",
+      "memory/retrieval.py": "ecc9e87c8b4323a58a2d767b1e1e74a3b9c8c1017d5fbf92395fcb70115d7c7c",
+      "harness/metrics.py": "f80abc129a260f04348d5bd792bd578617690f73c646ee4a4568307d460cbb1a",
+      "harness/static_check.py": "ca6cd0e41501b145edcf8da79ee31b49e700db03416d37913f9f218c9a491183",
+      "harness/cost.py": "cbf7fd4e63943da758bcf8c4b9a7e5c706050cb4f5d5a4d9ad67baadab843f65",
+      "harness/contract.py": "0ef855c4a988d762f6a530237550e5491bc4d5c60879a490e59ba383d3646f3f",
+      "harness/contract.json": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f",
+      "reviews/test_contract_review.py": "a016ef5b82c9866fcdd68c27d27b2d44e1974dffcfb2a80ca9a5329ce9f93751"
+    },
+    "sources_unchanged_from_before_imports_through_test_end": true,
+    "fixture_revision": "Valid fixtures follow producer status=passed and reference_valid=true. Missing inputs may raise explicitly or return incomplete/null metrics."
+  },
+  "fixed_c3_suite": {
+    "tool_output_id": "f33efa",
+    "command": "C:/Users/LanTF/miniconda3/python.exe -B reviews/test_c3_fixed_review.py",
+    "cwd": "C:/Users/LanTF/Documents/ChatGPT/Researching/yjx_kernel",
+    "started_at_utc": "2026-11-07T19:17:29.953733+00:00",
+    "finished_at_utc": "2026-11-07T19:17:30.020337+00:00",
+    "tests_run": 10,
+    "passed": 10,
+    "failed": 0,
+    "errors": 0,
+    "elapsed_seconds_reported_by_unittest": 0.065,
+    "exit_code": 0,
+    "model_match_verified": false,
+    "source_hashes": {
+      "memory/fixed_length.py": "0a301fb5e7e57288017ed20679e2e9607b7c3e8a77d70be64a2e28d1a047bbe6",
+      "memory/retrieval.py": "ecc9e87c8b4323a58a2d767b1e1e74a3b9c8c1017d5fbf92395fcb70115d7c7c",
+      "memory/schema.py": "e7112677c9e43c19c8bcd048b182dec9e2e93667cacb9ea3be9e059b6da5503d",
+      "memory/store.py": "bc59f9a252933b4b6032657b3e05c68d1f6a37f681bc979afeb8426f7a784049",
+      "reviews/test_c3_fixed_review.py": "eab390f33ae01456b31af9437c41c185bfb5adef5329bd7734b1b16faaf4b2ea"
+    },
+    "sources_unchanged_from_before_imports_through_test_end": true,
+    "limitations": [
+      "Synthetic byte and nonadditive counters, not the actual model tokenizer",
+      "Audit I/O intercepted in memory; persistence not independently tested",
+      "Registered-counter attestation is distinct from model mapping and provider equality",
+      "Actual model-request adapter gate remains unverified"
+    ]
+  },
+  "p47_static_gate": {
+    "tool_output_id": "c729ad",
+    "candidate_sha256": "5a26d5090b294cf42d12cd928ce42ba6f7e45e40fe5403f7d68497ee199baa2f",
+    "scanner_sha256": "ca6cd0e41501b145edcf8da79ee31b49e700db03416d37913f9f218c9a491183",
+    "review_json": "reviews/preflight-sum-20261108-a1-review.json",
+    "require_clear": "accepted",
+    "review_findings": 3,
+    "reject_findings": 0,
+    "candidate_executed": false
+  },
+  "closure_integrity_check": {
+    "tool_output_id": "78a54b",
+    "json_files_valid": 4,
+    "python_files_parse": 3,
+    "requirements_count": 35,
+    "requirements_unique": true,
+    "p47_review_fields_complete": true,
+    "p47_candidate_hash_matches": true,
+    "unexpected_audit_files": false,
+    "all_tested_source_versions_still_current": false,
+    "source_drift": [
+      {
+        "file": "harness/contract.py",
+        "tested_sha256": "0ef855c4a988d762f6a530237550e5491bc4d5c60879a490e59ba383d3646f3f",
+        "closure_sha256": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
+        "new_revision_tested": false
+      }
+    ],
+    "action": "Saved current hashes and limits; no added test or investigation because the user requested suspension."
+  }
+}

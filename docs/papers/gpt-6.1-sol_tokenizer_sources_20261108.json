@@ -1,0 +1,95 @@
+{
+  "observed_at_utc": "2026-11-07T19:15:22.588162+00:00",
+  "read_date_perth": "2026-11-08",
+  "target_model": "gpt-6.1-sol",
+  "tiktoken_main_commit": "4e71bbe0c078468e00fefbf94b39849389f346e5",
+  "codex_main_commit": "2bc8e7f5459b084afa482c7aac3f56fef36286b3",
+  "mapping_checks": [
+    {
+      "url": "https://raw.githubusercontent.com/openai/tiktoken/0.14.0/tiktoken/model.py",
+      "sha256": "600f26902d1cf6a1a5f54e37be988b3e0d911f1ff17ba7060bb361f9b5295521",
+      "bytes": 3909,
+      "revision": "0.14.0",
+      "exact_mapping": null,
+      "matching_prefixes": [],
+      "function_outcome_by_static_source": "encoding_name_for_model raises KeyError; encoding_for_model delegates to it",
+      "test": "PASS: no exact or prefix mapping"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/openai/tiktoken/4e71bbe0c078468e00fefbf94b39849389f346e5/tiktoken/model.py",
+      "sha256": "600f26902d1cf6a1a5f54e37be988b3e0d911f1ff17ba7060bb361f9b5295521",
+      "bytes": 3909,
+      "revision": "4e71bbe0c078468e00fefbf94b39849389f346e5",
+      "exact_mapping": null,
+      "matching_prefixes": [],
+      "function_outcome_by_static_source": "encoding_name_for_model raises KeyError; encoding_for_model delegates to it",
+      "test": "PASS: no exact or prefix mapping"
+    }
+  ],
+  "public_encoding_constructors": {
+    "url": "https://raw.githubusercontent.com/openai/tiktoken/4e71bbe0c078468e00fefbf94b39849389f346e5/tiktoken_ext/openai_public.py",
+    "sha256": "954392738e60d0fb6dca1dad80872efc47c8e2733babecbbf0a23970ed66c2cb",
+    "bytes": 5613,
+    "constructors": [
+      "gpt2",
+      "r50k_base",
+      "p50k_base",
+      "p50k_edit",
+      "cl100k_base",
+      "o200k_base",
+      "o200k_harmony"
+    ],
+    "target_name_mentioned": false
+  },
+  "codex_model_catalog": {
+    "url": "https://raw.githubusercontent.com/openai/codex/2bc8e7f5459b084afa482c7aac3f56fef36286b3/codex-rs/models-manager/models.json",
+    "sha256": "1384625c0b6b3e67d3c60da29becea2b017f2c283fc1e2d05b8edafb4698eb10",
+    "bytes": 539696,
+    "slug": "gpt-6.1-sol",
+    "display_name": "GPT-6.1-Sol",
+    "tokenizer_named_fields": [],
+    "truncation_policy": {
+      "mode": "tokens",
+      "limit": 10000
+    }
+  },
+  "codex_output_length_estimator": {
+    "url": "https://raw.githubusercontent.com/openai/codex/2bc8e7f5459b084afa482c7aac3f56fef36286b3/codex-rs/utils/string/src/truncate.rs",
+    "sha256": "40307eec11ed65d2bb85b9832d751c9516bd509d1fcd7b1ea83d1b1e25242a28",
+    "bytes": 5506,
+    "evidence": [
+      {
+        "line": 6,
+        "text": "const APPROX_BYTES_PER_TOKEN: usize = 4;"
+      },
+      {
+        "line": 94,
+        "text": "pub fn approx_token_count(text: &str) -> usize {"
+      },
+      {
+        "line": 95,
+        "text": "let len = text.len();"
+      },
+      {
+        "line": 96,
+        "text": "len.saturating_add(APPROX_BYTES_PER_TOKEN.saturating_sub(1)) / APPROX_BYTES_PER_TOKEN"
+      },
+      {
+        "line": 100,
+        "text": "tokens.saturating_mul(APPROX_BYTES_PER_TOKEN)"
+      },
+      {
+        "line": 105,
+        "text": "bytes_u64.saturating_add((APPROX_BYTES_PER_TOKEN as u64).saturating_sub(1))"
+      },
+      {
+        "line": 106,
+        "text": "/ (APPROX_BYTES_PER_TOKEN as u64)"
+      }
+    ]
+  },
+  "model_calls": 0,
+  "authentication_reads": 0,
+  "tokenizer_vocabulary_downloads": 0,
+  "status": "No published exact mapping established by the inspected official sources; C2/C3 exact equality remains unresolved."
+}

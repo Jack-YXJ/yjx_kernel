@@ -1,0 +1,32 @@
+test_changed_protocol_cannot_reuse_c2_receipt (__main__.FixedReviewTests.test_changed_protocol_cannot_reuse_c2_receipt) ... ok
+test_fixed_mode_preserves_mixed_source_exclusion_and_actual_text_receipt (__main__.FixedReviewTests.test_fixed_mode_preserves_mixed_source_exclusion_and_actual_text_receipt) ... ok
+test_model_gate_rejects_fixture_binding (__main__.FixedReviewTests.test_model_gate_rejects_fixture_binding) ... ok
+test_no_relevant_c2_means_both_zero (__main__.FixedReviewTests.test_no_relevant_c2_means_both_zero) ... ok
+test_nonadditive_padding_boundary_recount (__main__.FixedReviewTests.test_nonadditive_padding_boundary_recount) ... ok
+test_preflight_checks_long_unrelated_header_without_removing_card (__main__.FixedReviewTests.test_preflight_checks_long_unrelated_header_without_removing_card) ... ok
+test_registered_counter_does_not_claim_model_or_provider_equality (__main__.FixedReviewTests.test_registered_counter_does_not_claim_model_or_provider_equality) ... ok
+test_tiny_budget_is_protocol_error_not_fake_candidate_failure (__main__.FixedReviewTests.test_tiny_budget_is_protocol_error_not_fake_candidate_failure) ... ok
+test_unequal_cards_match_without_resampling_or_c2_text_borrowing (__main__.FixedReviewTests.test_unequal_cards_match_without_resampling_or_c2_text_borrowing) ... ok
+test_unicode_prefix_marks_truncation_and_preserves_applicability (__main__.FixedReviewTests.test_unicode_prefix_marks_truncation_and_preserves_applicability) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.059s
+
+OK
+{
+  "cpu_fixtures_only": true,
+  "model_match_verified": false,
+  "started_at_utc": "2026-11-07T19:20:22.416489+00:00",
+  "finished_at_utc": "2026-11-07T19:20:22.477014+00:00",
+  "tests_run": 10,
+  "failures": [],
+  "errors": [],
+  "source_hashes": {
+    "memory/fixed_length.py": "0a301fb5e7e57288017ed20679e2e9607b7c3e8a77d70be64a2e28d1a047bbe6",
+    "memory/retrieval.py": "ecc9e87c8b4323a58a2d767b1e1e74a3b9c8c1017d5fbf92395fcb70115d7c7c",
+    "memory/schema.py": "e7112677c9e43c19c8bcd048b182dec9e2e93667cacb9ea3be9e059b6da5503d",
+    "memory/store.py": "bc59f9a252933b4b6032657b3e05c68d1f6a37f681bc979afeb8426f7a784049",
+    "reviews/test_c3_fixed_review.py": "eab390f33ae01456b31af9437c41c185bfb5adef5329bd7734b1b16faaf4b2ea"
+  },
+  "sources_unchanged": true
+}

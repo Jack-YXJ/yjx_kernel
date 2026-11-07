@@ -1,0 +1,37 @@
+{
+  "kind": "independent CPU unit fixtures only",
+  "tool_output_id": "194431",
+  "command": "C:/Users/LanTF/miniconda3/python.exe -B reviews/test_contract_review.py",
+  "cwd": "C:/Users/LanTF/Documents/ChatGPT/Researching/yjx_kernel",
+  "started_at_utc": "2026-11-07T19:09:41.947731+00:00",
+  "finished_at_utc": "2026-11-07T19:09:42.000737+00:00",
+  "tests_run": 15,
+  "passed": 11,
+  "failed": 3,
+  "errors": 1,
+  "elapsed_seconds_reported_by_unittest": 0.046,
+  "exit_code": 1,
+  "failed_tests": [
+    "test_builtin_shape_minmax_not_tensor_fallback",
+    "test_empty_fast_p_is_missing_not_zero",
+    "test_pending_task_not_converted_to_measured_failure"
+  ],
+  "error_tests": {
+    "test_contract_input_counts_and_fresh_seeds": "EvidenceError: Config differs from the installed frozen contract; a reviewed revision is required"
+  },
+  "source_hashes": {
+    "memory/schema.py": "c8045d57f35f7bbef9597b6fdf8a2fdca9acde47411f3e28bcceba9aa0f7684f",
+    "memory/store.py": "bc59f9a252933b4b6032657b3e05c68d1f6a37f681bc979afeb8426f7a784049",
+    "memory/retrieval.py": "5c5a4ff5e0f53548f2552291b07b834ac11412bc8829600e312a126a71526a67",
+    "harness/metrics.py": "8e9e513edc4d18e0a47e6d96995f006864ed49f4024bfc166c99cd47ed71d164",
+    "harness/static_check.py": "6bf07b13d7460a7c082603f28ddfac50f905967a5ff234d4caec2d4ebd751111",
+    "harness/cost.py": "cbf7fd4e63943da758bcf8c4b9a7e5c706050cb4f5d5a4d9ad67baadab843f65",
+    "harness/contract.py": "bbdf9b672dbe0be43b8406a66f2daccf8bcd6f48e209cb81dabdaf1b45686a47",
+    "harness/contract.json": "8a2a399cce700869213e072da393f5aab40eaa5eadf96db79dda42478b327d0c",
+    "reviews/test_contract_review.py": "3381986b769c8ddad76e1054b8f88d4df3feecbf3acc40518c6c922ce29d588c"
+  },
+  "sources_unchanged_during_run": true,
+  "gpu_runs": 0,
+  "llm_calls": 0,
+  "test_revision_note": "Missing measurements may raise an explicit error OR return an explicitly incomplete result with undefined metrics. Both meet the original requirement."
+}

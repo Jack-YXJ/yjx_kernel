@@ -1,0 +1,506 @@
+{
+  "read_date_perth": "2026-11-08",
+  "sources": [
+    {
+      "repository": "ScalingIntelligence/KernelBench",
+      "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+      "path": "src/kernelbench/score.py",
+      "url": "https://raw.githubusercontent.com/ScalingIntelligence/KernelBench/423217d9fda91e0c2d67e4a43bf62f96f6d104f1/src/kernelbench/score.py",
+      "sha256": "1154098fad9bee20cd3de6a946e61feb3f08dc3f56356358f57e24678edf8a84",
+      "bytes": 1876,
+      "line_count": 36,
+      "symbols": [
+        {
+          "line": 3,
+          "text": "def geometric_mean_speed_ratio_correct_only(is_correct: np.ndarray, baseline_speed: np.ndarray, actual_speed: np.ndarray, n: int) -> float:"
+        },
+        {
+          "line": 15,
+          "text": "def geometric_mean_speed_ratio_correct_and_faster_only(is_correct: np.ndarray, baseline_speed: np.ndarray, actual_speed: np.ndarray, n: int) -> float:"
+        },
+        {
+          "line": 28,
+          "text": "def fastp(is_correct: np.ndarray, baseline_speed: np.ndarray, actual_speed: np.ndarray, n: int, p: float) -> float:"
+        }
+      ]
+    },
+    {
+      "repository": "alibaba/atrex-kernel-agent",
+      "commit": "0df128c6598a88176568058f84dfb232fbe735ed",
+      "path": "src/aka/light/acceptance/recorded_verifier.py",
+      "url": "https://raw.githubusercontent.com/alibaba/atrex-kernel-agent/0df128c6598a88176568058f84dfb232fbe735ed/src/aka/light/acceptance/recorded_verifier.py",
+      "sha256": "dc954e288801321a764de2d96a8d5624866f5e243cebe322f7e3b51551f2e94d",
+      "bytes": 7549,
+      "line_count": 148,
+      "symbols": [
+        {
+          "line": 24,
+          "text": "class RecordedABBAValidator(GatewayABBAValidator):"
+        },
+        {
+          "line": 27,
+          "text": "def __init__(self, *, execute, **kwargs):"
+        },
+        {
+          "line": 31,
+          "text": "def request_argv(self) -> list[str]:"
+        },
+        {
+          "line": 42,
+          "text": "def agent_instructions(self, *, baseline_kernel_id: str, measurement_repetitions: int) -> str:"
+        },
+        {
+          "line": 79,
+          "text": "def verify(self, workspace: Path, *, base_commit: str, candidate_commit: str,"
+        },
+        {
+          "line": 125,
+          "text": "# Gateway validates every schedule row and Shape. Promotion uses"
+        },
+        {
+          "line": 126,
+          "text": "# latency reduction, never the reference-relative performance score."
+        }
+      ]
+    },
+    {
+      "repository": "TongmingLAIC/AKO4X",
+      "commit": "ce030ebd855dffb7ba6bdaef7ba7504a92cb9393",
+      "path": "master/MASTER.md",
+      "url": "https://raw.githubusercontent.com/TongmingLAIC/AKO4X/ce030ebd855dffb7ba6bdaef7ba7504a92cb9393/master/MASTER.md",
+      "sha256": "3b56c3c473c1dc7b906a55e947e4f08942c652376680bafe5361c6ec1323595b",
+      "bytes": 31973,
+      "line_count": 129,
+      "symbols": [
+        {
+          "line": 1,
+          "text": "# MASTER — AKO4X closed-loop master agent"
+        },
+        {
+          "line": 7,
+          "text": "## Inputs"
+        },
+        {
+          "line": 16,
+          "text": "## Tools"
+        },
+        {
+          "line": 22,
+          "text": "## Round 0: Campaign initialization (run once at campaign start)"
+        },
+        {
+          "line": 70,
+          "text": "## 10-step round loop"
+        },
+        {
+          "line": 111,
+          "text": "## Phase-1 prompt construction"
+        },
+        {
+          "line": 124,
+          "text": "## Path mapping (child ↔ source)"
+        }
+      ]
+    },
+    {
+      "repository": "TongmingLAIC/AKO4X",
+      "commit": "ce030ebd855dffb7ba6bdaef7ba7504a92cb9393",
+      "path": "docs/porting.md",
+      "url": "https://raw.githubusercontent.com/TongmingLAIC/AKO4X/ce030ebd855dffb7ba6bdaef7ba7504a92cb9393/docs/porting.md",
+      "sha256": "d02dfe4861530041856c016b3d627ec4bf3900965ad44da6e78ce2bdb2b26f29",
+      "bytes": 25566,
+      "line_count": 458,
+      "symbols": [
+        {
+          "line": 1,
+          "text": "# Porting AKO4X to a different benchmark"
+        },
+        {
+          "line": 13,
+          "text": "## Design philosophy: ports adapt to AKO, not the other way around"
+        },
+        {
+          "line": 55,
+          "text": "## The swap surface"
+        },
+        {
+          "line": 74,
+          "text": "## The adapter contract: what you must implement"
+        },
+        {
+          "line": 161,
+          "text": "def profile(blob, uuid, opts, *, dataset_path, env_pairs=None):"
+        },
+        {
+          "line": 164,
+          "text": "def list_ncu_options():"
+        },
+        {
+          "line": 167,
+          "text": "def sanitize(blob, uuid, opts, *, dataset_path):"
+        },
+        {
+          "line": 170,
+          "text": "def cheat_check(blob, uuids, *, dataset_path, n_iters=4):"
+        },
+        {
+          "line": 238,
+          "text": "## Minimum viable port"
+        },
+        {
+          "line": 254,
+          "text": "## Swap checklist"
+        }
+      ]
+    },
+    {
+      "repository": "TongmingLAIC/AKO4X",
+      "commit": "ce030ebd855dffb7ba6bdaef7ba7504a92cb9393",
+      "path": "scripts/benchmark_adapter.py",
+      "url": "https://raw.githubusercontent.com/TongmingLAIC/AKO4X/ce030ebd855dffb7ba6bdaef7ba7504a92cb9393/scripts/benchmark_adapter.py",
+      "sha256": "baecbe1e8245491dbf3df5b583339ea47c2815a4aaf0c6613bed1b1abe1c6683",
+      "bytes": 22619,
+      "line_count": 498,
+      "symbols": [
+        {
+          "line": 58,
+          "text": "# No module-level flashinfer_bench import: every function below imports what it"
+        },
+        {
+          "line": 59,
+          "text": "# needs from the benchmark at call time (function scope). Importing this module"
+        },
+        {
+          "line": 60,
+          "text": "# therefore does NOT require flashinfer_bench to be installed — only the plain"
+        },
+        {
+          "line": 61,
+          "text": "# constants below resolve at import, so a port or a no-package host (e.g. the"
+        },
+        {
+          "line": 62,
+          "text": "# macOS modal-only setup that drops flashinfer-python) can still import the"
+        },
+        {
+          "line": 63,
+          "text": "# launcher scripts. Only an actual run / pack / profile / sanitize / cheat-check"
+        },
+        {
+          "line": 64,
+          "text": "# *call* loads the benchmark. Because no benchmark types cross the public surface"
+        },
+        {
+          "line": 65,
+          "text": "# (everything is str / dict / list), Modal cloudpickles only builtins — there is"
+        },
+        {
+          "line": 66,
+          "text": "# no by-reference module-path identity to resolve in the container."
+        },
+        {
+          "line": 68,
+          "text": "# --- Status enum (the active benchmark's per-workload outcome strings) -------"
+        }
+      ]
+    },
+    {
+      "repository": "AMD-AGI/GEAK",
+      "commit": "54b0d2e793511f42c004dff266f3dd0bd39f9f27",
+      "path": "kernel_workflow/kernel_workflow.js",
+      "url": "https://raw.githubusercontent.com/AMD-AGI/GEAK/54b0d2e793511f42c004dff266f3dd0bd39f9f27/kernel_workflow/kernel_workflow.js",
+      "sha256": "1c5deed8908c17aa00fbd95d297737a64744858734c61c696c190e016cd07f9b",
+      "bytes": 51336,
+      "line_count": 774,
+      "symbols": [
+        {
+          "line": 1,
+          "text": "export const meta = {"
+        },
+        {
+          "line": 29,
+          "text": "const MODE = String(A.mode != null ? A.mode : 'optimize').trim().toLowerCase() || 'optimize';"
+        },
+        {
+          "line": 339,
+          "text": "## Inputs"
+        },
+        {
+          "line": 513,
+          "text": "const modeOf = (a) => (a && a.route === 'rewrite') ? 'optimize' : 'author';"
+        },
+        {
+          "line": 666,
+          "text": "## Task"
+        },
+        {
+          "line": 681,
+          "text": "## Inputs"
+        }
+      ]
+    },
+    {
+      "repository": "AMD-AGI/GEAK",
+      "commit": "54b0d2e793511f42c004dff266f3dd0bd39f9f27",
+      "path": "kernel_workflow/roles/update_experience.md",
+      "url": "https://raw.githubusercontent.com/AMD-AGI/GEAK/54b0d2e793511f42c004dff266f3dd0bd39f9f27/kernel_workflow/roles/update_experience.md",
+      "sha256": "87074cff708ba4e7029fedb183284c2909de5b198e4a9943e2d8333ef7a5a470",
+      "bytes": 13782,
+      "line_count": 183,
+      "symbols": [
+        {
+          "line": 1,
+          "text": "# Role: update_experience (TechLead — learned-card curation)"
+        },
+        {
+          "line": 10,
+          "text": "## The sink is `${LEARNED_DIR}` and nothing else (hard invariant)"
+        },
+        {
+          "line": 20,
+          "text": "## SCOPE — what kind of card this run can earn"
+        },
+        {
+          "line": 28,
+          "text": "## Hard rules (from README.md)"
+        },
+        {
+          "line": 41,
+          "text": "## What goes ON the card (the three content rules — see README.md \"Content rules\")"
+        },
+        {
+          "line": 61,
+          "text": "## Inputs"
+        },
+        {
+          "line": 74,
+          "text": "## Steps"
+        },
+        {
+          "line": 142,
+          "text": "## Do NOT touch the cited cards' counters"
+        },
+        {
+          "line": 158,
+          "text": "## LINT WHAT YOU WROTE — the write path is not exempt"
+        },
+        {
+          "line": 174,
+          "text": "## Return JSON (StructuredOutput)"
+        }
+      ]
+    },
+    {
+      "repository": "LeapLabTHU/ExpeL",
+      "commit": "e41ec9a24823e7b560c561ab191441b56d9bcefc",
+      "path": "agent/expel.py",
+      "url": "https://raw.githubusercontent.com/LeapLabTHU/ExpeL/e41ec9a24823e7b560c561ab191441b56d9bcefc/agent/expel.py",
+      "sha256": "7db4e1be3c16dfca589eb2e194cfb4604be224dab32a04f7f03c4529b1dfcf74",
+      "bytes": 41738,
+      "line_count": 744,
+      "symbols": [
+        {
+          "line": 20,
+          "text": "class ExpelAgent(ReflectAgent):"
+        },
+        {
+          "line": 21,
+          "text": "def __init__(self,"
+        },
+        {
+          "line": 74,
+          "text": "def training(self) -> bool:"
+        },
+        {
+          "line": 77,
+          "text": "def train(self) -> None:"
+        },
+        {
+          "line": 80,
+          "text": "def eval(self) -> None:"
+        },
+        {
+          "line": 83,
+          "text": "def next_task(self) -> bool:"
+        },
+        {
+          "line": 84,
+          "text": "# storing reflections"
+        },
+        {
+          "line": 90,
+          "text": "# only reflect on the task if the task is training task"
+        },
+        {
+          "line": 92,
+          "text": "# record the tasks"
+        },
+        {
+          "line": 105,
+          "text": "# first time doing the task"
+        }
+      ]
+    },
+    {
+      "repository": "LeapLabTHU/ExpeL",
+      "commit": "e41ec9a24823e7b560c561ab191441b56d9bcefc",
+      "path": "insight_extraction.py",
+      "url": "https://raw.githubusercontent.com/LeapLabTHU/ExpeL/e41ec9a24823e7b560c561ab191441b56d9bcefc/insight_extraction.py",
+      "sha256": "3f6851932d6031ac43353e6428412069d6df53c3ecb08fcfb681c0dd8de10f3e",
+      "bytes": 7842,
+      "line_count": 170,
+      "symbols": [
+        {
+          "line": 46,
+          "text": "def main(cfg : DictConfig) -> None:"
+        },
+        {
+          "line": 55,
+          "text": "# Overwriting confirmation"
+        }
+      ]
+    },
+    {
+      "repository": "google-research/reasoning-bank",
+      "commit": "ed80611788292ea739f1effd31f16c53823b8a0d",
+      "path": "WebArena/memory_management.py",
+      "url": "https://raw.githubusercontent.com/google-research/reasoning-bank/ed80611788292ea739f1effd31f16c53823b8a0d/WebArena/memory_management.py",
+      "sha256": "35b8b800180024f3446c4a295fe9d7c19d4aa2cddd0b2f2a44b6680e4d6bc4f9",
+      "bytes": 8011,
+      "line_count": 215,
+      "symbols": [
+        {
+          "line": 1,
+          "text": "# Copyright 2026 Google LLC"
+        },
+        {
+          "line": 3,
+          "text": "# Licensed under the Apache License, Version 2.0 (the \"License\");"
+        },
+        {
+          "line": 4,
+          "text": "# you may not use this file except in compliance with the License."
+        },
+        {
+          "line": 5,
+          "text": "# You may obtain a copy of the License at"
+        },
+        {
+          "line": 7,
+          "text": "#     https://www.apache.org/licenses/LICENSE-2.0"
+        },
+        {
+          "line": 9,
+          "text": "# Unless required by applicable law or agreed to in writing, software"
+        },
+        {
+          "line": 10,
+          "text": "# distributed under the License is distributed on an \"AS IS\" BASIS,"
+        },
+        {
+          "line": 11,
+          "text": "# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied."
+        },
+        {
+          "line": 12,
+          "text": "# See the License for the specific language governing permissions and"
+        },
+        {
+          "line": 13,
+          "text": "# limitations under the License."
+        }
+      ]
+    },
+    {
+      "repository": "MineDojo/Voyager",
+      "commit": "55e45a880755d0c8c66ca7fb5fe7962ac8974f89",
+      "path": "voyager/agents/skill.py",
+      "url": "https://raw.githubusercontent.com/MineDojo/Voyager/55e45a880755d0c8c66ca7fb5fe7962ac8974f89/voyager/agents/skill.py",
+      "sha256": "1029c13a2857f55b66ca677a52bc8c60bcfe115c7a860c51acc7d8eab40e31bc",
+      "bytes": 4990,
+      "line_count": 128,
+      "symbols": [
+        {
+          "line": 13,
+          "text": "class SkillManager:"
+        },
+        {
+          "line": 14,
+          "text": "def __init__("
+        },
+        {
+          "line": 31,
+          "text": "# programs for env execution"
+        },
+        {
+          "line": 53,
+          "text": "def programs(self):"
+        },
+        {
+          "line": 61,
+          "text": "def add_new_skill(self, info):"
+        },
+        {
+          "line": 63,
+          "text": "# No need to reuse the deposit skill"
+        },
+        {
+          "line": 102,
+          "text": "def generate_skill_description(self, program_name, program_code):"
+        },
+        {
+          "line": 114,
+          "text": "def retrieve_skills(self, query):"
+        }
+      ]
+    }
+  ],
+  "execution": "HTTP reads and SHA256 only; no upstream installation or execution",
+  "repositories": [
+    {
+      "repository": "ScalingIntelligence/KernelBench",
+      "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+      "version_source": "starmind actual checkout and run manifest"
+    },
+    {
+      "repository": "alibaba/atrex-kernel-agent",
+      "commit": "0df128c6598a88176568058f84dfb232fbe735ed",
+      "version_source": "starmind actual checkout and run manifest"
+    },
+    {
+      "repository": "TongmingLAIC/AKO4X",
+      "commit": "ce030ebd855dffb7ba6bdaef7ba7504a92cb9393",
+      "committed_at": "2026-09-15T02:46:42Z",
+      "version_source": "https://api.github.com/repos/TongmingLAIC/AKO4X/commits/main"
+    },
+    {
+      "repository": "AMD-AGI/GEAK",
+      "commit": "54b0d2e793511f42c004dff266f3dd0bd39f9f27",
+      "committed_at": "2026-11-06T07:59:52Z",
+      "version_source": "https://api.github.com/repos/AMD-AGI/GEAK/commits/main"
+    },
+    {
+      "repository": "LeapLabTHU/ExpeL",
+      "commit": "e41ec9a24823e7b560c561ab191441b56d9bcefc",
+      "committed_at": "2024-12-20T05:28:00Z",
+      "version_source": "https://api.github.com/repos/LeapLabTHU/ExpeL/commits/main"
+    },
+    {
+      "repository": "google-research/reasoning-bank",
+      "commit": "ed80611788292ea739f1effd31f16c53823b8a0d",
+      "committed_at": "2026-05-19T03:59:15Z",
+      "version_source": "https://api.github.com/repos/google-research/reasoning-bank/commits/main"
+    },
+    {
+      "repository": "MineDojo/Voyager",
+      "commit": "55e45a880755d0c8c66ca7fb5fe7962ac8974f89",
+      "committed_at": "2023-07-27T07:35:42Z",
+      "version_source": "https://api.github.com/repos/MineDojo/Voyager/commits/main"
+    }
+  ],
+  "limitations": [
+    "Source files were read, not installed or executed.",
+    "Web extraction line numbers may omit blank lines. Symbols here use byte-fetched source line numbers.",
+    "No claim that current repository main reproduces an older paper's exact experiment."
+  ]
+}

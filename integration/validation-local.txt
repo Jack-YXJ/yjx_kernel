@@ -1,0 +1,25 @@
+Local validation at pause point, 2026-11-08.
+Working directory: C:/Users/LanTF/Documents/ChatGPT/Researching/yjx_kernel
+Scope: integration/ only; no GPU/LLM/network test execution.
+
+Command: python -B -c "import ast,pathlib,sys; ... ast.parse each integration Python file; import integration runtime modules"
+Python: 3.11.13
+Parsed: __init__.py, adapters.py, budget_proxy.py, common.py, evaluation.py,
+        executor.py, resources.py, run_task.py, wiki_runner.py, worker.py
+Imported runtime modules: 9
+GPU_or_model_called: False
+
+Command: python -B -m unittest integration.test_cpu -v
+test_actual_usage_and_overshoot_are_retained ... ok
+test_failed_candidate_has_no_eager_fallback ... ok
+test_missing_fresh_process_evidence_cannot_pass ... ok
+test_provider_config_and_credential_boundary ... ok
+test_sse_receipt_and_incomplete_rejection ... ok
+test_unknown_usage_blocks_retry_and_resume ... ok
+test_v0_is_never_custom_success ... ok
+Ran 7 tests in 0.145s
+OK
+
+These are synthetic protocol fixtures, NOT experimental measurements.
+No server Python3.12 assembled build, TypeScript/Pi load, bwrap, GPU,
+actual model request, resource export or complete capture-secret audit performed.

@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["content", "tool_calls"],
+  "properties": {
+    "content": {"type": "string"},
+    "tool_calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "arguments"],
+        "properties": {
+          "name": {"type": "string"},
+          "arguments": {"type": "string"}
+        }
+      }
+    }
+  }
+}

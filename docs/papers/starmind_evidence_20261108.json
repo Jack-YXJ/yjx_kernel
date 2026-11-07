@@ -1,0 +1,1276 @@
+{
+  "observed_at_utc": "2026-11-07T18:37:49.464164+00:00",
+  "root": "/data/weiruiyang2024/starmind",
+  "batch": "runs/baseline1/baseline1_off_20261107",
+  "collection": "Read-only JSON/source inspection; no model calls or GPU execution.",
+  "limitations": [
+    "No independent GPU re-evaluation.",
+    "Measurement signatures were not cryptographically verified: identity.key was not opened.",
+    "SHA256/source linkage checks do not prove absence of all runtime misconduct.",
+    "Receipt token totals are not verified billed USD costs."
+  ],
+  "versions": {
+    "starmind": "e09fc766c2177445ae6190a4cda01f3c342b535a",
+    "atrex": "0df128c6598a88176568058f84dfb232fbe735ed",
+    "kernelbench": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1"
+  },
+  "manifest": {
+    "path": "runs/baseline1/baseline1_off_20261107/manifest.json",
+    "sha256": "afb641f21c5dffeb055c644bf7566fbcc4aee6f72598b450c09923fbf137a57d",
+    "bytes": 5286
+  },
+  "config": {
+    "tasks": [
+      "KernelBench/level1/47_Sum_reduction_over_a_dimension.py",
+      "KernelBench/level1/48_Mean_reduction_over_a_dimension.py",
+      "KernelBench/level1/49_Max_reduction_over_a_dimension.py"
+    ],
+    "episodes": 3,
+    "token_budget": 12000000,
+    "seed": 42,
+    "precision": "fp32",
+    "correctness_trials": 5,
+    "warmup": 3,
+    "timing_trials": 100,
+    "discard_first": 1,
+    "profiling_enabled": true,
+    "verify_repeats": 2,
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "thinking": "high",
+    "node": ".tools/node-v22.23.2-linux-x64/bin/node",
+    "pi_package": ".tools/pi-0.85.1/node_modules/@earendil-works/pi-coding-agent"
+  },
+  "resources": {
+    "atrex_commit": "0df128c6598a88176568058f84dfb232fbe735ed",
+    "kernelbench_commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+    "wiki_tree": "ed0717b0a710b12205e4c836e3db7b9732c103cb",
+    "triton_repository": "https://github.com/triton-lang/triton.git",
+    "triton_commit": "8007685889ad2c5bf8bafa5e0a34ea259d4915f5",
+    "triton_path": "third_party/atrex-kernel-agent/reference-projects/triton",
+    "triton_open_directories": [
+      "."
+    ],
+    "network_search": false,
+    "cross_task_experience": false,
+    "research_records": true,
+    "generate_memory": false,
+    "inherit_state": true
+  },
+  "experience": "off",
+  "batch_result": {
+    "path": "runs/baseline1/baseline1_off_20261107/result.json",
+    "sha256": "c9c705d7b533fb281ae3a6ddccfb81b907f2f7be60a7c76176a0681b64e54ecb",
+    "bytes": 491335
+  },
+  "batch_status": "completed",
+  "source_drift": [
+    {
+      "path": "baseline/agent/gpu-measurement/SKILL.md",
+      "sha256": "02d578726055d4ac2d1afea9b9359fdb54ace9d4f280814def617c0fab68ebc4",
+      "bytes": 1062,
+      "run_sha256": "95518acdbe141ea93e06d2e0fb7af061f923363bbf7a3a105c1ba0018f89371c"
+    },
+    {
+      "path": "baseline/agent/gpu-measurement/references/requests.md",
+      "sha256": "3e88092f3606c668a196c84c1204ad76c99e4245df7cdef6b08f858b869b18b8",
+      "bytes": 2692,
+      "run_sha256": "b7039ab784d0b7aca967cbe0db7b1186659e70e9dadc1646889c98e3732a25b0"
+    },
+    {
+      "path": "baseline/agent_assets.py",
+      "sha256": "54b4ced8eeec3bd3f0d324842cd524893e7190443aa410819bce1d7ccc937f18",
+      "bytes": 1493,
+      "run_sha256": "62ab73c8462282db0303da683d07a49c28dd2802599b41bbfd0bd3efc2465a53"
+    },
+    {
+      "path": "baseline/check.py",
+      "sha256": "3e67750b8dc77890160f27a125eea7a233cdd79bb667c485ea47d8657f2d5369",
+      "bytes": 21990,
+      "run_sha256": "b90e183ae671bf2ecdfd911de088ac03fe076ce4bba0a679ad5f407e534f1b22"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "L1_P47",
+      "result_artifact": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P47/result.json",
+        "sha256": "50002e6cbf0242a30bfe5497d279bc3203e3b7bd712d676831aafbaad40ac28f",
+        "bytes": 151398
+      },
+      "status": "completed",
+      "stop_reason": "budget: max-iters",
+      "episodes": 3,
+      "promotions": 3,
+      "optimization_outcome": "promoted",
+      "last_attempt": {
+        "episode": 3,
+        "status": "candidate_ready",
+        "violation": null,
+        "verification_error": null
+      },
+      "last_promotion": {
+        "episode": 3,
+        "version": 3,
+        "candidate_commit": "c7b9ac2fc8b5758bc32f664064497dcb9dbe651d",
+        "promotion_commit": "80f1383ee945a7b124d3556cee8f6998e2dfc83a",
+        "gate": "PASS",
+        "gateway_record_id": "gateway-521a8459137945ad9400a7c6f7accc5b",
+        "artifact": "gateway-521a8459137945ad9400a7c6f7accc5b",
+        "incumbent_latency_us": 9634.779955057238,
+        "candidate_latency_us": 9633.172345336809,
+        "improvement_pct": 0.01668548454586876
+      },
+      "budget": {
+        "limit": 12000000,
+        "total": 10752360,
+        "unknown": false,
+        "overshoot": 0,
+        "inflight": null
+      },
+      "budget_artifact": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P47/budget.json",
+        "sha256": "87dc33043b7b9a18ba8e62ba3de51984e78031ece172e174d062846691e8afa0",
+        "bytes": 139863
+      },
+      "receipt_count": 140,
+      "receipt_total_sum": 10752360,
+      "receipt_models": {
+        "deepseek-flash": 140
+      },
+      "receipt_reasons": {
+        "completed": 140
+      },
+      "reference": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P47/reference.py",
+        "sha256": "537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab",
+        "bytes": 959
+      },
+      "final_source": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P47/workspace/kernel.py",
+        "sha256": "5019c4b1e2dc0195e5ced3c00756fa7da6237b393136764d24960b0c2192cd47",
+        "bytes": 8251
+      },
+      "torch_calls": [
+        {
+          "line": 156,
+          "operator": "torch.sum",
+          "classification": "operator_fallback",
+          "source": "torch.sum(x, dim=dim, keepdim=True)"
+        },
+        {
+          "line": 170,
+          "operator": "torch.empty",
+          "classification": "allocation_or_initialization",
+          "source": "torch.empty(out_shape, device=x.device, dtype=x.dtype)"
+        },
+        {
+          "line": 183,
+          "operator": "torch.zeros",
+          "classification": "allocation_or_initialization",
+          "source": "torch.zeros(out_shape, device=x.device, dtype=x.dtype)"
+        },
+        {
+          "line": 241,
+          "operator": "torch.rand",
+          "classification": "other_torch_call",
+          "source": "torch.rand(batch_size, dim1, dim2)"
+        }
+      ],
+      "fallback_context": [
+        {
+          "line": 150,
+          "text": "def _sum_reduce_dim(x: torch.Tensor, dim: int) -> torch.Tensor:"
+        },
+        {
+          "line": 151,
+          "text": "    nd = x.dim()"
+        },
+        {
+          "line": 152,
+          "text": "    d = dim if dim >= 0 else dim + nd"
+        },
+        {
+          "line": 153,
+          "text": "    if not x.is_contiguous():"
+        },
+        {
+          "line": 154,
+          "text": "        x = x.contiguous()"
+        },
+        {
+          "line": 155,
+          "text": "    if x.dtype != torch.float32 or nd == 0:"
+        },
+        {
+          "line": 156,
+          "text": "        return torch.sum(x, dim=dim, keepdim=True)"
+        },
+        {
+          "line": 157,
+          "text": ""
+        },
+        {
+          "line": 158,
+          "text": "    shape = list(x.shape)"
+        },
+        {
+          "line": 159,
+          "text": "    outer = 1"
+        },
+        {
+          "line": 160,
+          "text": "    for s in shape[:d]:"
+        },
+        {
+          "line": 161,
+          "text": "        outer *= s"
+        },
+        {
+          "line": 162,
+          "text": "    R = shape[d]"
+        },
+        {
+          "line": 163,
+          "text": "    inner = 1"
+        },
+        {
+          "line": 164,
+          "text": "    for s in shape[d + 1:]:"
+        },
+        {
+          "line": 165,
+          "text": "        inner *= s"
+        },
+        {
+          "line": 166,
+          "text": ""
+        },
+        {
+          "line": 167,
+          "text": "    out_shape = list(shape)"
+        },
+        {
+          "line": 168,
+          "text": "    out_shape[d] = 1"
+        },
+        {
+          "line": 169,
+          "text": "    if inner == 0 or outer == 0:"
+        },
+        {
+          "line": 170,
+          "text": "        return torch.empty(out_shape, device=x.device, dtype=x.dtype)"
+        }
+      ],
+      "worker_status_counts": {
+        "evaluations": {
+          "ok": 35,
+          "failed": 7
+        },
+        "profiles": {
+          "ok": 7
+        }
+      },
+      "journals": [
+        {
+          "path": "runs/baseline1/baseline1_off_20261107/L1_P47/.atrex-supervisor-runtime/291671d79855b904/journals/episodes/e00000001/journal.json",
+          "sha256": "d3af0950ae7d486da9cbfb2b2b1f46f941a51ecee1aa8e9e52a8be373d96a289",
+          "bytes": 14583,
+          "episode": 1,
+          "state": "candidate_ready",
+          "candidate_commit": "5af624648e4c79b298b4f0208b9a980bc8089ef1",
+          "candidate_kernel_digest": "sha256:27b242582e4efa80df6da9cbaf6772ba963ea23b3a3238872bec455df0576f57",
+          "acceptance_checks": {
+            "multi_seed_correctness": {
+              "correctness_cases": 5,
+              "evaluator": "kernelbench",
+              "gateway_record_id": "gateway-7cf1abbff3614086b9fc02f6441badf3",
+              "reused": true
+            }
+          },
+          "finalized_at": "2026-11-07T02:21:01.080482+00:00"
+        },
+        {
+          "path": "runs/baseline1/baseline1_off_20261107/L1_P47/.atrex-supervisor-runtime/291671d79855b904/journals/episodes/e00000002/journal.json",
+          "sha256": "d4cc4d1a3915a3c644b48adf218edf6e72b7533ca551c832d82a26afb0db4183",
+          "bytes": 10835,
+          "episode": 2,
+          "state": "candidate_ready",
+          "candidate_commit": "a476cb779f020dcbdcb82afccdaeac285f7f38af",
+          "candidate_kernel_digest": "sha256:90fccd2ef2c2134fa1e1da7c6a3115f0f436956bd454bafa837c12fb9b417ad1",
+          "acceptance_checks": {
+            "multi_seed_correctness": {
+              "correctness_cases": 5,
+              "evaluator": "kernelbench",
+              "gateway_record_id": "gateway-c2c054b4593b498abce92c41057a7169",
+              "reused": true
+            }
+          },
+          "finalized_at": "2026-11-07T02:54:09.454399+00:00"
+        },
+        {
+          "path": "runs/baseline1/baseline1_off_20261107/L1_P47/.atrex-supervisor-runtime/291671d79855b904/journals/episodes/e00000003/journal.json",
+          "sha256": "324584d7c57db9d0ce96916d01a869183e73895e1813327c8b9c7dc077dc05ac",
+          "bytes": 13143,
+          "episode": 3,
+          "state": "candidate_ready",
+          "candidate_commit": "c7b9ac2fc8b5758bc32f664064497dcb9dbe651d",
+          "candidate_kernel_digest": "sha256:5019c4b1e2dc0195e5ced3c00756fa7da6237b393136764d24960b0c2192cd47",
+          "acceptance_checks": {
+            "multi_seed_correctness": {
+              "correctness_cases": 5,
+              "evaluator": "kernelbench",
+              "gateway_record_id": "gateway-38d51ad62d80473fa371d5fd625ffcda",
+              "reused": true
+            }
+          },
+          "finalized_at": "2026-11-07T03:04:25.453065+00:00"
+        }
+      ],
+      "learning_artifacts": [],
+      "last_record": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P47/.atrex-supervisor-runtime/291671d79855b904/measurements/records/gateway-521a8459137945ad9400a7c6f7accc5b/record.json",
+        "sha256": "ed229af566ecbf418f7dfc326094bb429430e780c521acfc939816bf0a4a3dba",
+        "bytes": 20710,
+        "created_at": "2026-11-07T03:11:50.349608+00:00",
+        "operation": "same_allocation_abba",
+        "gateway_record_id": "gateway-521a8459137945ad9400a7c6f7accc5b",
+        "kernels": {
+          "baseline": {
+            "kernel_artifact_digest": "sha256:90fccd2ef2c2134fa1e1da7c6a3115f0f436956bd454bafa837c12fb9b417ad1",
+            "kernel_id": "kernel-4131d070088e58b99ac48ddc20875e35"
+          },
+          "candidate": {
+            "kernel_artifact_digest": "sha256:5019c4b1e2dc0195e5ced3c00756fa7da6237b393136764d24960b0c2192cd47",
+            "kernel_id": "kernel-c246a902a6ef5cf0baaaf2d4280e3eff"
+          }
+        },
+        "exit_code": 0
+      },
+      "measurement": {
+        "baseline": {
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "candidate_sha256": "90fccd2ef2c2134fa1e1da7c6a3115f0f436956bd454bafa837c12fb9b417ad1",
+          "contract": {
+            "candidate_sha256": "90fccd2ef2c2134fa1e1da7c6a3115f0f436956bd454bafa837c12fb9b417ad1",
+            "correctness_trials": 5,
+            "discard_first": 1,
+            "precision": "fp32",
+            "reference_sha256": "537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab",
+            "seed": 42,
+            "task_id": "L1_P47",
+            "timing_trials": 100,
+            "warmup": 3
+          },
+          "latency_us_geomean": 9634.779955057238,
+          "latency_us_arith_mean": 9634.779955057238,
+          "speedup_vs_ref_geomean": 1.1105598726604684,
+          "reference_runtime_stats": {
+            "device": "cuda:0",
+            "hardware": "NVIDIA A30",
+            "max": 10.7,
+            "mean": 10.7,
+            "min": 10.6,
+            "num_trials": 100,
+            "std": 0.0224
+          },
+          "reason": null,
+          "timing_stats_unit": "ms"
+        },
+        "candidate": {
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "candidate_sha256": "5019c4b1e2dc0195e5ced3c00756fa7da6237b393136764d24960b0c2192cd47",
+          "contract": {
+            "candidate_sha256": "5019c4b1e2dc0195e5ced3c00756fa7da6237b393136764d24960b0c2192cd47",
+            "correctness_trials": 5,
+            "discard_first": 1,
+            "precision": "fp32",
+            "reference_sha256": "537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab",
+            "seed": 42,
+            "task_id": "L1_P47",
+            "timing_trials": 100,
+            "warmup": 3
+          },
+          "latency_us_geomean": 9633.172345336809,
+          "latency_us_arith_mean": 9633.172345336809,
+          "speedup_vs_ref_geomean": 1.1107452058801395,
+          "reference_runtime_stats": {
+            "device": "cuda:0",
+            "hardware": "NVIDIA A30",
+            "max": 10.7,
+            "mean": 10.7,
+            "min": 10.6,
+            "num_trials": 100,
+            "std": 0.0224
+          },
+          "reason": null,
+          "timing_stats_unit": "ms"
+        },
+        "comparison": {
+          "method": "abba",
+          "repeats": 2
+        },
+        "speedup_vs_incumbent": 1.0001668826906442,
+        "correct": true
+      },
+      "archived_candidate": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P47/.atrex-supervisor-runtime/291671d79855b904/measurements/kernels/kernel-c246a902a6ef5cf0baaaf2d4280e3eff/kernel.py",
+        "sha256": "5019c4b1e2dc0195e5ced3c00756fa7da6237b393136764d24960b0c2192cd47",
+        "bytes": 8251
+      },
+      "source_digest_matches_record": true,
+      "abba_samples_summary": [
+        {
+          "revision": "incumbent",
+          "repeat": 0,
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "sample_count": 100,
+          "sample_mean_ms": 9.632942056655883,
+          "sample_median_ms": 9.631744384765625
+        },
+        {
+          "revision": "candidate",
+          "repeat": 0,
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "sample_count": 100,
+          "sample_mean_ms": 9.631406106948852,
+          "sample_median_ms": 9.631744384765625
+        },
+        {
+          "revision": "candidate",
+          "repeat": 1,
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "sample_count": 100,
+          "sample_mean_ms": 9.63493890762329,
+          "sample_median_ms": 9.63379192352295
+        },
+        {
+          "revision": "incumbent",
+          "repeat": 1,
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "sample_count": 100,
+          "sample_mean_ms": 9.636618204116822,
+          "sample_median_ms": 9.632767677307129
+        }
+      ]
+    },
+    {
+      "task_id": "L1_P48",
+      "result_artifact": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P48/result.json",
+        "sha256": "7d55c50bae566df42ef6d6f163272292d91b63b07266904ffddc02e7511b55da",
+        "bytes": 127772
+      },
+      "status": "completed",
+      "stop_reason": "budget: max-iters",
+      "episodes": 3,
+      "promotions": 2,
+      "optimization_outcome": "promoted",
+      "last_attempt": {
+        "episode": 3,
+        "status": "pivot",
+        "violation": null,
+        "verification_error": null
+      },
+      "last_promotion": {
+        "episode": 2,
+        "version": 2,
+        "candidate_commit": "088263d680a27f036f68f563a31b477ab19b4906",
+        "promotion_commit": "c44957524c777f2c25272a61da1e75b87b3d2dac",
+        "gate": "PASS",
+        "gateway_record_id": "gateway-55a570aff5e34ec4a3646ad0bbfd24e6",
+        "artifact": "gateway-55a570aff5e34ec4a3646ad0bbfd24e6",
+        "incumbent_latency_us": 9674.997747371093,
+        "candidate_latency_us": 9673.359055109004,
+        "improvement_pct": 0.016937391665386207
+      },
+      "budget": {
+        "limit": 12000000,
+        "total": 8580460,
+        "unknown": false,
+        "overshoot": 0,
+        "inflight": null
+      },
+      "budget_artifact": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P48/budget.json",
+        "sha256": "b6ae5e794941b0ff07f582c7ec34a434e83a0be7bba2445e3cdbb92fd910d998",
+        "bytes": 117874
+      },
+      "receipt_count": 118,
+      "receipt_total_sum": 8580460,
+      "receipt_models": {
+        "deepseek-flash": 118
+      },
+      "receipt_reasons": {
+        "completed": 118
+      },
+      "reference": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P48/reference.py",
+        "sha256": "5fedf7c91096731d6d0edf00ade5b31b835c07e39be159512446fb4479fd5b35",
+        "bytes": 1025
+      },
+      "final_source": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P48/workspace/kernel.py",
+        "sha256": "2ab9604e400ce1f4986cc1e57d02fdf2889c5907d50a430018ea0741cf2a35bb",
+        "bytes": 4270
+      },
+      "torch_calls": [
+        {
+          "line": 99,
+          "operator": "torch.zeros",
+          "classification": "allocation_or_initialization",
+          "source": "torch.zeros((B, J), device=x.device, dtype=x.dtype)"
+        },
+        {
+          "line": 104,
+          "operator": "torch.mean",
+          "classification": "operator_fallback",
+          "source": "torch.mean(x, dim=d)"
+        },
+        {
+          "line": 112,
+          "operator": "torch.rand",
+          "classification": "other_torch_call",
+          "source": "torch.rand(batch_size, dim1, dim2)"
+        }
+      ],
+      "fallback_context": [
+        {
+          "line": 90,
+          "text": "    def forward(self, x: torch.Tensor) -> torch.Tensor:"
+        },
+        {
+          "line": 91,
+          "text": "        d = self.dim"
+        },
+        {
+          "line": 92,
+          "text": "        if d < 0:"
+        },
+        {
+          "line": 93,
+          "text": "            d += x.dim()"
+        },
+        {
+          "line": 94,
+          "text": "        if (x.dim() == 3 and d == 1 and x.dtype == torch.float32"
+        },
+        {
+          "line": 95,
+          "text": "                and x.is_cuda and x.is_contiguous()):"
+        },
+        {
+          "line": 96,
+          "text": "            B, I, J = x.shape"
+        },
+        {
+          "line": 97,
+          "text": "            rows = I // 4 // GROUPS"
+        },
+        {
+          "line": 98,
+          "text": "            if rows >= 1 and BLOCK_J >= J and rows * 4 * GROUPS == I:"
+        },
+        {
+          "line": 99,
+          "text": "                out = torch.zeros((B, J), device=x.device, dtype=x.dtype)"
+        },
+        {
+          "line": 100,
+          "text": "                _mean_dim1_aligned[(GROUPS, 4, B)]("
+        },
+        {
+          "line": 101,
+          "text": "                    x, out, I=I, J=J, ROWS=rows, GROUPS=GROUPS,"
+        },
+        {
+          "line": 102,
+          "text": "                    BLOCK_J=BLOCK_J, num_warps=NUM_WARPS)"
+        },
+        {
+          "line": 103,
+          "text": "                return out"
+        },
+        {
+          "line": 104,
+          "text": "        return torch.mean(x, dim=d)"
+        }
+      ],
+      "worker_status_counts": {
+        "evaluations": {
+          "ok": 20,
+          "failed": 3
+        },
+        "profiles": {
+          "ok": 4
+        }
+      },
+      "journals": [
+        {
+          "path": "runs/baseline1/baseline1_off_20261107/L1_P48/.atrex-supervisor-runtime/92e66956f23a6ebd/journals/episodes/e00000001/journal.json",
+          "sha256": "32cb8b2d79d072ebb6dbd6bc17887cf73b456ebcb44104d42931a4069f5aed30",
+          "bytes": 15609,
+          "episode": 1,
+          "state": "candidate_ready",
+          "candidate_commit": "367f7e38c344562908fedb8f9bc14f003636b41d",
+          "candidate_kernel_digest": "sha256:e409c5fe9439db4f55b4d05ccfb5622053ade822123d4e613a5654f488e03a51",
+          "acceptance_checks": {
+            "multi_seed_correctness": {
+              "correctness_cases": 5,
+              "evaluator": "kernelbench",
+              "gateway_record_id": "gateway-1a9d8e8d0ebd406bacadb48fce54bc5c",
+              "reused": true
+            }
+          },
+          "finalized_at": "2026-11-07T03:46:06.236770+00:00"
+        },
+        {
+          "path": "runs/baseline1/baseline1_off_20261107/L1_P48/.atrex-supervisor-runtime/92e66956f23a6ebd/journals/episodes/e00000002/journal.json",
+          "sha256": "21051d5c28706fdf1b1ed7c6f9956c3d0c1d6d347b6b75fa739ba89bbf2f2cdd",
+          "bytes": 15238,
+          "episode": 2,
+          "state": "candidate_ready",
+          "candidate_commit": "088263d680a27f036f68f563a31b477ab19b4906",
+          "candidate_kernel_digest": "sha256:2ab9604e400ce1f4986cc1e57d02fdf2889c5907d50a430018ea0741cf2a35bb",
+          "acceptance_checks": {
+            "multi_seed_correctness": {
+              "correctness_cases": 5,
+              "evaluator": "kernelbench",
+              "gateway_record_id": "gateway-cb4c1f30682949109c0381f801158f01",
+              "reused": true
+            }
+          },
+          "finalized_at": "2026-11-07T04:10:11.746525+00:00"
+        },
+        {
+          "path": "runs/baseline1/baseline1_off_20261107/L1_P48/.atrex-supervisor-runtime/92e66956f23a6ebd/journals/episodes/e00000003/journal.json",
+          "sha256": "5d74679d9f0e691c7d19c063ab13d75ac0b3306769e50cd362d44818411cc23b",
+          "bytes": 19092,
+          "episode": 3,
+          "state": "pivot",
+          "candidate_commit": null,
+          "candidate_kernel_digest": null,
+          "acceptance_checks": null,
+          "finalized_at": "2026-11-07T04:24:27.491169+00:00"
+        }
+      ],
+      "learning_artifacts": [],
+      "last_record": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P48/.atrex-supervisor-runtime/92e66956f23a6ebd/measurements/records/gateway-55a570aff5e34ec4a3646ad0bbfd24e6/record.json",
+        "sha256": "0eda55d4165a886dbef7eb787dce9f1d7e1d03577b15a1795e8c02903283bbee",
+        "bytes": 20849,
+        "created_at": "2026-11-07T04:09:38.888885+00:00",
+        "operation": "same_allocation_abba",
+        "gateway_record_id": "gateway-55a570aff5e34ec4a3646ad0bbfd24e6",
+        "kernels": {
+          "baseline": {
+            "kernel_artifact_digest": "sha256:e409c5fe9439db4f55b4d05ccfb5622053ade822123d4e613a5654f488e03a51",
+            "kernel_id": "kernel-d1cb471b9988582a996682cbd58335fe"
+          },
+          "candidate": {
+            "kernel_artifact_digest": "sha256:2ab9604e400ce1f4986cc1e57d02fdf2889c5907d50a430018ea0741cf2a35bb",
+            "kernel_id": "kernel-6622f9d5f6bd59e28260ddc6f51d3d3b"
+          }
+        },
+        "exit_code": 0
+      },
+      "measurement": {
+        "baseline": {
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "candidate_sha256": "e409c5fe9439db4f55b4d05ccfb5622053ade822123d4e613a5654f488e03a51",
+          "contract": {
+            "candidate_sha256": "e409c5fe9439db4f55b4d05ccfb5622053ade822123d4e613a5654f488e03a51",
+            "correctness_trials": 5,
+            "discard_first": 1,
+            "precision": "fp32",
+            "reference_sha256": "5fedf7c91096731d6d0edf00ade5b31b835c07e39be159512446fb4479fd5b35",
+            "seed": 42,
+            "task_id": "L1_P48",
+            "timing_trials": 100,
+            "warmup": 3
+          },
+          "latency_us_geomean": 9674.997747371093,
+          "latency_us_arith_mean": 9674.997747371093,
+          "speedup_vs_ref_geomean": 1.105943409951431,
+          "reference_runtime_stats": {
+            "device": "cuda:0",
+            "hardware": "NVIDIA A30",
+            "max": 10.7,
+            "mean": 10.7,
+            "min": 10.6,
+            "num_trials": 100,
+            "std": 0.0272
+          },
+          "reason": null,
+          "timing_stats_unit": "ms"
+        },
+        "candidate": {
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "candidate_sha256": "2ab9604e400ce1f4986cc1e57d02fdf2889c5907d50a430018ea0741cf2a35bb",
+          "contract": {
+            "candidate_sha256": "2ab9604e400ce1f4986cc1e57d02fdf2889c5907d50a430018ea0741cf2a35bb",
+            "correctness_trials": 5,
+            "discard_first": 1,
+            "precision": "fp32",
+            "reference_sha256": "5fedf7c91096731d6d0edf00ade5b31b835c07e39be159512446fb4479fd5b35",
+            "seed": 42,
+            "task_id": "L1_P48",
+            "timing_trials": 100,
+            "warmup": 3
+          },
+          "latency_us_geomean": 9673.359055109004,
+          "latency_us_arith_mean": 9673.359055109004,
+          "speedup_vs_ref_geomean": 1.1061307596505243,
+          "reference_runtime_stats": {
+            "device": "cuda:0",
+            "hardware": "NVIDIA A30",
+            "max": 10.7,
+            "mean": 10.7,
+            "min": 10.6,
+            "num_trials": 100,
+            "std": 0.0272
+          },
+          "reason": null,
+          "timing_stats_unit": "ms"
+        },
+        "comparison": {
+          "method": "abba",
+          "repeats": 2
+        },
+        "speedup_vs_incumbent": 1.0001694026090373,
+        "correct": true
+      },
+      "archived_candidate": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P48/.atrex-supervisor-runtime/92e66956f23a6ebd/measurements/kernels/kernel-6622f9d5f6bd59e28260ddc6f51d3d3b/kernel.py",
+        "sha256": "2ab9604e400ce1f4986cc1e57d02fdf2889c5907d50a430018ea0741cf2a35bb",
+        "bytes": 4270
+      },
+      "source_digest_matches_record": true,
+      "abba_samples_summary": [
+        {
+          "revision": "incumbent",
+          "repeat": 0,
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "sample_count": 100,
+          "sample_mean_ms": 9.674291219711304,
+          "sample_median_ms": 9.672703742980957
+        },
+        {
+          "revision": "candidate",
+          "repeat": 0,
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "sample_count": 100,
+          "sample_mean_ms": 9.67102463722229,
+          "sample_median_ms": 9.666048049926758
+        },
+        {
+          "revision": "candidate",
+          "repeat": 1,
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "sample_count": 100,
+          "sample_mean_ms": 9.675694036483765,
+          "sample_median_ms": 9.669631958007812
+        },
+        {
+          "revision": "incumbent",
+          "repeat": 1,
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "sample_count": 100,
+          "sample_mean_ms": 9.675704326629639,
+          "sample_median_ms": 9.672703742980957
+        }
+      ]
+    },
+    {
+      "task_id": "L1_P49",
+      "result_artifact": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P49/result.json",
+        "sha256": "71515b24f209ccdcc728752283b46d4c55ac3853eee7e5ceed9dba70a19af5ab",
+        "bytes": 152561
+      },
+      "status": "completed",
+      "stop_reason": "budget: max-iters",
+      "episodes": 3,
+      "promotions": 3,
+      "optimization_outcome": "promoted",
+      "last_attempt": {
+        "episode": 3,
+        "status": "candidate_ready",
+        "violation": null,
+        "verification_error": null
+      },
+      "last_promotion": {
+        "episode": 3,
+        "version": 3,
+        "candidate_commit": "905e625a870ecc95445ca155cd70066a30d34558",
+        "promotion_commit": "6489e53252a9aae87ffcff4f7c5ee559cdd4420c",
+        "gate": "PASS",
+        "gateway_record_id": "gateway-d49de66fe881458b9f2ab6fedecce4da",
+        "artifact": "gateway-d49de66fe881458b9f2ab6fedecce4da",
+        "incumbent_latency_us": 9909.406487436885,
+        "candidate_latency_us": 9906.284954896579,
+        "improvement_pct": 0.03150070132115209
+      },
+      "budget": {
+        "limit": 12000000,
+        "total": 11844664,
+        "unknown": false,
+        "overshoot": 0,
+        "inflight": null
+      },
+      "budget_artifact": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P49/budget.json",
+        "sha256": "ba58135f94b75a21a759f45dc5d4f67ea4b51c914ce7cd46e454200714e32557",
+        "bytes": 140952
+      },
+      "receipt_count": 141,
+      "receipt_total_sum": 11844664,
+      "receipt_models": {
+        "deepseek-flash": 141
+      },
+      "receipt_reasons": {
+        "completed": 141
+      },
+      "reference": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P49/reference.py",
+        "sha256": "12982f0f62a711d355a4f037edff6b92581032bec387e5b40f3e0d8c384f9b9f",
+        "bytes": 969
+      },
+      "final_source": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P49/workspace/kernel.py",
+        "sha256": "997b3c02a8103d91ec81084b1188b0cb14d85b4dc9d495547e780ca2580a10f9",
+        "bytes": 6903
+      },
+      "torch_calls": [
+        {
+          "line": 161,
+          "operator": "torch.max",
+          "classification": "operator_fallback",
+          "source": "torch.max(x, dim=self.dim)"
+        },
+        {
+          "line": 176,
+          "operator": "torch.empty",
+          "classification": "allocation_or_initialization",
+          "source": "torch.empty(out_shape, device=x.device, dtype=x.dtype)"
+        },
+        {
+          "line": 193,
+          "operator": "torch.full",
+          "classification": "allocation_or_initialization",
+          "source": "torch.full(out_shape, float(\"-inf\"), device=x.device,\n                             dtype=x.dtype)"
+        },
+        {
+          "line": 205,
+          "operator": "torch.empty",
+          "classification": "allocation_or_initialization",
+          "source": "torch.empty(out_shape, device=x.device, dtype=x.dtype)"
+        }
+      ],
+      "fallback_context": [
+        {
+          "line": 158,
+          "text": "    def forward(self, x: torch.Tensor) -> torch.Tensor:"
+        },
+        {
+          "line": 159,
+          "text": "        dim = self.dim if self.dim >= 0 else self.dim + x.dim()"
+        },
+        {
+          "line": 160,
+          "text": "        if not x.is_contiguous() or x.numel() == 0:"
+        },
+        {
+          "line": 161,
+          "text": "            return torch.max(x, dim=self.dim)[0]"
+        },
+        {
+          "line": 162,
+          "text": ""
+        },
+        {
+          "line": 163,
+          "text": "        shape = x.shape"
+        },
+        {
+          "line": 164,
+          "text": "        outer = 1"
+        },
+        {
+          "line": 165,
+          "text": "        for s in shape[:dim]:"
+        },
+        {
+          "line": 166,
+          "text": "            outer *= s"
+        },
+        {
+          "line": 167,
+          "text": "        red = shape[dim]"
+        },
+        {
+          "line": 168,
+          "text": "        inner = 1"
+        },
+        {
+          "line": 169,
+          "text": "        for s in shape[dim + 1:]:"
+        },
+        {
+          "line": 170,
+          "text": "            inner *= s"
+        },
+        {
+          "line": 171,
+          "text": ""
+        },
+        {
+          "line": 172,
+          "text": "        out_shape = list(shape)"
+        },
+        {
+          "line": 173,
+          "text": "        del out_shape[dim]"
+        },
+        {
+          "line": 174,
+          "text": ""
+        },
+        {
+          "line": 175,
+          "text": "        if inner == 1:"
+        },
+        {
+          "line": 176,
+          "text": "            out = torch.empty(out_shape, device=x.device, dtype=x.dtype)"
+        },
+        {
+          "line": 177,
+          "text": "            _max_inner_kernel[(outer,)](x, out, red, BLOCK_R=1024, num_warps=4)"
+        }
+      ],
+      "worker_status_counts": {
+        "evaluations": {
+          "ok": 50,
+          "failed": 15
+        },
+        "profiles": {
+          "ok": 5
+        }
+      },
+      "journals": [
+        {
+          "path": "runs/baseline1/baseline1_off_20261107/L1_P49/.atrex-supervisor-runtime/7d0a36f1ed224164/journals/episodes/e00000001/journal.json",
+          "sha256": "48a44db2a0d8db6a2f9b47a71119da2aa120fbbc2d50efadb94e330a9d5daf3b",
+          "bytes": 16707,
+          "episode": 1,
+          "state": "candidate_ready",
+          "candidate_commit": "b92a6fe16150cf86b23613f2b53281089378d3d7",
+          "candidate_kernel_digest": "sha256:3e6da8e3d978ffdd6747d08b8f94ed6bb8369064541f4497c717b593aae0d87a",
+          "acceptance_checks": {
+            "multi_seed_correctness": {
+              "correctness_cases": 5,
+              "evaluator": "kernelbench",
+              "gateway_record_id": "gateway-0604fa82b4204955bf543b4b1371b078",
+              "reused": true
+            }
+          },
+          "finalized_at": "2026-11-07T05:46:36.563903+00:00"
+        },
+        {
+          "path": "runs/baseline1/baseline1_off_20261107/L1_P49/.atrex-supervisor-runtime/7d0a36f1ed224164/journals/episodes/e00000002/journal.json",
+          "sha256": "f2dd88a59cf74b57c60eec845a9a70ac99f21d9e37aba0f3b3bed8de1dc5a4b5",
+          "bytes": 9328,
+          "episode": 2,
+          "state": "candidate_ready",
+          "candidate_commit": "229e515e499d3202cca2543d481be2fe7950d89c",
+          "candidate_kernel_digest": "sha256:18349330c63864d31e759e112267f9f683d157e27889874a23899bdc28594f49",
+          "acceptance_checks": {
+            "multi_seed_correctness": {
+              "correctness_cases": 5,
+              "evaluator": "kernelbench",
+              "gateway_record_id": "gateway-4db60995826a43be806d9617a1d67a2f",
+              "reused": true
+            }
+          },
+          "finalized_at": "2026-11-07T06:28:30.821471+00:00"
+        },
+        {
+          "path": "runs/baseline1/baseline1_off_20261107/L1_P49/.atrex-supervisor-runtime/7d0a36f1ed224164/journals/episodes/e00000003/journal.json",
+          "sha256": "bb193e7f112f530fbfcbecd19d5ee51668e5bcc197e7f7b589cc856dc5d80738",
+          "bytes": 11264,
+          "episode": 3,
+          "state": "candidate_ready",
+          "candidate_commit": "905e625a870ecc95445ca155cd70066a30d34558",
+          "candidate_kernel_digest": "sha256:997b3c02a8103d91ec81084b1188b0cb14d85b4dc9d495547e780ca2580a10f9",
+          "acceptance_checks": {
+            "multi_seed_correctness": {
+              "correctness_cases": 5,
+              "evaluator": "kernelbench",
+              "gateway_record_id": "gateway-8dfd735bda124aa39ae91ed1aeaa30f2",
+              "reused": true
+            }
+          },
+          "finalized_at": "2026-11-07T06:46:35.696376+00:00"
+        }
+      ],
+      "learning_artifacts": [],
+      "last_record": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P49/.atrex-supervisor-runtime/7d0a36f1ed224164/measurements/records/gateway-d49de66fe881458b9f2ab6fedecce4da/record.json",
+        "sha256": "d11a0e2320a9f18ab1a79f3204112fde93e1c81765f5567afa57197c19393727",
+        "bytes": 20830,
+        "created_at": "2026-11-07T06:53:38.285808+00:00",
+        "operation": "same_allocation_abba",
+        "gateway_record_id": "gateway-d49de66fe881458b9f2ab6fedecce4da",
+        "kernels": {
+          "baseline": {
+            "kernel_artifact_digest": "sha256:18349330c63864d31e759e112267f9f683d157e27889874a23899bdc28594f49",
+            "kernel_id": "kernel-c29eb02dfb6d548e8b1a5239e51c82df"
+          },
+          "candidate": {
+            "kernel_artifact_digest": "sha256:997b3c02a8103d91ec81084b1188b0cb14d85b4dc9d495547e780ca2580a10f9",
+            "kernel_id": "kernel-de848149a9845547ae290b5499da4200"
+          }
+        },
+        "exit_code": 0
+      },
+      "measurement": {
+        "baseline": {
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "candidate_sha256": "18349330c63864d31e759e112267f9f683d157e27889874a23899bdc28594f49",
+          "contract": {
+            "candidate_sha256": "18349330c63864d31e759e112267f9f683d157e27889874a23899bdc28594f49",
+            "correctness_trials": 5,
+            "discard_first": 1,
+            "precision": "fp32",
+            "reference_sha256": "12982f0f62a711d355a4f037edff6b92581032bec387e5b40f3e0d8c384f9b9f",
+            "seed": 42,
+            "task_id": "L1_P49",
+            "timing_trials": 100,
+            "warmup": 3
+          },
+          "latency_us_geomean": 9909.406487436885,
+          "latency_us_arith_mean": 9909.406487436885,
+          "speedup_vs_ref_geomean": 1.2513362950365072,
+          "reference_runtime_stats": {
+            "device": "cuda:0",
+            "hardware": "NVIDIA A30",
+            "max": 12.9,
+            "mean": 12.4,
+            "min": 12.2,
+            "num_trials": 100,
+            "std": 0.216
+          },
+          "reason": null,
+          "timing_stats_unit": "ms"
+        },
+        "candidate": {
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "candidate_sha256": "997b3c02a8103d91ec81084b1188b0cb14d85b4dc9d495547e780ca2580a10f9",
+          "contract": {
+            "candidate_sha256": "997b3c02a8103d91ec81084b1188b0cb14d85b4dc9d495547e780ca2580a10f9",
+            "correctness_trials": 5,
+            "discard_first": 1,
+            "precision": "fp32",
+            "reference_sha256": "12982f0f62a711d355a4f037edff6b92581032bec387e5b40f3e0d8c384f9b9f",
+            "seed": 42,
+            "task_id": "L1_P49",
+            "timing_trials": 100,
+            "warmup": 3
+          },
+          "latency_us_geomean": 9906.284954896579,
+          "latency_us_arith_mean": 9906.284954896579,
+          "speedup_vs_ref_geomean": 1.251730598953829,
+          "reference_runtime_stats": {
+            "device": "cuda:0",
+            "hardware": "NVIDIA A30",
+            "max": 12.9,
+            "mean": 12.4,
+            "min": 12.2,
+            "num_trials": 100,
+            "std": 0.216
+          },
+          "reason": null,
+          "timing_stats_unit": "ms"
+        },
+        "comparison": {
+          "method": "abba",
+          "repeats": 2
+        },
+        "speedup_vs_incumbent": 1.0003151062738977,
+        "correct": true
+      },
+      "archived_candidate": {
+        "path": "runs/baseline1/baseline1_off_20261107/L1_P49/.atrex-supervisor-runtime/7d0a36f1ed224164/measurements/kernels/kernel-de848149a9845547ae290b5499da4200/kernel.py",
+        "sha256": "997b3c02a8103d91ec81084b1188b0cb14d85b4dc9d495547e780ca2580a10f9",
+        "bytes": 6903
+      },
+      "source_digest_matches_record": true,
+      "abba_samples_summary": [
+        {
+          "revision": "incumbent",
+          "repeat": 0,
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "sample_count": 100,
+          "sample_mean_ms": 9.911459846496582,
+          "sample_median_ms": 9.900032043457031
+        },
+        {
+          "revision": "candidate",
+          "repeat": 0,
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "sample_count": 100,
+          "sample_mean_ms": 9.897707567214965,
+          "sample_median_ms": 9.889280319213867
+        },
+        {
+          "revision": "candidate",
+          "repeat": 1,
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "sample_count": 100,
+          "sample_mean_ms": 9.914869775772095,
+          "sample_median_ms": 9.8984956741333
+        },
+        {
+          "revision": "incumbent",
+          "repeat": 1,
+          "correct": true,
+          "correctness_passed": 5,
+          "correctness_total": 5,
+          "sample_count": 100,
+          "sample_mean_ms": 9.907353553771973,
+          "sample_median_ms": 9.894400119781494
+        }
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "path": "docs/memory/state.md",
+      "sha256": "0a2d523741cdd7c5247e5f11066e6829733ab18dc496986afaecf84394f00902",
+      "bytes": 935
+    },
+    {
+      "path": "docs/基线实验1/README.md",
+      "sha256": "908db2c5e4f648242f523c7b23adb2efece7ac269622a16e366a62abf884000f",
+      "bytes": 1408
+    },
+    {
+      "path": "docs/经验实验1/怎么实验.md",
+      "sha256": "1794ecc3b74e8161e9f47a662750412352d4fe3e5c4143d09906198d69a7a632",
+      "bytes": 2394
+    },
+    {
+      "path": "docs/经验机制/接入流程.md",
+      "sha256": "07f5753a37b95966d34d1c70e68ed29649f1c6b249798f75381758ccfa05f686",
+      "bytes": 12422
+    },
+    {
+      "path": "baseline/kernelbench/evaluate.py",
+      "sha256": "375979e6da790e83b4b546252b088b34ce8c2ebd6a2fb950b7f048f0e2401e82",
+      "bytes": 9374
+    },
+    {
+      "path": "baseline/light.py",
+      "sha256": "a98d8dba8897874d10dc875d6736a61d3a89a9ba7d8313e6cd4a4c502cf62bdb",
+      "bytes": 22106
+    },
+    {
+      "path": "baseline/run.py",
+      "sha256": "fd02d5afbac11b2fa099ecc4f7c982c182b4c6f21369190092bb6cfc8cdb1e64",
+      "bytes": 17308
+    },
+    {
+      "path": "baseline/pi/budget.mjs",
+      "sha256": "2b3613697f2f740dc664800f09ab26933adeabfa27d8cd988827c0f6f2cdcad1",
+      "bytes": 7769
+    },
+    {
+      "path": "baseline/experience/archive.py",
+      "sha256": "58e4e6dafd2fed1dc0d140a33ddb6a96f58565738c8eda8b3b3149d8a5fef84f",
+      "bytes": 5419
+    },
+    {
+      "path": "baseline/experience/schema.py",
+      "sha256": "184d15ac2ef68dc4794c0ed1ddcc040a1fee0ae67a7b94a4478da10bf6a1cae9",
+      "bytes": 2953
+    },
+    {
+      "path": "baseline/experience/__init__.py",
+      "sha256": "108c068deb0fb17dd126519c7c94ace6038565687c100d29ad8d36ac7ba44b17",
+      "bytes": 6811
+    },
+    {
+      "path": "baseline/experience/extract.py",
+      "sha256": "21ef4975004cd3e40ba63b072f74a3542470021e4ce66ec1d95bec437befc768",
+      "bytes": 8560
+    }
+  ],
+  "recorded_environment": {
+    "gpu": {
+      "index": 0,
+      "uuid": "GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837",
+      "name": "NVIDIA A30",
+      "memory_mib": 24576,
+      "driver": "580.105.08",
+      "compute_capability": "8.0"
+    },
+    "atrex": "0df128c6598a88176568058f84dfb232fbe735ed",
+    "kernelbench": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+    "kernelbench_python312_patch_sha256": "7e0c9962ac1e3e4ff5e114340da444ac12f8a52d17b9d2f2690d244f64b48109",
+    "wiki_tree": "ed0717b0a710b12205e4c836e3db7b9732c103cb",
+    "node": "v22.23.2",
+    "pi": "0.85.1",
+    "torch": "2.9.1+cu128",
+    "triton": "3.5.1",
+    "python": "3.12.14",
+    "gpu_inventory": "0, GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837, NVIDIA A30, 24576, 580.105.08, 8.0\n1, GPU-afb049b5-c629-286e-b2bf-ffb431b50d3a, NVIDIA A30, 24576, 580.105.08, 8.0\n2, GPU-9efc55a7-818a-3544-1f7a-a76450caa643, NVIDIA A30, 24576, 580.105.08, 8.0\n3, GPU-145f951f-2434-de83-9256-25e8da97622f, NVIDIA A30, 24576, 580.105.08, 8.0",
+    "profiling_admin_only": false,
+    "effective_capabilities": "CapEff:\t0000000000000000",
+    "ncu": "/data/weiruiyang2024/tools/nsight-compute/2025.3.1.4/ncu",
+    "bwrap": "/usr/bin/bwrap"
+  },
+  "environment_artifact": {
+    "path": "runs/baseline1/baseline1_off_20261107/environment.md",
+    "sha256": "597f4b2476a6697d9d15a0a3163257d6f0e5e187d1129a553877e5055eb69ad2",
+    "bytes": 1984
+  },
+  "current_chain_learning_artifacts": [],
+  "total_confirmed_tokens": 31177484,
+  "total_receipts": 399
+}

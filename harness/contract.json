@@ -1,0 +1,44 @@
+{
+  "contract_id": "yjx-kernel-strict-v1-rc2",
+  "freeze_status": "pending_lead_and_verifier",
+  "schema_version": 1,
+  "random_trials": 5,
+  "fresh_candidate_processes": 2,
+  "warmup": 10,
+  "measure": 100,
+  "statistic": "median",
+  "timing": "cuda_events_device_sync_before_end",
+  "l2_flush_bytes": 268435456,
+  "timed_shape": "original",
+  "candidate_aggregation": "independent_retest",
+  "timing_input": "repeat_0_case_0_for_all_implementations",
+  "compile": {"backend": "inductor", "mode": "default", "fullgraph": true},
+  "allow_tf32": false,
+  "finite_only": true,
+  "require_runtime_audit": true,
+  "isolation": "linux_bwrap_empty_root_v1",
+  "process_timeout_seconds": 1800,
+  "tolerances": {
+    "float64": {"atol": 1e-7, "rtol": 1e-7},
+    "float32": {"atol": 1e-4, "rtol": 1e-4},
+    "float16": {"atol": 0.01, "rtol": 0.01},
+    "bfloat16": {"atol": 0.02, "rtol": 0.02},
+    "int64": {"atol": 0, "rtol": 0},
+    "int32": {"atol": 0, "rtol": 0},
+    "bool": {"atol": 0, "rtol": 0}
+  },
+  "input_rule": {
+    "name": "dense_uniform_reduction_dim1_v1",
+    "dtype": "float32",
+    "distribution": "torch.rand_cpu_uniform_0_1",
+    "original_shape": [128, 4096, 4095],
+    "init_inputs": [1],
+    "boundary_shapes": [[1, 1, 1], [2, 1, 33], [2, 33, 31], [2, 257, 33]],
+    "legality": "Pinned reference accepts positive rank-3 dense tensors, reducing dimension 1. Empty reductions are excluded because max is undefined. Boundary cases cover singleton axes, singleton reduction, and non-tile-aligned lengths.",
+    "references": {
+      "537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab": "L1_P47",
+      "5fedf7c91096731d6d0edf00ade5b31b835c07e39be159512446fb4479fd5b35": "L1_P48",
+      "12982f0f62a711d355a4f037edff6b92581032bec387e5b40f3e0d8c384f9b9f": "L1_P49"
+    }
+  }
+}

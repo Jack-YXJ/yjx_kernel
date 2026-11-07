@@ -1,0 +1,28 @@
+{
+  "read_only_inspection_date_perth": "2026-11-08",
+  "inspection": "SSH MyProject, read-only cat/sed/sha256sum/git rev-parse; no source imported or executed",
+  "starmind": {
+    "root": "/data/weiruiyang2024/starmind",
+    "commit": "e09fc766c2177445ae6190a4cda01f3c342b535a",
+    "files": {
+      "baseline/execution.py": "d5dbd183c92f54fed7d07b4f15afd76bd8760809c714d42eaccdb530a6ab7c1e",
+      "baseline/kernelbench/evaluate.py": "375979e6da790e83b4b546252b088b34ce8c2ebd6a2fb950b7f048f0e2401e82",
+      "baseline/kernelbench/task.py": "7984a8426b03b4091dbdf4e81c9bbd18453951cd20f1eb33d3fec07fe3f67250"
+    },
+    "reuse": "Model/ModelNew/get_init_inputs task interface, L1_Pn task IDs, explicit failure handling and source hashing; Executor.worker_command empty-root bwrap design adapted to per-worker read-only inputs, no candidate reference-answer mount, and filtered environment. The old evaluate function cannot be used unmodified under the new timing contract."
+  },
+  "kernelbench": {
+    "root": "/data/weiruiyang2024/starmind/third_party/KernelBench",
+    "commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+    "files": {
+      "src/kernelbench/eval.py": "b42ce1268ec64ee7274db307ab98945c1e868792b54689554014b28c41787ee6",
+      "src/kernelbench/timing.py": "eaabdad5dd042cfaac7159713b5f0c17a9244e65622b504eb3ca909d780854c5",
+      "src/kernelbench/score.py": "1154098fad9bee20cd3de6a946e61feb3f08dc3f56356358f57e24678edf8a84",
+      "KernelBench/level1/47_Sum_reduction_over_a_dimension.py": "537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab",
+      "KernelBench/level1/48_Mean_reduction_over_a_dimension.py": "5fedf7c91096731d6d0edf00ade5b31b835c07e39be159512446fb4479fd5b35",
+      "KernelBench/level1/49_Max_reduction_over_a_dimension.py": "12982f0f62a711d355a4f037edff6b92581032bec387e5b40f3e0d8c384f9b9f"
+    },
+    "reuse": "Adapted explicit-trial CUDA-event timing and 256 MiB L2 thrashing pattern; preserved fast_p=sum(correct AND speedup>p)/all_attempted_tasks. No import dependency on mutable starmind. MIT notice retained in LICENSE.KernelBench."
+  },
+  "verification_status": "Source/version/hash inspected; no independent Verifier sign-off and no GPU execution by Harness. A git pin alone does not assert a clean tree; file hashes identify inspected bytes."
+}

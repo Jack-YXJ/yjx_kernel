@@ -1,0 +1,46 @@
+{
+  "kind": "independent CPU unit fixtures; not GPU/LLM or benchmark results",
+  "observed_date_perth": "2026-11-08",
+  "tool_output_id": "fd2206",
+  "command": "C:/Users/LanTF/miniconda3/python.exe -B reviews/test_contract_review.py",
+  "cwd": "C:/Users/LanTF/Documents/ChatGPT/Researching/yjx_kernel",
+  "tests_run": 15,
+  "passed": 11,
+  "failed": 4,
+  "errors": 0,
+  "elapsed_seconds_reported_by_unittest": 0.055,
+  "exit_code": 1,
+  "failed_tests": [
+    "test_builtin_shape_minmax_not_tensor_fallback",
+    "test_empty_fast_p_is_missing_not_zero",
+    "test_missing_measurement_not_converted_to_failure_one",
+    "test_pending_task_not_converted_to_measured_failure"
+  ],
+  "observed_failure_details": {
+    "builtin_shape_minmax": [
+      {"line": 2, "code": "tensor_fallback", "severity": "reject", "detail": "min"},
+      {"line": 2, "code": "tensor_fallback", "severity": "reject", "detail": "max"}
+    ],
+    "empty_fast_p": "Expected null/undefined for zero tasks; implementation returned zeros",
+    "missing_measurement": "Expected rejection of valid=True with missing speedup; no ValueError/EvidenceError raised",
+    "pending_task": "Expected rejection of unrun pending row; no ValueError/EvidenceError raised"
+  },
+  "source_hashes": {
+    "memory/schema.py": "c8045d57f35f7bbef9597b6fdf8a2fdca9acde47411f3e28bcceba9aa0f7684f",
+    "memory/store.py": "bc59f9a252933b4b6032657b3e05c68d1f6a37f681bc979afeb8426f7a784049",
+    "memory/retrieval.py": "5c5a4ff5e0f53548f2552291b07b834ac11412bc8829600e312a126a71526a67",
+    "harness/metrics.py": "344fdb43fbace1345affaf37a9e8c1ddca4846b5dbb137caf31b1c380d211d00",
+    "harness/static_check.py": "bb169a3774e799945499d06da8eaa1e0e8b57872b45e369594fb78895c9cffe3",
+    "harness/cost.py": "cbf7fd4e63943da758bcf8c4b9a7e5c706050cb4f5d5a4d9ad67baadab843f65",
+    "harness/contract.py": "212ad720270a8d07b8685760a41668f591734ab34a2ca4997684240a07da7191",
+    "harness/contract.json": "56156205985afb275d693116cb302f5094d4d7ce485fe2ff6c3f4eed743bd14a"
+  },
+  "sources_unchanged_during_run": true,
+  "limitations": [
+    "Audit file writes were intercepted in memory; persistence not tested",
+    "TokenCounter used a clearly labeled synthetic character-count fixture, not the model tokenizer",
+    "Budget test covered price arithmetic only, not SQLite concurrency or real provider charges",
+    "No candidate or GPU/LLM execution",
+    "Later source revisions need targeted re-verification"
+  ]
+}

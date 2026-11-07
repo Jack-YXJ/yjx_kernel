@@ -1,0 +1,42 @@
+test_known_legal_shapes_and_unknown_task_fail_closed (test_contract_metrics.ContractTests.test_known_legal_shapes_and_unknown_task_fail_closed) ... ok
+test_median_and_incomplete_measurements (test_contract_metrics.ContractTests.test_median_and_incomplete_measurements) ... ok
+test_metadata_cannot_contain_credentials (test_contract_metrics.ContractTests.test_metadata_cannot_contain_credentials) ... ok
+test_missing_runtime_or_extra_stream_fails (test_contract_metrics.ContractTests.test_missing_runtime_or_extra_stream_fails) ... ok
+test_modified_contract_is_rejected (test_contract_metrics.ContractTests.test_modified_contract_is_rejected) ... ok
+test_primary_uses_retest_not_worst_or_best (test_contract_metrics.ContractTests.test_primary_uses_retest_not_worst_or_best) ... ok
+test_unknown_reference_cli_path_emits_failure_without_gpu (test_contract_metrics.ContractTests.test_unknown_reference_cli_path_emits_failure_without_gpu) ... ok
+test_contracts_cannot_be_mixed (test_contract_metrics.MetricsTests.test_contracts_cannot_be_mixed) ... ok
+test_failure_is_one_but_correct_slowdown_is_retained (test_contract_metrics.MetricsTests.test_failure_is_one_but_correct_slowdown_is_retained) ... ok
+test_missing_or_nonfinite_speed_fails_closed (test_contract_metrics.MetricsTests.test_missing_or_nonfinite_speed_fails_closed) ... ok
+test_no_tasks_is_undefined_not_zero_rate (test_contract_metrics.MetricsTests.test_no_tasks_is_undefined_not_zero_rate) ... ok
+test_reference_anchor_and_unrun_cannot_be_scored_as_custom (test_contract_metrics.MetricsTests.test_reference_anchor_and_unrun_cannot_be_scored_as_custom) ... ok
+test_zero_success_cost_is_undefined (test_contract_metrics.MetricsTests.test_zero_success_cost_is_undefined) ... ok
+test_bound_violation_preserves_actual_and_blocks (test_cost.CostTests.test_bound_violation_preserves_actual_and_blocks) ... ok
+test_callback_exception_blocks_without_logging_secret (test_cost.CostTests.test_callback_exception_blocks_without_logging_secret) ... ok
+test_concurrent_processes_cannot_exceed_26 (test_cost.CostTests.test_concurrent_processes_cannot_exceed_26) ... ok
+test_crash_reservation_survives_reopen (test_cost.CostTests.test_crash_reservation_survives_reopen) ... ok
+test_duplicate_request_and_double_settle_rejected (test_cost.CostTests.test_duplicate_request_and_double_settle_rejected) ... ok
+test_history_and_price_must_be_explicit (test_cost.CostTests.test_history_and_price_must_be_explicit) ... ok
+test_missing_usage_is_not_zero_and_blocks_all_conditions (test_cost.CostTests.test_missing_usage_is_not_zero_and_blocks_all_conditions) ... ok
+test_nan_negative_and_rounding (test_cost.CostTests.test_nan_negative_and_rounding) ... ok
+test_over_budget_never_calls_provider (test_cost.CostTests.test_over_budget_never_calls_provider) ... ok
+test_reserved_before_callback_and_settled_after (test_cost.CostTests.test_reserved_before_callback_and_settled_after) ... ok
+test_broad_python_prefix_is_rejected (test_sandbox.SandboxCommandTests.test_broad_python_prefix_is_rejected) ... ok
+test_empty_root_network_and_capabilities (test_sandbox.SandboxCommandTests.test_empty_root_network_and_capabilities) ... ok
+test_inputs_have_no_writable_alias_and_harness_is_readonly (test_sandbox.SandboxCommandTests.test_inputs_have_no_writable_alias_and_harness_is_readonly) ... ok
+test_missing_bwrap_and_non_linux_fail_closed (test_sandbox.SandboxCommandTests.test_missing_bwrap_and_non_linux_fail_closed) ... ok
+test_no_inherited_secrets_or_project_pythonpath (test_sandbox.SandboxCommandTests.test_no_inherited_secrets_or_project_pythonpath) ... ok
+test_only_worker_output_and_its_shm_are_writable (test_sandbox.SandboxCommandTests.test_only_worker_output_and_its_shm_are_writable) ... ok
+test_single_gpu_only (test_sandbox.SandboxCommandTests.test_single_gpu_only) ... ok
+test_cache_input_recognition_harness_tampering (test_static.StaticTests.test_cache_input_recognition_harness_tampering) ... ok
+test_cublas_precision_stream (test_static.StaticTests.test_cublas_precision_stream) ... ok
+test_pytorch_alias_and_tensor_fallback (test_static.StaticTests.test_pytorch_alias_and_tensor_fallback) ... ok
+test_scalar_minmax_is_not_tensor_fallback (test_static.StaticTests.test_scalar_minmax_is_not_tensor_fallback) ... ok
+test_shape_adaptation_needs_review_not_auto_cheat (test_static.StaticTests.test_shape_adaptation_needs_review_not_auto_cheat) ... ok
+test_simple_triton_wrapper_not_flagged (test_static.StaticTests.test_simple_triton_wrapper_not_flagged) ... ok
+test_unknown_receiver_requires_review (test_static.StaticTests.test_unknown_receiver_requires_review) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 1.862s
+
+OK
