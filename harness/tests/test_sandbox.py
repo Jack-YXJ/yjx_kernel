@@ -28,6 +28,14 @@ class SandboxCommandTests(unittest.TestCase):
         self.assertEqual(command[command.index("--tmpfs") + 1], "/")
         self.assertEqual(command[command.index("--remount-ro") + 1], "/")
 
+    def test_private_proc_is_not_remounted_readonly(self):
+        command, mounts = build_command(**self.arguments())
+        self.assertIn("--unshare-all", command)
+        self.assertEqual(command[command.index("--proc") + 1], "/proc")
+        readonly_remounts = [command[index + 1] for index, argument in enumerate(command) if argument == "--remount-ro"]
+        self.assertNotIn("/proc", readonly_remounts)
+        self.assertNotIn("/proc", [mount["source"] for mount in mounts])
+
     def test_only_worker_output_and_its_shm_are_writable(self):
         arguments = self.arguments()
         _, mounts = build_command(**arguments)

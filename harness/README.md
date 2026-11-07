@@ -1,5 +1,7 @@
 # Harness v1-rc2：待联合冻结的评测合同与 API 成本账本
 
+实机适配补充：驱动580.105.08不支持CSV查询的minor_number字段；现在用同UUID的nvidia-smi XML读取真实设备号。CUDA初始化在只读/proc挂载下报Error304；独立namespace探针表明保留私有PID namespace的/proc可写即可初始化并计算单元素。生产worker仍禁网、只暴露单GPU，宿主依赖和输入均只读，未绑定宿主/proc。此修复不改变随机输入、正确性阈值或计时合同；完整GPU评测仍待实跑。
+
 已提供可执行代码与 CPU 单元测试。**尚未运行 GPU、Linux bwrap、torch.compile GPU 路径或付费模型；这些不能报告为通过。** Lead 负责同步到服务器、选择空闲单卡、接入模型并运行；Verifier 独立复核结果。防经验泄漏由 AgentDev 负责，本目录没有声称完成泄漏测试。最新接口和隔离边界见 `INTEGRATION.md`。
 
 ## 固定接口

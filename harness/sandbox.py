@@ -124,7 +124,7 @@ def build_command(*, bwrap, python_executable, prefixes, libraries, harness_file
     # output tree, not a host-wide /dev/shm or independent writable tmpfs.
     mount("--bind", str(PurePosixPath(output_directory) / "shm"), "/dev/shm")
     command += ["--symlink", "/work/tmp", "/tmp", "--remount-ro", "/",
-                "--remount-ro", "/proc", "--remount-ro", "/dev", "--chdir", "/work"]
+                "--remount-ro", "/dev", "--chdir", "/work"]
     for key, value in sorted(environment.items()):
         command += ["--setenv", key, value]
     bootstrap = "import sys; sys.path.insert(0, '/harness_src'); from harness.worker import main; main()"
@@ -166,6 +166,7 @@ def prepare(request, gpu):
     manifest = {"mode": "linux_bwrap_empty_root", "bwrap": info, "command": command,
                 "mounts": mounts, "environment": environment, "gpu": gpu,
                 "network": "unshare-all; no network namespace sharing",
+                "proc": "private PID namespace; writable proc mount required for CUDA driver initialization",
                 "writable_regular_files": [str(directory)],
                 "host_parent_launch": "outside candidate sandbox; only filtered env and stdio passed",
                 "os_boundary_runtime_tested_by_harness_author": False}
