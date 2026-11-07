@@ -16,6 +16,7 @@ from contextlib import nullcontext
 from pathlib import Path
 
 from .contract import EvidenceError, load_contract, sha256, trace_audit, validate_samples
+from .trace import TraceCaptureError, case_traces
 
 
 def compare_tensors(expected, actual, contract):
@@ -143,43 +144,50 @@ def run(request):
         evidence["triton"] = triton.__version__
     gpu_input = None
     with torch.no_grad():
-        for case in request["cases"]:
-            cpu_input = generate_input(case)
-            # Original random inputs overwrite the SAME device allocation;
-            # caching by pointer/model instance is therefore exercised.
-            if gpu_input is None or tuple(gpu_input.shape) != tuple(case["shape"]):
-                gpu_input = torch.empty(case["shape"], dtype=torch.float32, device="cuda:0")
-            gpu_input.copy_(cpu_input)
-            torch.cuda.synchronize()
-            first_forward_started = time.perf_counter()
-            if candidate:
-                trace_path = directory / (case["id"] + ".trace.json")
-                with torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU,
-                                                       torch.profiler.ProfilerActivity.CUDA]) as profiler:
-                    with dispatch_guard():
+        capture = torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU,
+                                                     torch.profiler.ProfilerActivity.CUDA]) if candidate else nullcontext()
+        with capture as profiler:
+            for case in request["cases"]:
+                cpu_input = generate_input(case)
+                if gpu_input is None or tuple(gpu_input.shape) != tuple(case["shape"]):
+                    gpu_input = torch.empty(case["shape"], dtype=torch.float32, device="cuda:0")
+                gpu_input.copy_(cpu_input)
+                torch.cuda.synchronize()
+                first_forward_started = time.perf_counter()
+                marker = torch.profiler.record_function("yjx_case_" + case["id"]) if candidate else nullcontext()
+                with marker:
+                    with dispatch_guard() if candidate else nullcontext():
                         output = model(gpu_input)
                     torch.cuda.synchronize()
-                profiler.export_chrome_trace(str(trace_path))
-                audit = trace_audit(json.loads(trace_path.read_text(encoding="utf-8")))
+                if not evidence["cases"]:
+                    evidence["first_forward_wall_seconds_including_compile"] = time.perf_counter() - first_forward_started
+                if type(output) is not torch.Tensor or output.device.type != "cuda":
+                    raise EvidenceError("Expected a plain CUDA tensor output")
+                if output.dtype != torch.float32:
+                    raise EvidenceError("Candidate changed output precision")
+                if not torch.equal(gpu_input.cpu(), cpu_input):
+                    raise EvidenceError("Model mutated its input")
+                output_cpu = output.cpu()
+                if not torch.isfinite(output_cpu).all().item():
+                    raise EvidenceError("Nonfinite output")
+                output_path = directory / (case["id"] + ".pt")
+                torch.save(output_cpu, output_path)
+                evidence["cases"].append({**case, "output_sha256": sha256(output_path)})
+                del cpu_input, output, output_cpu
+        if candidate:
+            full_trace_path = directory / "full.trace.json"
+            profiler.export_chrome_trace(str(full_trace_path))
+            full_trace_hash = sha256(full_trace_path)
+            full_trace = json.loads(full_trace_path.read_text(encoding="utf-8"))
+            evidence["full_trace_sha256"] = full_trace_hash
+            selected_cases = case_traces(full_trace, ["yjx_case_" + case["id"] for case in request["cases"]])
+            for case in request["cases"]:
+                selected = selected_cases["yjx_case_" + case["id"]]
+                selected["yjx_case"]["full_trace_sha256"] = full_trace_hash
+                trace_path = directory / (case["id"] + ".trace.json")
+                trace_path.write_text(json.dumps(selected, allow_nan=False), encoding="utf-8")
+                audit = trace_audit(selected)
                 evidence["audit"].append({"case": case["id"], **audit, "trace_sha256": sha256(trace_path)})
-            else:
-                output = model(gpu_input)
-                torch.cuda.synchronize()
-            if not evidence["cases"]:
-                evidence["first_forward_wall_seconds_including_compile"] = time.perf_counter() - first_forward_started
-            if type(output) is not torch.Tensor or output.device.type != "cuda":
-                raise EvidenceError("Expected a plain CUDA tensor output")
-            if output.dtype != torch.float32:
-                raise EvidenceError("Candidate changed output precision")
-            if not torch.equal(gpu_input.cpu(), cpu_input):
-                raise EvidenceError("Model mutated its input")
-            output_cpu = output.cpu()
-            if not torch.isfinite(output_cpu).all().item():
-                raise EvidenceError("Nonfinite output")
-            output_path = directory / (case["id"] + ".pt")
-            torch.save(output_cpu, output_path)
-            evidence["cases"].append({**case, "output_sha256": sha256(output_path)})
-            del cpu_input, output, output_cpu
         del gpu_input
         # Original benchmark shape only; boundary sizes are correctness probes.
         cpu_input = generate_input(request["timing_case"])
@@ -201,7 +209,14 @@ def main():
     args = parser.parse_args()
     request = json.loads(Path(args.request).read_text(encoding="utf-8"))
     # Failure tracebacks are retained by the parent; no fallback or synthetic verdict.
-    result = run(request)
+    try:
+        result = run(request)
+    except TraceCaptureError as error:
+        Path(request["directory"], "failure.json").write_text(json.dumps({
+            "kind": "runtime_audit_incomplete", "source_sha256": request["source_sha256"],
+            "error_type": type(error).__name__, "reason": str(error),
+        }), encoding="utf-8")
+        raise
     Path(request["directory"], "worker.json").write_text(
         json.dumps(result, indent=2, allow_nan=False), encoding="utf-8")
 

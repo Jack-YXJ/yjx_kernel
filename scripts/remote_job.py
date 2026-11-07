@@ -88,7 +88,21 @@ def launch(payload):
             if previous['job_sha256'] != fingerprint:
                 raise ValueError('Existing job identifier has different settings')
             return status(identifier)
-        write_json(manifest, {'job': job, 'job_sha256': fingerprint, 'launched_at': now(), 'command': [str(PYTHON), '-B', '-m', module, *arguments]})
+        command = [str(PYTHON), '-B', '-m', module, *arguments]
+        if module == 'harness.evaluate':
+            if '--device' not in arguments or arguments.index('--device') + 1 >= len(arguments):
+                raise ValueError('Harness job requires an explicit physical GPU')
+            device = arguments[arguments.index('--device') + 1]
+            if not device.isdecimal():
+                raise ValueError('Invalid GPU index')
+            identifier_text = subprocess.check_output(['nvidia-smi', '-i', device, '--query-gpu=uuid', '--format=csv,noheader'], text=True).strip()
+            if not re.fullmatch(r'GPU-[0-9a-fA-F-]{36}', identifier_text):
+                raise ValueError('Ambiguous physical GPU UUID')
+            for area in ('integration', 'baseline1'):
+                gpu_lock = ROOT / '.cache' / area / (identifier_text + '.lock')
+                gpu_lock.parent.mkdir(parents=True, exist_ok=True)
+                command = ['/usr/bin/flock', '-n', '-E', '75', str(gpu_lock), *command]
+        write_json(manifest, {'job': job, 'job_sha256': fingerprint, 'launched_at': now(), 'command': command})
         environment = dict(os.environ)
         environment.update(payload['environment'])
         environment.update(PYTHONDONTWRITEBYTECODE='1', YJX_BRIDGE_URL='http://127.0.0.1:18723/v1')
@@ -139,6 +153,8 @@ def run(identifier):
                     process.wait()
                 break
             time.sleep(1)
+        if process.returncode == 75 and job['module'] == 'harness.evaluate':
+            reason = 'gpu_lock_busy'
         state.update(status='completed' if process.returncode == 0 else 'failed', returncode=process.returncode, reason=reason, finished_at=now(), updated_at=now(), wall_seconds=time.monotonic() - started)
         write_json(directory / 'state.json', state)
 

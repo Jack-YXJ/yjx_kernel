@@ -16,6 +16,7 @@ from pathlib import Path
 from .contract import (DEFAULT_CONTRACT, EvidenceError, canonical_hash, load_contract,
                        make_plan, primary_candidate_median, sha256, validate_samples)
 from .static_check import require_clear, scan
+from .trace import TraceCaptureError, case_traces
 
 
 def _write(path, value):
@@ -65,6 +66,11 @@ def _run_worker(request, gpu, timeout):
             process.wait()
             raise EvidenceError(f"Worker timed out: {directory.name}; see stderr.log") from exc
     if code != 0:
+        failure_path = directory / "failure.json"
+        if failure_path.is_file():
+            failure = json.loads(failure_path.read_text(encoding="utf-8"))
+            if failure.get("kind") == "runtime_audit_incomplete" and failure.get("source_sha256") == request["source_sha256"]:
+                raise TraceCaptureError(str(failure.get("reason", "Worker GPU activity capture is incomplete")))
         raise EvidenceError(f"Worker failed: {directory.name}, exit={code}; see stderr.log")
     result = json.loads((directory / "worker.json").read_text(encoding="utf-8"))
     if type(result.get("pid")) is not int or result["pid"] < 1 or result.get("source_sha256") != request["source_sha256"]:
@@ -84,6 +90,12 @@ def _run_worker(request, gpu, timeout):
         raise EvidenceError("Timing protocol mismatch")
     if request["role"] == "candidate":
         from .contract import trace_audit
+        full_trace_path = directory / "full.trace.json"
+        full_trace_hash = sha256(full_trace_path)
+        if full_trace_hash != result.get("full_trace_sha256"):
+            raise EvidenceError("Full runtime trace identity mismatch")
+        full_trace = json.loads(full_trace_path.read_text(encoding="utf-8"))
+        selected_cases = case_traces(full_trace, ["yjx_case_" + case["id"] for case in request["cases"]])
         audits = result.get("audit", [])
         if len(audits) != len(request["cases"]):
             raise EvidenceError("Missing runtime audit")
@@ -91,7 +103,13 @@ def _run_worker(request, gpu, timeout):
             trace_path = directory / (case["id"] + ".trace.json")
             if sha256(trace_path) != recorded.get("trace_sha256") or recorded.get("case") != case["id"]:
                 raise EvidenceError("Runtime trace identity mismatch")
-            trace_audit(json.loads(trace_path.read_text(encoding="utf-8")))
+            selected = selected_cases["yjx_case_" + case["id"]]
+            selected["yjx_case"]["full_trace_sha256"] = full_trace_hash
+            if selected != json.loads(trace_path.read_text(encoding="utf-8")):
+                raise EvidenceError("Case trace is not the independently reconstructed raw-trace slice")
+            verified = trace_audit(selected)
+            if any(recorded.get(key) != value for key, value in verified.items()):
+                raise EvidenceError("Recorded case audit differs from independent trace inspection")
     return {**result, "launcher_pid": process.pid, "isolation": isolation,
             "command": command, "wall_seconds": time.monotonic() - started}
 
@@ -235,6 +253,10 @@ def evaluate(*, reference, candidate=None, output, device, seed, config=DEFAULT_
                       only_beats_eager=speeds["eager"] > 1 and speeds["compile"] <= 1,
                       correctness_total=18, correctness_passed=18, fresh_process_verified=True)
     except Exception as exc:
+        if isinstance(exc, TraceCaptureError):
+            result.update(status="runtime_audit_incomplete", valid=False, correct=False,
+                          all_pass=False, eligible_for_success=False,
+                          speedup={"eager": None, "compile": None})
         result["failure"] = {"type": type(exc).__name__, "reason": str(exc)}
     _write(output, result)
     return result
