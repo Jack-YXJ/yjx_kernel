@@ -17,7 +17,8 @@ def main():
     output = directory / "harness.json"
     kwargs = {"reference": directory / "reference.py", "output": output,
               "device": request["device"], "seed": request["seed"],
-              "config": Path(request["config"]), "metadata": request["metadata"]}
+              "config": Path(request["config"]), "metadata": request["metadata"],
+              "review": request.get("review")}
     if request["kind"] == "reference-anchor":
         kwargs["kind"] = "reference-anchor"
     else:

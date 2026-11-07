@@ -1,0 +1,478 @@
+{
+  "existing_cpu_tests": {
+    "tests": 7,
+    "failures": 0,
+    "errors": 0,
+    "source_hashes": {
+      "harness/trace.py": "ae12956f5fc879d9c827d4d7059312cafd067cbe47c095eaca5c5a3ebbba5cdc",
+      "harness/tests/test_trace.py": "0031cb4d388243e9c9fa74d5498eeb1f30db43fbdcede34c1669cb9cb5e58e95",
+      "harness/worker.py": "5fbaf0766b407df871a4e251dcca2bc88b1cfd846492559624cec26e507251c1"
+    },
+    "sources_unchanged": true
+  },
+  "case_reviews": [
+    {
+      "mode": "restart",
+      "case": 0,
+      "raw_trace_sha256": "b42da5e6ff582bc2f5ee2919fb69ce6351f7557aa7ede85ffe64c1a54e1e20d2",
+      "range_matches_categories": [
+        "user_annotation",
+        "gpu_user_annotation"
+      ],
+      "CPU_range": {
+        "pid": 2,
+        "tid": 2,
+        "ts": 3227070441355.059,
+        "end": 3227072097534.243
+      },
+      "launch_correlations": [
+        78,
+        99
+      ],
+      "kernels": [
+        {
+          "name": "_reduce_rows",
+          "ts": 3227071985228.539,
+          "dur": 5.217,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 78,
+            "registers per thread": 64,
+            "shared memory": 1024,
+            "blocks per SM": 0.107143,
+            "warps per SM": 0.857143,
+            "grid": [
+              6,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 1
+          }
+        },
+        {
+          "name": "_reduce_rows",
+          "ts": 3227072097066.274,
+          "dur": 3.264,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 99,
+            "registers per thread": 16,
+            "shared memory": 1024,
+            "blocks per SM": 0.035714,
+            "warps per SM": 0.285714,
+            "grid": [
+              2,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 0
+          }
+        }
+      ],
+      "current_helper_error_reproduced_offline": "Expected one unique trusted case range"
+    },
+    {
+      "mode": "restart",
+      "case": 1,
+      "raw_trace_sha256": "e1e0318eb8625bc577eca14fd4cc8eb3e4d893b2e92bc87ad925e3d9ffccd20b",
+      "range_matches_categories": [
+        "user_annotation",
+        "gpu_user_annotation"
+      ],
+      "CPU_range": {
+        "pid": 2,
+        "tid": 2,
+        "ts": 3227072187010.797,
+        "end": 3227072187498.215
+      },
+      "launch_correlations": [
+        421,
+        433
+      ],
+      "kernels": [
+        {
+          "name": "_reduce_rows",
+          "ts": 3227072187323.735,
+          "dur": 5.28,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 421,
+            "registers per thread": 64,
+            "shared memory": 1024,
+            "blocks per SM": 0.107143,
+            "warps per SM": 0.857143,
+            "grid": [
+              6,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 1
+          }
+        },
+        {
+          "name": "_reduce_rows",
+          "ts": 3227072187415.382,
+          "dur": 3.392,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 433,
+            "registers per thread": 16,
+            "shared memory": 1024,
+            "blocks per SM": 0.035714,
+            "warps per SM": 0.285714,
+            "grid": [
+              2,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 0
+          }
+        }
+      ],
+      "current_helper_error_reproduced_offline": "Expected one unique trusted case range"
+    },
+    {
+      "mode": "restart",
+      "case": 2,
+      "raw_trace_sha256": "6d233038f5524f82969282b9cb82e14d8b6afccc33198e04c2781d5a22d310bb",
+      "range_matches_categories": [
+        "user_annotation",
+        "gpu_user_annotation"
+      ],
+      "CPU_range": {
+        "pid": 2,
+        "tid": 2,
+        "ts": 3227072193640.893,
+        "end": 3227072193991.222
+      },
+      "launch_correlations": [
+        741,
+        753
+      ],
+      "kernels": [
+        {
+          "name": "_reduce_rows",
+          "ts": 3227072193845.101,
+          "dur": 5.185,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 741,
+            "registers per thread": 64,
+            "shared memory": 1024,
+            "blocks per SM": 0.107143,
+            "warps per SM": 0.857143,
+            "grid": [
+              6,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 1
+          }
+        },
+        {
+          "name": "_reduce_rows",
+          "ts": 3227072193931.566,
+          "dur": 3.232,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 753,
+            "registers per thread": 16,
+            "shared memory": 1024,
+            "blocks per SM": 0.035714,
+            "warps per SM": 0.285714,
+            "grid": [
+              2,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 0
+          }
+        }
+      ],
+      "current_helper_error_reproduced_offline": "Expected one unique trusted case range"
+    },
+    {
+      "mode": "persistent",
+      "case": 0,
+      "raw_trace_sha256": "108eaf29c96911970b33ab28aaf8db789159f339cd939e8e034166fc000b07ac",
+      "range_matches_categories": [
+        "user_annotation",
+        "gpu_user_annotation"
+      ],
+      "CPU_range": {
+        "pid": 2,
+        "tid": 2,
+        "ts": 3227075028959.884,
+        "end": 3227076643975.777
+      },
+      "launch_correlations": [
+        78,
+        99
+      ],
+      "kernels": [
+        {
+          "name": "_reduce_rows",
+          "ts": 3227076533091.935,
+          "dur": 5.248,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 78,
+            "registers per thread": 64,
+            "shared memory": 1024,
+            "blocks per SM": 0.107143,
+            "warps per SM": 0.857143,
+            "grid": [
+              6,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 1
+          }
+        },
+        {
+          "name": "_reduce_rows",
+          "ts": 3227076643614.843,
+          "dur": 3.232,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 99,
+            "registers per thread": 16,
+            "shared memory": 1024,
+            "blocks per SM": 0.035714,
+            "warps per SM": 0.285714,
+            "grid": [
+              2,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 0
+          }
+        }
+      ],
+      "current_helper_error_reproduced_offline": "Expected one unique trusted case range"
+    },
+    {
+      "mode": "persistent",
+      "case": 1,
+      "raw_trace_sha256": "108eaf29c96911970b33ab28aaf8db789159f339cd939e8e034166fc000b07ac",
+      "range_matches_categories": [
+        "user_annotation",
+        "gpu_user_annotation"
+      ],
+      "CPU_range": {
+        "pid": 2,
+        "tid": 2,
+        "ts": 3227076718980.316,
+        "end": 3227076719488.017
+      },
+      "launch_correlations": [
+        415,
+        427
+      ],
+      "kernels": [
+        {
+          "name": "_reduce_rows",
+          "ts": 3227076719296.884,
+          "dur": 5.248,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 415,
+            "registers per thread": 64,
+            "shared memory": 1024,
+            "blocks per SM": 0.107143,
+            "warps per SM": 0.857143,
+            "grid": [
+              6,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 1
+          }
+        },
+        {
+          "name": "_reduce_rows",
+          "ts": 3227076719397.012,
+          "dur": 3.392,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 427,
+            "registers per thread": 16,
+            "shared memory": 1024,
+            "blocks per SM": 0.035714,
+            "warps per SM": 0.285714,
+            "grid": [
+              2,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 0
+          }
+        }
+      ],
+      "current_helper_error_reproduced_offline": "Expected one unique trusted case range"
+    },
+    {
+      "mode": "persistent",
+      "case": 2,
+      "raw_trace_sha256": "108eaf29c96911970b33ab28aaf8db789159f339cd939e8e034166fc000b07ac",
+      "range_matches_categories": [
+        "user_annotation",
+        "gpu_user_annotation"
+      ],
+      "CPU_range": {
+        "pid": 2,
+        "tid": 2,
+        "ts": 3227076720380.401,
+        "end": 3227076720724.0527
+      },
+      "launch_correlations": [
+        731,
+        743
+      ],
+      "kernels": [
+        {
+          "name": "_reduce_rows",
+          "ts": 3227076720577.079,
+          "dur": 5.184,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 731,
+            "registers per thread": 64,
+            "shared memory": 1024,
+            "blocks per SM": 0.107143,
+            "warps per SM": 0.857143,
+            "grid": [
+              6,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 1
+          }
+        },
+        {
+          "name": "_reduce_rows",
+          "ts": 3227076720660.888,
+          "dur": 3.264,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 743,
+            "registers per thread": 16,
+            "shared memory": 1024,
+            "blocks per SM": 0.035714,
+            "warps per SM": 0.285714,
+            "grid": [
+              2,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 0
+          }
+        }
+      ],
+      "current_helper_error_reproduced_offline": "Expected one unique trusted case range"
+    }
+  ],
+  "persistent_case_correlations_pairwise_disjoint": true,
+  "current_helper_ready_for_worker_activation": false,
+  "blocking_bug": "CPU user_annotation and GPU gpu_user_annotation share case label; current selector counts both",
+  "small_restart_probe_reproduced_v4_activity_loss": false,
+  "all_cases_have_own_two_candidate_kernels": true,
+  "inspection_method": "independent offline CPU annotation pid/tid and correlation analysis; production helper not modified",
+  "gpu_or_profiler_executed_by_verifier": false
+}

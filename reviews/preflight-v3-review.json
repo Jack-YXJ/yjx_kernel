@@ -1,0 +1,72 @@
+{
+  "classification": "infrastructure_compile_initialization_failure",
+  "producer_status": "reference_incomplete",
+  "candidate_executed": false,
+  "performance_comparison_valid": false,
+  "speedup": {
+    "eager": null,
+    "compile": null
+  },
+  "eager_partial_evidence_checks": {
+    "candidate_hash": true,
+    "reference_hash": true,
+    "contract_hash": true,
+    "harness_hashes_match_local": true,
+    "eager_case_plan": true,
+    "eager_request_cases": true,
+    "shared_timing_case": true,
+    "eager_raw_worker_matches_result": true,
+    "output_hashes_match": true,
+    "cpu_output_read_hashes_match": true,
+    "cpu_outputs_shape_dtype_finite": true,
+    "post_timing_matches_first": true,
+    "warmup_10": true,
+    "samples_100_finite_positive": true,
+    "median_matches": true,
+    "wall_samples_100_valid": true,
+    "wall_median_matches": true,
+    "l2_flush_256MiB": true,
+    "proc_rw_root_dev_ro": true,
+    "unshare_all_and_private_proc": true,
+    "readonly_probes_and_single_gpu_lo": true,
+    "input_harness_deps_ro": true
+  },
+  "eager_median_ms": 10.692095756530762,
+  "eager_wall_seconds": 236.45973639999283,
+  "eager_correctness_cases": 18,
+  "eager_full_input_reference_independently_recomputed": false,
+  "missing": [
+    "compile outputs/timing",
+    "candidate_0",
+    "candidate_1",
+    "candidate traces",
+    "full correctness-gated comparison"
+  ],
+  "process_snapshot": {
+    "pids": [
+      2786789,
+      2786790,
+      2786798
+    ],
+    "returncode": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "evaluation_commit": "58ad9ce8fc70490259ff331d16f7dbd9bb4ce188",
+  "contract_sha256": "18f4995c5a03b0e4ea62c96f3e4ef25858463e026e68c0374726fd529c1323df",
+  "harness_sha256": {
+    "__init__.py": "0c08fe0d95c436925f90a84df0b9c66da521d4854946ec7503a68c2510935a53",
+    "contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
+    "cost.py": "cbf7fd4e63943da758bcf8c4b9a7e5c706050cb4f5d5a4d9ad67baadab843f65",
+    "evaluate.py": "de5df47097e699b9899b5c4352d330ff216b2a063416b1b2ef27c938ba10aff2",
+    "metrics.py": "f80abc129a260f04348d5bd792bd578617690f73c646ee4a4568307d460cbb1a",
+    "sandbox.py": "92b1e571f2b2a5c1a58186ce6e342b771ee337b6e2f8d07737ae3be7acdaf858",
+    "static_check.py": "ca6cd0e41501b145edcf8da79ee31b49e700db03416d37913f9f218c9a491183",
+    "worker.py": "5fbaf0766b407df871a4e251dcca2bc88b1cfd846492559624cec26e507251c1"
+  },
+  "failure_root_cause": "getpass.getuser -> pwd.getpwuid(1039), absent environment identity/password entry while torch.compile initializes Inductor default header cache",
+  "proposed_minimal_fix": "fixed non-secret USER/LOGNAME in cleared worker environment; preserve cache dirs and mounts",
+  "gpu_executed_by_verifier": false,
+  "cpu_artifact_validation_only": true,
+  "formal_contract_frozen": false
+}

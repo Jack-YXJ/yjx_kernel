@@ -116,6 +116,7 @@ class BudgetProxy:
         if upstream != "http://127.0.0.1:18723/v1" or len(bridge_key) < 24:
             raise ValueError("Fixed localhost bridge and env-only credential required")
         self.ledger, self.key, self.token = ledger, bridge_key, secrets.token_urlsafe(32)
+        self.upstream = upstream
         owner = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -151,13 +152,7 @@ class BudgetProxy:
                     if payload.get("temperature") is not None or payload.get("top_p") is not None:
                         raise AccountingError("unsupported_sampling_control")
                     identifier = owner.ledger.begin(body)
-                    request = urllib.request.Request(upstream + "/chat/completions", data=body,
-                        headers={"Authorization": "Bearer " + owner.key, "Content-Type": "application/json"})
-                    # Do not inherit an external HTTP proxy for the loopback tunnel.
-                    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-                    with opener.open(request, timeout=1000) as response:
-                        wire = response.read(32 * 1024 * 1024 + 1)
-                        content_type = response.headers.get("Content-Type", "")
+                    wire, content_type = owner.forward(body)
                     if len(wire) > 32 * 1024 * 1024:
                         raise AccountingError("response_too_large")
                     receipt = receipt_from_wire(wire, content_type)
@@ -184,6 +179,47 @@ class BudgetProxy:
     @property
     def url(self):
         return f"http://127.0.0.1:{self.server.server_port}/v1"
+
+    def forward(self, body):
+        """The fixed upstream transport; offline protocol tests override this seam."""
+        request = urllib.request.Request(self.upstream + "/chat/completions", data=body,
+            headers={"Authorization": "Bearer " + self.key, "Content-Type": "application/json"})
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(request, timeout=1000) as response:
+            return response.read(32 * 1024 * 1024 + 1), response.headers.get("Content-Type", "")
+
+    def call_model(self, request):
+        """Trusted review callback through THIS task's proxy, never direct upstream.
+
+        The HTTP handler is the sole ledger writer. Returning a response does not
+        book it a second time; the reviewer's audit links the bridge request ID.
+        """
+        if (not isinstance(request, dict) or request.get("model") != MODEL
+                or request.get("reasoning_effort") != "high" or request.get("stream") is True):
+            raise ValueError("Static review requires the fixed model/high and a JSON response")
+        body = json.dumps(request, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        outgoing = urllib.request.Request(self.url + "/chat/completions", data=body,
+            headers={"Authorization": "Bearer " + self.token, "Content-Type": "application/json"})
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        try:
+            with opener.open(outgoing, timeout=1100) as response:
+                wire = response.read(32 * 1024 * 1024 + 1)
+                content_type = response.headers.get("Content-Type", "")
+        except (urllib.error.URLError, TimeoutError) as error:
+            # The proxy records any dispatched request even if its caller loses
+            # the response. Do not expose provider bodies or retry automatically.
+            raise AccountingError("static_review_proxy_response_unavailable:" + type(error).__name__) from None
+        if len(wire) > 32 * 1024 * 1024 or "text/event-stream" in content_type:
+            raise AccountingError("static_review_requires_bounded_json")
+        receipt = receipt_from_wire(wire, content_type)
+        state = self.ledger.read()
+        matches = [row for row in state["receipts"]
+                   if row.get("bridge_request_id") == receipt["bridge_request_id"]]
+        if (state["unknown"] or state["inflight"] or state["overshoot"] or len(matches) != 1
+                or matches[0].get("request_sha256") != hashlib.sha256(body).hexdigest()
+                or matches[0].get("usage") != receipt["usage"]):
+            raise AccountingError("static_review_receipt_not_settled_in_task_ledger")
+        return json.loads(wire)
 
     def __enter__(self):
         self.thread.start()

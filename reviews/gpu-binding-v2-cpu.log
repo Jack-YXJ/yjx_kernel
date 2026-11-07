@@ -1,0 +1,9 @@
+test_ambiguous_devices_and_invalid_csv_are_rejected (harness.tests.test_gpu_identity.GPUIdentityTests.test_ambiguous_devices_and_invalid_csv_are_rejected) ... ok
+test_minor_is_taken_from_xml_not_guessed_from_index (harness.tests.test_gpu_identity.GPUIdentityTests.test_minor_is_taken_from_xml_not_guessed_from_index) ... ok
+test_mismatched_identity_is_rejected (harness.tests.test_gpu_identity.GPUIdentityTests.test_mismatched_identity_is_rejected) ... ok
+test_missing_minor_is_not_replaced_by_zero (harness.tests.test_gpu_identity.GPUIdentityTests.test_missing_minor_is_not_replaced_by_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+OK

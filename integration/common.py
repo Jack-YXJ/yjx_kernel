@@ -24,6 +24,12 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def episode_count(value):
+    if type(value) is not int or value not in (1, 3):
+        raise ValueError("episodes must be exactly 1 or 3")
+    return value
+
+
 def read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
@@ -76,6 +82,7 @@ def runtime_environment(task_root):
     """All persistent caches/temp files belong to this one task."""
     task_root = confined(task_root)
     values = {"PYTHONDONTWRITEBYTECODE": "1", "PYTHONNOUSERSITE": "1",
+              "JITI_FS_CACHE": "false", "NODE_DISABLE_COMPILE_CACHE": "1",
               "PYTHONPATH": str(ROOT), "LANG": "C.UTF-8",
               "PATH": str(PYTHON.parent) + ":" + str(NODE.parent) + ":/usr/bin:/bin",
               "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
@@ -96,6 +103,7 @@ def agent_environment(environment):
     exact = {"PATH", "HOME", "TMPDIR", "TEMP", "TMP", "LANG", "LC_ALL", "BASH_ENV",
              "PYTHONDONTWRITEBYTECODE", "PYTHONNOUSERSITE", "PI_CODING_AGENT_DIR", "PI_OFFLINE",
              "YJX_PROXY_TOKEN", "YJX_PROXY_URL", "YJX_ENVIRONMENT_FILE", "YJX_PI_AI_ROOT",
-             "YJX_EXTENSION", "YJX_SHELL_TIMEOUT", "IS_SANDBOX"}
+             "YJX_EXTENSION", "YJX_SHELL_TIMEOUT", "YJX_EPISODES", "IS_SANDBOX",
+             "JITI_FS_CACHE", "NODE_DISABLE_COMPILE_CACHE"}
     return {k: str(v) for k, v in environment.items()
             if k in exact or k.startswith(("ATREX_", "XDG_", "GIT_"))}

@@ -64,16 +64,25 @@ class Evaluation:
         from aka.light.evaluation.provider import EvaluationPlan
         from aka.light.workspace.files import read_input
         from harness.contract import canonical_hash, load_contract
-        if args.kind != "run":
-            raise ValueError("Only full fixed harness run is supported; profiling/dev are unavailable")
+        profile = args.kind == "profile"
+        if args.kind not in {"run", "profile"}:
+            raise ValueError("Only full fixed harness run and full-forward NCU profile are supported")
         for name in ("env", "input", "evaluation_input_path", "evaluation_shapes_path", "shape_id",
                      "command", "profiler", "profile_counter", "kernel_regex", "top_kernels",
                      "kernel_name", "launch_skip", "launch_count", "profile_shape_id", "arch",
-                     "sanitize", "requirement", "deps_mode", "profile_source"):
+                     "sanitize", "requirement", "deps_mode"):
             if getattr(args, name, None):
                 raise ValueError("Cannot override fixed harness policy: " + name)
-        if args.evaluation_mode != "full" or args.timed_runs is not None:
+        if (not profile and args.evaluation_mode != "full") or args.timed_runs is not None:
             raise ValueError("Full correctness and timing contract is mandatory")
+        if profile:
+            if (not self.config.get("profiling_enabled") or args.evaluation_mode is not None
+                    or args.baseline_path or args.multi_seed is not None or args.profile_level != "sol"):
+                raise ValueError("Profile uses only the pinned complete-forward driver; no evaluator overrides")
+            from .profiling import output_path
+            output_path(args)  # Validate the Agent-visible artifact destination.
+        elif args.profile_source:
+            raise ValueError("--profile-source requires --kind profile")
         if args.multi_seed is not None and not (args.baseline_path and args.multi_seed == 0):
             raise ValueError("No random-seed override")
         if args.baseline_path and (args.comparison_repeats != 2 or args.comparison_run_timeout != 7800):
@@ -90,7 +99,7 @@ class Evaluation:
                 inputs["trusted/" + directory.name + "/" + path.name] = path.read_bytes()
         if args.baseline_path:
             inputs[args.baseline_path] = read_input(Path(staged), args.baseline_path)
-        operation = "same_allocation_abba" if args.baseline_path else "evaluate"
+        operation = "profile" if profile else ("same_allocation_abba" if args.baseline_path else "evaluate")
         policy = {"evaluator": "yjx_harness", "contract_sha256": canonical_hash(contract),
                   "mode": "full", "seed": self.config["seed"], "statistic": "median",
                   "warmup": contract["warmup"], "timing_trials": contract["measure"],
@@ -100,6 +109,21 @@ class Evaluation:
                    "comparison_repeats": args.comparison_repeats,
                    "comparison_run_timeout": args.comparison_run_timeout,
                    "gpu": self.config["gpu_uuid"], "evaluation_mode": "full"}
+        if args.baseline_path:
+            from .abba import PROTOCOL
+            options["comparison_protocol"] = PROTOCOL
+            options["prerequisite"] = "complete_strict_gates_bound_to_source_reference_contract_seed_gpu_code"
+        if profile:
+            from .profiling import BASELINE, NCU
+            for name in ("resources.py", "kernelbench/task.py", "kernelbench/profile_driver.py",
+                         "kernelbench/profile_wrapper.py", "patches/profile-driver-range.patch"):
+                inputs["trusted/profile/" + name] = (BASELINE / name).read_bytes()
+            profiler = ROOT / "vendor/atrex-kernel-agent/src/aka/legacy/evaluation/ncu_profile.py"
+            inputs["trusted/profile/ncu_profile.py"] = profiler.read_bytes()
+            options.update(evaluation_mode=None, profile_source=args.profile_source,
+                profile_protocol="ncu_full_forward_driver_range_v1", ncu_path=str(NCU),
+                ncu_executable_sha256=digest(NCU.read_bytes()),
+                profile_scope="all_kernels_in_complete_forward", correctness_measured=False)
         request = {"operation": operation, "inputs": {k: digest(v) for k, v in inputs.items()},
                    "options": options, "supervisor_policy": {"mode": mode, "repetitions": 1}}
         return EvaluationPlan(request, inputs, 1, {})

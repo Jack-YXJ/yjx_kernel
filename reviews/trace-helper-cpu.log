@@ -1,0 +1,12 @@
+test_cases_have_distinct_correlated_kernels (harness.tests.test_trace.TraceSliceTests.test_cases_have_distinct_correlated_kernels) ... ok
+test_duplicate_range_is_ambiguous (harness.tests.test_trace.TraceSliceTests.test_duplicate_range_is_ambiguous) ... ok
+test_first_case_kernel_cannot_mask_second_case_capture_loss (harness.tests.test_trace.TraceSliceTests.test_first_case_kernel_cannot_mask_second_case_capture_loss) ... ok
+test_library_fallback_event_remains_visible (harness.tests.test_trace.TraceSliceTests.test_library_fallback_event_remains_visible) ... ok
+test_multiple_stream_violation_is_preserved (harness.tests.test_trace.TraceSliceTests.test_multiple_stream_violation_is_preserved) ... ok
+test_nonfinite_range_is_rejected (harness.tests.test_trace.TraceSliceTests.test_nonfinite_range_is_rejected) ... ok
+test_partial_driver_capture_is_not_accepted (harness.tests.test_trace.TraceSliceTests.test_partial_driver_capture_is_not_accepted) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.000s
+
+OK

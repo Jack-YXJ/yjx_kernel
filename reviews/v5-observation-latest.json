@@ -1,0 +1,85 @@
+{
+  "observed_at_utc": "2026-11-07T21:21:10.993213+00:00",
+  "state": {
+    "job_id": "preflight-sum-a1-v5",
+    "status": "completed",
+    "wrapper_pid": 2835836,
+    "job_sha256": "0fb4c63b53ec8dd132b962b63d486cb070c5972cc547bd9a70feb279c25f386d",
+    "updated_at": "2026-11-08T05:20:54.421188+08:00",
+    "log_directory": "/data/weiruiyang2024/yjx_kernel/runs/jobs/preflight-sum-a1-v5",
+    "child_pid": 2835837,
+    "started_at": "2026-11-08T05:08:05.289262+08:00",
+    "returncode": 0,
+    "reason": null,
+    "finished_at": "2026-11-08T05:20:54.421158+08:00",
+    "wall_seconds": 769.1325489400188
+  },
+  "result_present": true,
+  "workers": {
+    "eager": {
+      "exists": true,
+      "outputs": 19,
+      "case_traces": 0,
+      "full_trace_present": false,
+      "worker_result_present": true,
+      "cases": 18,
+      "sample_count": 100,
+      "median_ms": 10.692095756530762,
+      "audits": 0
+    },
+    "compile": {
+      "exists": true,
+      "outputs": 19,
+      "case_traces": 0,
+      "full_trace_present": false,
+      "worker_result_present": true,
+      "cases": 18,
+      "sample_count": 100,
+      "median_ms": 64.37171173095703,
+      "audits": 0
+    },
+    "candidate_0": {
+      "exists": true,
+      "outputs": 10,
+      "case_traces": 9,
+      "full_trace_present": true,
+      "worker_result_present": true,
+      "cases": 9,
+      "sample_count": 100,
+      "median_ms": 10.664463996887207,
+      "audits": 9
+    },
+    "candidate_1": {
+      "exists": true,
+      "outputs": 10,
+      "case_traces": 9,
+      "full_trace_present": true,
+      "worker_result_present": true,
+      "cases": 9,
+      "sample_count": 100,
+      "median_ms": 10.666543960571289,
+      "audits": 9
+    }
+  },
+  "result": {
+    "status": "passed",
+    "valid": true,
+    "reference_valid": true,
+    "failure": null,
+    "speedup": {
+      "eager": 1.0023955084284024,
+      "compile": 6.034917398635026
+    },
+    "latency_ms": {
+      "candidate": 10.666543960571289,
+      "eager": 10.692095756530762,
+      "compile": 64.37171173095703
+    },
+    "git_commit": "e46a6a37acb94b4a5611f8c1e3b0bc0323a9a340"
+  },
+  "process_snapshot": {
+    "returncode": 1,
+    "stdout": "",
+    "stderr": ""
+  }
+}

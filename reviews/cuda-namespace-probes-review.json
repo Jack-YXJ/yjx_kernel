@@ -1,0 +1,63 @@
+{
+  "observed_at_utc": "2026-11-07T19:46:52.723951+00:00",
+  "minimal_tested_change": "remove only --remount-ro /proc from private procfs; output directories distinct",
+  "normalized_commands_differ_only_by_private_proc_readonly": true,
+  "real_gpu_smoke_success": true,
+  "full_kernel_acceptance": false,
+  "variants": [
+    {
+      "variant": "current",
+      "returncode": 2,
+      "stdout": "{\"available\": false, \"count\": 1}\n",
+      "stderr": "/data/weiruiyang2024/starmind/.venv/lib/python3.12/site-packages/torch/cuda/__init__.py:182: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 304: OS call failed or operation not supported on this OS (Triggered internally at /pytorch/c10/cuda/CUDAFunctions.cpp:119.)\n  return torch._C._cuda_getDeviceCount() > 0\n",
+      "observed_at": "2026-11-07T19:46:11.856810+00:00",
+      "purpose": "CUDA namespace diagnostic only; no benchmark result"
+    },
+    {
+      "variant": "ld_cache",
+      "returncode": 1,
+      "stdout": "",
+      "stderr": "bwrap: Can't mkdir parents for /etc/ld.so.cache: Read-only file system\n",
+      "observed_at": "2026-11-07T19:46:11.878667+00:00",
+      "purpose": "CUDA namespace diagnostic only; no benchmark result"
+    },
+    {
+      "variant": "proc_private_writable",
+      "returncode": 0,
+      "stdout": "{\"available\": true, \"count\": 1}\n1.0\n",
+      "stderr": "",
+      "observed_at": "2026-11-07T19:46:13.749022+00:00",
+      "purpose": "CUDA namespace diagnostic only; no benchmark result"
+    },
+    {
+      "variant": "dev_private_writable",
+      "returncode": 2,
+      "stdout": "{\"available\": false, \"count\": 1}\n",
+      "stderr": "/data/weiruiyang2024/starmind/.venv/lib/python3.12/site-packages/torch/cuda/__init__.py:182: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 304: OS call failed or operation not supported on this OS (Triggered internally at /pytorch/c10/cuda/CUDAFunctions.cpp:119.)\n  return torch._C._cuda_getDeviceCount() > 0\n",
+      "observed_at": "2026-11-07T19:46:15.231263+00:00",
+      "purpose": "CUDA namespace diagnostic only; no benchmark result"
+    },
+    {
+      "variant": "root_private_writable",
+      "returncode": 2,
+      "stdout": "{\"available\": false, \"count\": 1}\n",
+      "stderr": "/data/weiruiyang2024/starmind/.venv/lib/python3.12/site-packages/torch/cuda/__init__.py:182: UserWarning: CUDA initialization: Unexpected error from cudaGetDeviceCount(). Did you run some cuda functions before calling NumCudaDevices() that might have already set an error? Error 304: OS call failed or operation not supported on this OS (Triggered internally at /pytorch/c10/cuda/CUDAFunctions.cpp:119.)\n  return torch._C._cuda_getDeviceCount() > 0\n",
+      "observed_at": "2026-11-07T19:46:16.697001+00:00",
+      "purpose": "CUDA namespace diagnostic only; no benchmark result"
+    },
+    {
+      "variant": "legacy_mount_semantics",
+      "returncode": 0,
+      "stdout": "{\"available\": true, \"count\": 1}\n1.0\n",
+      "stderr": "",
+      "observed_at": "2026-11-07T19:46:18.570615+00:00",
+      "purpose": "CUDA namespace diagnostic only; no benchmark result"
+    }
+  ],
+  "v1_probe_invalid_due_to_bad_request_mount": true,
+  "ld_cache_variant_inconclusive_mount_failure": true,
+  "decision": "accept_minimal_tested_procfs_change_for_next_engineering_run",
+  "measurement_contract_changed": false,
+  "isolation_implementation_revision_must_be_recorded": true,
+  "v2_preserved_files_hashes_match": true
+}

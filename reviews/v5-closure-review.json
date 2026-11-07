@@ -1,0 +1,60 @@
+{
+  "reviewed_at_utc": "2026-11-07T21:28:50.593394+00:00",
+  "scope": "final finite closure review of completed v5 only",
+  "decision": "engineering_preflight_verified_and_closed",
+  "original_result_sha256": "0995f94e0ca2ea83ac8c8c85214da89b6130124d02ca547d60d5deeae561f851",
+  "all_previously_collected_files_byte_hashes_unchanged": true,
+  "artifact_hashes_unchanged": true,
+  "output_tensor_artifacts": 58,
+  "earlier_CPU_numeric_comparison_remains_applicable_by_byte_identity": true,
+  "new_GPU_LLM_or_profiler_run": false,
+  "state": {
+    "job_id": "preflight-sum-a1-v5",
+    "status": "completed",
+    "wrapper_pid": 2835836,
+    "job_sha256": "0fb4c63b53ec8dd132b962b63d486cb070c5972cc547bd9a70feb279c25f386d",
+    "updated_at": "2026-11-08T05:20:54.421188+08:00",
+    "log_directory": "/data/weiruiyang2024/yjx_kernel/runs/jobs/preflight-sum-a1-v5",
+    "child_pid": 2835837,
+    "started_at": "2026-11-08T05:08:05.289262+08:00",
+    "returncode": 0,
+    "reason": null,
+    "finished_at": "2026-11-08T05:20:54.421158+08:00",
+    "wall_seconds": 769.1325489400188
+  },
+  "median_ms": {
+    "eager": 10.692095756530762,
+    "compile": 64.37171173095703,
+    "candidate_0": 10.664463996887207,
+    "candidate_1": 10.666543960571289
+  },
+  "speedup_recomputed": {
+    "eager": 1.0023955084284024,
+    "compile": 6.034917398635026
+  },
+  "candidate_case_counts": {
+    "candidate_0": 9,
+    "candidate_1": 9
+  },
+  "candidate_audit_counts": {
+    "candidate_0": 9,
+    "candidate_1": 9
+  },
+  "fresh_launcher_pids": [
+    2841554,
+    2843073
+  ],
+  "compile_configuration": {
+    "backend": "inductor",
+    "mode": "default",
+    "fullgraph": true
+  },
+  "interpretation": [
+    "eager advantage approximately 0.24 percent, near parity; one engineering sample does not establish robust gain",
+    "compile ratio applies only to current default configuration and evaluation workflow, not best compiler performance ceiling",
+    "not formal pilot, C0-C3 comparison, or evidence-transfer result",
+    "no formal freeze declared"
+  ],
+  "handoff": "reviews/FINAL_HANDOFF.md",
+  "work_stopped_after_handoff": true
+}

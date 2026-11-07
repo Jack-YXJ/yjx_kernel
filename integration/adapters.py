@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 from .common import (ROOT, NODE, PI, MODEL, PROVIDER, PINS, agent_environment,
-                     digest, read_json, write_json)
+                     digest, read_json, write_json, episode_count)
 from .evaluation import Evaluation
 from .executor import executor_class
 from . import resources
@@ -26,9 +26,28 @@ CONTRACT_TEXT = (
     "Submit Triton ModelNew; allocation is allowed, PyTorch/cuBLAS computational fallback is a failure. "
     "No shape/seed/precision/evaluator overrides, output caching, test detection, skipped computation, "
     "or extra-stream timing evasion. OS-isolated harness workers own GPU execution. "
-    "Use python3 -B tools/sandbox.py --kind run --mode full --no-sync; profiling/dev are unavailable. "
+    "Use python3 -B tools/sandbox.py --kind run --mode full --no-sync for full evaluation. "
+    "For measured hardware evidence use python3 -B tools/sandbox.py --kind profile --sync profiles/NAME "
+    "[--profile-source]. NCU profiles all kernels of one complete forward after 10 warmups. "
+    "Profile metrics never replace correctness, independent latency timing, or ABBA; custom Dev is unavailable. "
     "At most 3 formal episodes. No promotion is a legitimate negative result."
 )
+
+
+def render_contract(episodes=3):
+    episodes = episode_count(episodes)
+    limit = f"At most {episodes} formal episode" + ("s." if episodes != 1 else ".")
+    return CONTRACT_TEXT.replace("At most 3 formal episodes.", limit)
+
+
+def persist_episode_limit(task_root, episodes):
+    episodes = episode_count(episodes)
+    path = Path(task_root) / "episode-limit.json"
+    value = {"initial_version": 0, "max_version": episodes, "formal_episode_slots": episodes}
+    if path.exists() and read_json(path) != value:
+        raise RuntimeError("Persisted episode limit differs; resume cannot change slots")
+    write_json(path, value)
+    return value
 
 
 def pi_command(arguments, *, wiki=False):
@@ -68,8 +87,9 @@ def install(light, config, task_root, proxy):
     from aka.light.workflow import episode, session_io
 
     task_root = Path(task_root)
+    episodes = episode_count(config["episodes"])
+    contract_text = render_contract(episodes)
     original_prepare = light.prepare_prompts
-    baseline = ROOT / "vendor/starmind/baseline"
     static = ROOT / "integration/resources"
     grants = (str(NODE), str(PI.parents[1]), str(ROOT / "integration/pi_extension.ts"),
               str(static / "triton-reference"), str(task_root / "environment.md"))
@@ -104,10 +124,12 @@ def install(light, config, task_root, proxy):
             write_json(state / "settings.json", settings)
             write_json(state / "auth.json", {})
             self.values = {"PI_CODING_AGENT_DIR": str(state), "PI_OFFLINE": "1",
+                "JITI_FS_CACHE": "false", "NODE_DISABLE_COMPILE_CACHE": "1",
                 "YJX_PROXY_TOKEN": proxy.token, "YJX_PROXY_URL": proxy.url,
                 "YJX_ENVIRONMENT_FILE": str(environment_file),
                 "YJX_PI_AI_ROOT": str(PI / "node_modules/@earendil-works/pi-ai/dist"),
                 "YJX_SHELL_TIMEOUT": "120", "PYTHONDONTWRITEBYTECODE": "1",
+                "YJX_EPISODES": str(episodes),
                 "ATREX_AGENT_READ_ONLY_PATHS": json.dumps(grants), "ATREX_AGENT_SANDBOX": "bwrap",
                 "ATREX_AGENT_PROC_MODE": "private", "ATREX_SESSION_CAPTURE": "1"}
             super().__init__(AgentOptions(sandbox="bwrap", capture=True, read_only_paths=grants),
@@ -141,8 +163,11 @@ def install(light, config, task_root, proxy):
                    "the separate candidate correctness gate covers six cases.")
             if text.count(old) != 1:
                 raise RuntimeError("Pinned ABBA instructions changed")
-            return text.replace(old, "Each ABBA row runs the complete fixed harness contract. "
-                "Compare medians of full-run medians; V0 is a reference anchor only. " + CONTRACT_TEXT)
+            return text.replace(old, "ABBA requires hash-bound completed strict harness gates for both sides. "
+                "It then measures A/B/B/A in one isolated process on one shared input allocation, "
+                "with 10 warmups and 100 median timing samples per row. "
+                "The primary score remains the strict harness independent retest. V0 is a reference anchor only. "
+                + contract_text)
 
     class Acceptance(RecordedAcceptance):
         def __init__(self, evaluation):
@@ -182,20 +207,28 @@ def install(light, config, task_root, proxy):
         def create(cls, request, loaded, workflow, selected):
             # Experiment identifiers stay in trusted manifests, not model prompts.
             request = replace(request, name="assigned-kernel",
-                settings=replace(request.settings, notes="Optimize the assigned reference implementation.\n"
+                settings=replace(request.settings, max_iters=episodes, notes="Optimize the assigned reference implementation.\n"
                     + (task_root / "environment.md").read_text(encoding="utf-8")
                     + "\nUse the fixed Wiki and Triton resources; no other runs or solutions."),
                 runtime=replace(request.runtime, timeout=None, verify_run_timeout=7800))
             loaded = replace(loaded, name="assigned-kernel")
             selected.verify_run_timeout = 7800
             selected.timeout = request.runtime.timeout
-            return super().create(request, loaded, workflow, selected)
+            campaign = super().create(request, loaded, workflow, selected)
+            campaign.ensure_framework_baseline()
+            return campaign
 
         def _sandbox_directive(self):
-            return CONTRACT_TEXT + "\n\n" + session_io._render(session_io.SANDBOX_FULL_WORKFLOW_PROMPT)
+            return contract_text + "\n\n" + session_io._render(session_io.SANDBOX_FULL_WORKFLOW_PROMPT)
 
         def _evaluator_directive(self):
-            return CONTRACT_TEXT
+            return contract_text
+
+        def ensure_framework_baseline(self):
+            if self.request.settings.max_iters != episodes:
+                raise RuntimeError("CampaignRequest episode limit differs from task configuration")
+            persist_episode_limit(self.request.workspace.parent, episodes)
+            self.max_iters = episodes
 
         def setup_baseline(self):
             from aka.contracts.content import SourceContent, WorkspaceFile
@@ -204,7 +237,7 @@ def install(light, config, task_root, proxy):
             self.candidate_workspace.initialize_at(self.workspace, SourceContent(files=(
                 WorkspaceFile("kernel.py", text=light.initial_source(self.kb_problem)),)))
             self.candidate_workspace.install_files(self.workspace, self.problem.agent.files)
-            (self.workspace / "README.md").write_text(self.notes + "\n" + CONTRACT_TEXT, encoding="utf-8")
+            (self.workspace / "README.md").write_text(self.notes + "\n" + contract_text, encoding="utf-8")
             self._link_runtime()
             subprocess.run(["git", "add", "."], cwd=self.workspace, check=True)
             subprocess.run(["git", "commit", "-qm", "V0: immutable eager reference anchor"], cwd=self.workspace, check=True)
@@ -217,7 +250,6 @@ def install(light, config, task_root, proxy):
             # Native helper equates all_pass with custom acceptance. Write the distinct V0
             # version facts through its public version-store API instead of forging all_pass.
             save_version_record(self.workspace, 0, {"version": "v0", "masked": False,
-                "kind": "reference-anchor", "eligible_for_success": False,
                 "performance": {"latency_us": result["latency_us_geomean"],
                     "latency_us_geomean": result["latency_us_geomean"],
                     "latency_us_arith_mean": result["latency_us_arith_mean"],
@@ -225,9 +257,12 @@ def install(light, config, task_root, proxy):
                     "measurement_scope": "reference_anchor", "measured_shape_count": 1,
                     "timing_statistic": "median", "speedup_vs_ref_geomean": 1.0},
                 "correctness": {"status": "PASS", "scope": "reference_only"},
-                "quality_gate": {"result": "PASS", "scope": "reference_only", "failure_reason": None},
-                "harness_evidence": result["harness_evidence"],
-                "gateway_record_id": result.get("gateway_record_id")}, generate_memory=False)
+                # Native FACT_FIELDS drops unknown top-level keys. Keep anchor
+                # identity/evidence inside a retained fact, never pretend custom PASS.
+                "quality_gate": {"result": "PASS", "scope": "reference_only", "failure_reason": None,
+                    "kind": "reference-anchor", "eligible_for_success": False, "all_pass": False,
+                    "harness_evidence": result["harness_evidence"],
+                    "gateway_record_id": result.get("gateway_record_id")}}, generate_memory=False)
             self._finalize_v0_measurement(result, commit)
 
     def prepare_prompts():
@@ -248,10 +283,10 @@ def install(light, config, task_root, proxy):
             old, _ = replacements[name]
             if original.count(old) != 1:
                 raise RuntimeError("Prompt patch anchor changed: " + name)
-            patched = original.replace(old, "   " + CONTRACT_TEXT + "\n")
+            patched = original.replace(old, "   " + contract_text + "\n")
             patched = patched.replace("{{AGENT_RUNTIME}}", "Read skills/gpu-measurement and native runtime-record tools.")
             patched = patched.replace("- Use Profile or custom Dev probes only when they answer an unresolved optimization question.",
-                                      "- Profile and custom Dev probes are unavailable; use the full fixed evaluation.")
+                                      "- Use the fixed full-forward NCU Profile to measure hardware behavior; custom Dev is unavailable.")
             (target / name).write_text(patched, encoding="utf-8")
             setattr(module, attribute, target / name)
             patches += list(difflib.unified_diff(original.splitlines(True), patched.splitlines(True),
@@ -262,17 +297,28 @@ def install(light, config, task_root, proxy):
         from aka.light.workspace.files import publish
         from aka.light.workspace.resource_catalog import resource
         from aka.light.agent.runtime.process import register_sandbox_entrypoints
-        publish(workspace, "tools/sandbox_native.py", resource("tools/sandbox.py").read_bytes())
-        publish(workspace, "tools/sandbox.py", (baseline / "kernelbench/sandbox_client.py").read_bytes())
+        # The baseline wrapper adds tools/sandbox_native.py to protected paths,
+        # which pinned bwrap rejects. Use the real native transport directly;
+        # Evaluation.prepare still enforces our fixed full-run contract.
+        publish(workspace, "tools/sandbox.py", resource("tools/sandbox.py").read_bytes())
         register_sandbox_entrypoints((workspace / "tools/sandbox.py").absolute())
         publish(workspace, "skills/gpu-measurement/SKILL.md", (
             "---\nname: gpu-measurement\ndescription: Fixed strict harness and native records\n---\n\n"
-            + CONTRACT_TEXT + "\nUse native tools/plugin.py and tools/sandbox.py --help for records.\n").encode())
+            + contract_text + "\nUse native tools/plugin.py and tools/sandbox.py --help for records.\n").encode())
 
     def install_draft_guidance(workspace):
         from aka.light.workspace.files import publish
-        publish(workspace, "CLAUDE.md", (CONTRACT_TEXT + "\nKeep native Journal/episode report evidence; "
+        publish(workspace, "CLAUDE.md", (contract_text + "\nKeep native Journal/episode report evidence; "
             "do not touch evaluator files, dependencies, other tasks or credentials.\n").encode())
+
+    class Draft(light.Draft):
+        def prepare_session(self):
+            from aka.light.workspace.episode import EpisodeWorkspace
+            protected = EpisodeWorkspace.prepare_session(self)
+            install_client(self.root)
+            install_draft_guidance(self.root)
+            light.install_native_resources(self.root, self.plugin_registry)
+            return tuple(dict.fromkeys((*protected, "skills/gpu-measurement")))
 
     def make_catalog(root, environment_file):
         resources.verify()
@@ -316,8 +362,11 @@ def install(light, config, task_root, proxy):
             return json.loads(process.stdout)
 
     light.prepare_prompts, light.install_client = prepare_prompts, install_client
+    light.Draft = Draft
     light.install_draft_guidance = install_draft_guidance
-    light.Agent, light.Evaluation, light.Executor = Agent, Evaluation, executor_class(light)
+    from .static_review import bind_reviewer
+    light.Agent, light.Evaluation, light.Executor = Agent, Evaluation, executor_class(
+        light, review_source=bind_reviewer(proxy, task_root, config))
     light.Acceptance, light.Campaign = Acceptance, Campaign
     light.Wiki, light.make_catalog = Wiki, make_catalog
     return light

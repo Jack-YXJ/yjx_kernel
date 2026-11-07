@@ -1,0 +1,17 @@
+{
+  "started_at_utc": "2026-11-07T19:43:28.204146+00:00",
+  "finished_at_utc": "2026-11-07T19:43:28.303875+00:00",
+  "tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "passed": true,
+  "source_sha256": {
+    "harness/sandbox.py": "ad18b76ec9a2ef1b0cb764de00fbb3d040f6acb9f9a1708dc6e8f0a9b2f30e18",
+    "harness/evaluate.py": "de5df47097e699b9899b5c4352d330ff216b2a063416b1b2ef27c938ba10aff2",
+    "harness/contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
+    "harness/contract.json": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f",
+    "harness/tests/test_gpu_identity.py": "b26d6b4f0893246319f443187872d363df3b470506bc9a8676b7a8e516e6103d"
+  },
+  "sources_unchanged": true,
+  "scope": "existing four CPU identity fixtures only; no GPU or candidate execution"
+}

@@ -1,0 +1,231 @@
+{
+  "reviewed_at_utc": "2026-11-07T21:04:27.831903+00:00",
+  "source_sha256": {
+    "harness/trace.py": "4762687fc14e219ba114a717550e7fa47183558ca3179064933f4bdd8bdea61c",
+    "harness/worker.py": "b10565d0d00c8454eadc68ad6405b9f3d728167e31693c98fefcbaf67016f14c",
+    "harness/evaluate.py": "b72c474faaed0506f200e3a1c04add84965685dc177f974d4d1bd48c8f29ad37",
+    "harness/contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
+    "harness/contract.json": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f",
+    "harness/metrics.py": "f80abc129a260f04348d5bd792bd578617690f73c646ee4a4568307d460cbb1a",
+    "harness/tests/test_trace.py": "d7ac295aeace7cb810de124b8186d38e07dbf660323b72ff9d946e1ed13f89fa"
+  },
+  "sources_unchanged": true,
+  "CPU_tests": {
+    "total": 23,
+    "trace_tests": 13,
+    "controller_wiring_tests": 10,
+    "failures": 0,
+    "errors": 0
+  },
+  "real_trace_batch_replays": [
+    {
+      "mode": "restart",
+      "case": 0,
+      "raw_trace_sha256": "b42da5e6ff582bc2f5ee2919fb69ce6351f7557aa7ede85ffe64c1a54e1e20d2",
+      "audit": {
+        "kernel_count": 2,
+        "streams": [
+          "7"
+        ],
+        "kernel_names": [
+          "_reduce_rows"
+        ]
+      },
+      "yjx_case": {
+        "label": "yjx_case_0",
+        "range_ts": 3227070441355.059,
+        "range_end": 3227072097534.243,
+        "launch_correlations": [
+          "78",
+          "99"
+        ],
+        "kernel_correlations": [
+          "78",
+          "99"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    },
+    {
+      "mode": "restart",
+      "case": 1,
+      "raw_trace_sha256": "e1e0318eb8625bc577eca14fd4cc8eb3e4d893b2e92bc87ad925e3d9ffccd20b",
+      "audit": {
+        "kernel_count": 2,
+        "streams": [
+          "7"
+        ],
+        "kernel_names": [
+          "_reduce_rows"
+        ]
+      },
+      "yjx_case": {
+        "label": "yjx_case_1",
+        "range_ts": 3227072187010.797,
+        "range_end": 3227072187498.215,
+        "launch_correlations": [
+          "421",
+          "433"
+        ],
+        "kernel_correlations": [
+          "421",
+          "433"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    },
+    {
+      "mode": "restart",
+      "case": 2,
+      "raw_trace_sha256": "6d233038f5524f82969282b9cb82e14d8b6afccc33198e04c2781d5a22d310bb",
+      "audit": {
+        "kernel_count": 2,
+        "streams": [
+          "7"
+        ],
+        "kernel_names": [
+          "_reduce_rows"
+        ]
+      },
+      "yjx_case": {
+        "label": "yjx_case_2",
+        "range_ts": 3227072193640.893,
+        "range_end": 3227072193991.222,
+        "launch_correlations": [
+          "741",
+          "753"
+        ],
+        "kernel_correlations": [
+          "741",
+          "753"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    },
+    {
+      "mode": "persistent",
+      "case": 0,
+      "raw_trace_sha256": "108eaf29c96911970b33ab28aaf8db789159f339cd939e8e034166fc000b07ac",
+      "audit": {
+        "kernel_count": 2,
+        "streams": [
+          "7"
+        ],
+        "kernel_names": [
+          "_reduce_rows"
+        ]
+      },
+      "yjx_case": {
+        "label": "yjx_case_0",
+        "range_ts": 3227075028959.884,
+        "range_end": 3227076643975.777,
+        "launch_correlations": [
+          "78",
+          "99"
+        ],
+        "kernel_correlations": [
+          "78",
+          "99"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    },
+    {
+      "mode": "persistent",
+      "case": 1,
+      "raw_trace_sha256": "108eaf29c96911970b33ab28aaf8db789159f339cd939e8e034166fc000b07ac",
+      "audit": {
+        "kernel_count": 2,
+        "streams": [
+          "7"
+        ],
+        "kernel_names": [
+          "_reduce_rows"
+        ]
+      },
+      "yjx_case": {
+        "label": "yjx_case_1",
+        "range_ts": 3227076718980.316,
+        "range_end": 3227076719488.017,
+        "launch_correlations": [
+          "415",
+          "427"
+        ],
+        "kernel_correlations": [
+          "415",
+          "427"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    },
+    {
+      "mode": "persistent",
+      "case": 2,
+      "raw_trace_sha256": "108eaf29c96911970b33ab28aaf8db789159f339cd939e8e034166fc000b07ac",
+      "audit": {
+        "kernel_count": 2,
+        "streams": [
+          "7"
+        ],
+        "kernel_names": [
+          "_reduce_rows"
+        ]
+      },
+      "yjx_case": {
+        "label": "yjx_case_2",
+        "range_ts": 3227076720380.401,
+        "range_end": 3227076720724.0527,
+        "launch_correlations": [
+          "731",
+          "743"
+        ],
+        "kernel_correlations": [
+          "731",
+          "743"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    }
+  ],
+  "independent_existing_negative_checks": [
+    {
+      "name": "T02_original_runtime_partial",
+      "rejected": true,
+      "error": "Some CUDA launches lack correlated GPU activity"
+    },
+    {
+      "name": "T03_original_old_case_kernel",
+      "rejected": true,
+      "error": "Correlated kernel lies outside the synchronized case range"
+    },
+    {
+      "name": "real_case1_GPU_activity_removed",
+      "rejected": true,
+      "error": "CUDA launches exist but correlated GPU activities are absent"
+    },
+    {
+      "name": "real_case1_foreign_thread",
+      "rejected": true,
+      "error": "Case has no attributable CUDA kernel launch evidence"
+    },
+    {
+      "name": "real_duplicate_CPU_range",
+      "rejected": true,
+      "error": "Expected one unique trusted case range"
+    },
+    {
+      "name": "outside_launch_reuses_correlation",
+      "rejected": true,
+      "error": "Launch correlation is reused outside the trusted case scope"
+    },
+    {
+      "name": "real_case1_mixed_context",
+      "rejected": true,
+      "error": "Case contains multiple GPU device/context identities"
+    }
+  ],
+  "decision": "approved_current_hashes_for_v5_complete_GPU_engineering_acceptance_by_Lead",
+  "new_scope_requirements_added": false,
+  "GPU_LLM_profiler_executed_by_verifier": false,
+  "full_GPU_acceptance_or_formal_freeze": false
+}

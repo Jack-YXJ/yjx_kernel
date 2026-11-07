@@ -1,0 +1,6 @@
+{
+  "job_id": "atrex-c0-p47-e1-01",
+  "module": "integration.run_task",
+  "arguments": ["--task", "L1_P47", "--run-id", "atrex-c0-p47-e1-01", "--device", "0", "--condition", "C0", "--order", "pilot", "--episodes", "1"],
+  "deadline": "2026-11-11T23:59:00+08:00"
+}

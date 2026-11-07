@@ -1,0 +1,23 @@
+{
+  "started_at_utc": "2026-11-07T20:03:08.000568+00:00",
+  "finished_at_utc": "2026-11-07T20:03:08.098626+00:00",
+  "tests": 10,
+  "failures": 0,
+  "errors": 0,
+  "tests_passed": true,
+  "source_sha256": {
+    "harness/sandbox.py": "484aae0afcaa8a70a04cef0507928f922fb32c1cd8587a222d2d5b1cf33a3b73",
+    "harness/tests/test_sandbox.py": "4031df6131b93fe47f4e243621ac3393318963142d9bb2d4822be8eacea197a1",
+    "harness/worker.py": "5fbaf0766b407df871a4e251dcca2bc88b1cfd846492559624cec26e507251c1",
+    "harness/contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
+    "harness/contract.json": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f",
+    "harness/evaluate.py": "de5df47097e699b9899b5c4352d330ff216b2a063416b1b2ef27c938ba10aff2"
+  },
+  "sources_unchanged": true,
+  "actual_v3_boundary_plus_only_fixed_identity_and_three_ro_paths": true,
+  "runtime_mounts_precede_root_remount": true,
+  "probe_individuals_match_summary": true,
+  "probe_commands_differ_only_in_declared_changes_and_output_dirs": true,
+  "numeric_contract_worker_evaluate_unchanged": true,
+  "gpu_or_compiler_executed": false
+}

@@ -1,6 +1,49 @@
 # 接续入口
 
-用户已关闭Fast并恢复目标。当前接续单卡GPU验收及Atrex原生接线，不重复生成已有preflight候选。协作子智能体可按难度调整模型与思考强度，实验内层仍固定以保持对照一致。
+用户现要求已有进展收尾，随后调整智能体团队框架。停止新增实验/功能，不启动pilot；本次只固化现有结果、源代码和交接。总览见docs/阶段交接_20261108.md。
+
+## 最终收束点
+
+- v5已完成：05:20:54 Perth退出0，wall769.13秒；18/18规定case、fresh_process_verified=true。主候选10.6665439606ms、eager10.6920957565ms、compile64.3717117310ms；比值1.0023955/6.0349174。用途仍engineering preflight，不计C0或经验迁移效果。原结果已下载本地，原始数据不改写。
+- NCU已完成，GPU0空闲：原目录profile-preflight-p47/attempt-a1624037043241df9bd5cfbc3d6852f1；见阶段交接及独立NCU复核。
+- 两题e1 pilot job已准备但未启动；没有常驻模型broker/反向隧道。正式C1-C3接线、L2任务支持、真实token等长依据仍未完成。
+- 已知待实跑核对：Pi shell默认120秒与长GPU评测的等待/异步路径；不能仅凭默认值断言必失败。原生完整任务、ABBA GPU和长任务恢复未认证。
+- Source snapshots与当前架构交给用户重新安排；不要自行恢复已关闭子智能体。框架新指示到来后，再核对本地/远端Git版本与真实进程接续。
+
+## 最新运行点（05:08 Perth）
+
+- v5已启动：runs/jobs/preflight-sum-a1-v5/state.json，wrapper2835836；结果runs/preflight-sum-20261108-a1/harness-result-v5.json；eval commit e46a6a37acb94b4a5611f8c1e3b0bc0323a9a340。原CPU输入、5+4、两候选进程和10/100 median不变；本次持有双项目GPU锁并有25分钟上限。先检查真实状态，不能重复启动。
+- 新harness.trace已解决CPU/GPU同名annotation、遗漏runtime launch、跨case误归属等已证实问题，含批量不重叠/不复用检查；worker持续采集，计时前停止，controller独立重建每case片段。独立复核见reviews/v5-batch-version-review.md。采集缺失用runtime_audit_incomplete和null speedup，不改旧失败记录。
+- 两题pilot已显式设为1 episode，默认正式入口仍3；同gpt-6.1-sol/high/512k请求边界。文件integration/pilot-p47.json、pilot-p48.json；见integration/RUNTIME_REVIEW_HANDOFF.md。等v5结果与必要复核后串行启动，不再新建测试框架。
+- Native源按integration/sync-manifest.json的一致快照同步，另需agent/runtime_review.py。模型审核经同任务BudgetProxy入账，不免费另开LLM，也不覆盖硬reject。
+
+## 本次暂停的最新事实
+
+- v4已终态：eager与compile均完成18case及计时；candidate_0首case数值通过固定容差，最大绝对误差0.000732421875。第二trace有2次cuLaunchKernelEx但无GPU kernel活动，当前应记runtime_audit_incomplete、归因待定，不计科研candidate失败，不能发布speedup。见reviews/preflight-v4-review.md。
+- Lead新增harness/trace.py及7项CPU测试，拟用单次profiler session和case/correlation切片解决采集问题；尚未改worker启用，也未做真实GPU验证。不得把CPU夹具通过记为修复已实测。
+- 真实NCU profiling已由Integration报告完成：退出0、45.79秒、上限600秒；PID2812245/2812246已退出，GPU0空闲且锁释放。结果目录runs/profile-preflight-p47/attempt-a1624037043241df9bd5cfbc3d6852f1/，state.json/controller.log/stdout.log/stderr.log及原始报告；完整forward有2次kernel launch、每次1701项metrics。此项尚待Lead/独立Verifier读取原始证据；不是correctness或比较速度比通过。
+- Integration在profiling执行中有新修复，详见integration/PAUSE_HANDOFF.md；恢复时核对当前文件/哈希和远端差异，不盲目覆盖。logs/gpu-lease.json为旧委派记录，不是活跃进程证明。
+- Runtime审核helper已在agent/runtime_review.py交付，14项CPU测试通过；调用必须经同任务BudgetProxy、同模型/high、任务内缓存，尚未完成实际接线。helper本身未发LLM/GPU请求。
+- 下一步：核对NCU原始证据；在单卡上小型复现持久profiler方案；修正观察失败分类并重跑完整门控；接通已通过原生build/Pi检查的C0两题pilot。正式比较仍未启动。
+
+## 04:10后的当前运行点
+
+- v3已终止reference_incomplete：eager实际完成18case、10warmup、100样本、中位10.6920957565ms；compile因隔离环境缺getpass用户名而失败，候选未运行。不是候选成功/失败成绩。
+- 小编译探针对照：runs/environment-probes/compile-namespace-v1。固定USER/LOGNAME后通过用户名问题但ldconfig失败；再只读提供ld.so.cache/alternatives/localtime后torch.compile小张量输出1.0。已将最小依赖修复纳入sandbox，数值合同未变。
+- 当前v4：runs/jobs/preflight-sum-a1-v4/state.json，wrapper2796974、child2796975，04:04:05 Perth启动、25分钟上限；eval commit4bdbefd7b360c66b0496fdc3a84793a87e494884。结果runs/preflight-sum-20261108-a1/harness-result-v4.json。先核实真实状态，不重复启动。
+- 静态资源prepare已成功，manifest schema2保留Wiki两空gitlink精确pins；远端integration.run_task --check返回problems=[]，GPU_or_model_called=false。现正在执行integration.check_native的CPU/Pi离线组装检查；若有返回的exec session需继续轮询原handle。
+- Nsight Compute实测--version为2025.3.1.0（路径仍2025.3.1.4/ncu），RmProfilingAdminOnly=0。不要在benchmark计时同时抢同一卡做profiling；等待v4终态后执行真实候选profile。
+- 官方及队友原输入确实为CPU rand后搬GPU，见reviews/input-generation-review.md。CUDA generator若用于降墙钟必须另修订协议、证明一致、重跑，不冒充不改变输入；当前保持原CPU合同。
+
+## 最新实机接续点
+
+- v1：设备CSV不支持minor_number，worker未启动；已改为CSV UUID与XML minor配对。v2：reference_incomplete，私有/proc被挂为只读导致CUDA304。两者都不是候选成绩，不填失败speedup来补样本。
+- 受控探针runs/environment-probes/cuda-namespace-v2表明：仅保留私有/proc可写就能cuda init并算出torch.ones(1)=1；宿主依赖/输入仍ro，禁网且单GPU。诊断v1本身路径替换错误，不能用于CUDA结论；保留记录。
+- 当前v3作业：runs/jobs/preflight-sum-a1-v3/state.json；wrapper PID2786789、child PID2786790，2026-11-08 03:49:22 Perth启动；eval commit58ad9ce8fc70490259ff331d16f7dbd9bb4ce188；结果目标runs/preflight-sum-20261108-a1/harness-result-v3.json。最后一次实际观察：worker eager已写12个case输出，GPU0进程2786800使用8478MiB，尚无worker.json。此观察不是当前存活证明。
+- GPU识别与proc修复已在远端提交；本地同名源已更新，部分本地变化尚未提交。数据/日志不覆盖旧版本。Reviewer已确认v1为设施失败，v2/v3继续按新证据复核。
+- Integration的新resources.py已经在本地交付，尚未同步。实际是Wiki有两个未初始化空gitlink，Triton无gitlink；新manifest schema2保留精确pins和materialized=false，而非删除静态资源。旧prepare在创建目标前退出，可核对目标不存在后重新prepare。
+- 恢复后先同步integration/resources.py，运行python -B -m integration.resources --prepare，再verify，再integration.run_task --check。其余common/adapters等变动见git diff及integration/README；原生端到端未认证。
+- 标准速度保持；协作子智能体可按难度调整模型/强度。实验内层仍gpt-6.1-sol/high，不随协作角色变化。
 
 ## 本次暂停检查点（2026-11-08 03:26 Perth）
 

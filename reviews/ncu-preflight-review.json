@@ -1,0 +1,67 @@
+{
+  "checks": {
+    "terminal_completed_exit0": true,
+    "under_hard_limit": true,
+    "two_launches_full_metrics": true,
+    "1701_metrics_each": true,
+    "all_3402_metrics_and_units_match_raw_csv": true,
+    "raw_report_hash_matches": true,
+    "csv_hash_matches": true,
+    "worker_profile_hash_matches": true,
+    "profile_launch_hash_matches": true,
+    "candidate_source_hash": true,
+    "source_copy_hashes": true,
+    "profile_scoring_excluded": true,
+    "compact_metrics_are_subset_of_full": true,
+    "profile_driver_source_hash_matches": true,
+    "archived_profile_script_hash_matches": true,
+    "archived_driver_entry_hash_matches": true,
+    "contract_canonical_matches": true
+  },
+  "hashes": {
+    "state.json": "75a3db6ebcdeb0b714d6a0584e41245ffe3e2ff9451e7aee7b048ace3d61bb5f",
+    "profile-result.json": "ecac7028a4937826b507fd3667ab9a29d436ca4ac370dfa381c6dac03ed5998f",
+    "all-kernel-metrics.json": "712c3b5f6bfb29aa853d628042e054480f24ee0684efae28a8573439043c792b",
+    "metrics-full.csv": "9d1a8aa66f7650bb13199e2d01777884326d33662e7fab6f7fcd6a86a98c7ce9"
+  },
+  "rawreport": {
+    "size": 2296904,
+    "sha256": "1b445b67c3005df24aa5a66d5e2dd0e7c4788e6d31945d3d5bde07a6d42e3814"
+  },
+  "metric_counts": [
+    1701,
+    1701
+  ],
+  "elapsed_seconds": 45.785554000001866,
+  "full_correctness_or_speedup_certified": false,
+  "binary_report_reexported_by_verifier": false,
+  "raw_csv_launch_identity": [
+    {
+      "ID": "0",
+      "Process ID": "15",
+      "Process Name": "python3.12",
+      "Host Name": "127.0.0.1",
+      "Kernel Name": "_reduce_rows",
+      "Context": "1",
+      "Stream": "7",
+      "Block Size": "(256, 1, 1)",
+      "Grid Size": "(131072, 1, 1)",
+      "Device": "0",
+      "CC": "8.0"
+    },
+    {
+      "ID": "1",
+      "Process ID": "15",
+      "Process Name": "python3.12",
+      "Host Name": "127.0.0.1",
+      "Kernel Name": "_reduce_rows",
+      "Context": "1",
+      "Stream": "7",
+      "Block Size": "(256, 1, 1)",
+      "Grid Size": "(4096, 1, 1)",
+      "Device": "0",
+      "CC": "8.0"
+    }
+  ],
+  "full_forward_scope_review": "archived driver-range forbids kernel/count filters, warmup10 followed by one profiler start/stop forward"
+}

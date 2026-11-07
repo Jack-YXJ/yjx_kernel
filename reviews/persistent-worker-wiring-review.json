@@ -1,0 +1,32 @@
+{
+  "decision": "approved_for_v5_complete_engineering_GPU_acceptance_by_Lead",
+  "CPU_evidence": {
+    "started_at_utc": "2026-11-07T21:00:22.985151+00:00",
+    "finished_at_utc": "2026-11-07T21:00:24.170771+00:00",
+    "scope": "CPU unit fixtures and saved trace parsing only; no GPU/model/process execution",
+    "tests": 10,
+    "failures": [],
+    "errors": [],
+    "source_sha256": {
+      "harness/worker.py": "099e15d365042cdb9559a239a99dc912dcf4f1ae8f876ac45f4c03eb7caeaefd",
+      "harness/evaluate.py": "04b0d5dda3ca8a8edd8f21188eab276ce2065cff0afcdab8400cab67224c8798",
+      "harness/trace.py": "42f04da2b6c16a0f3e0e0c481ba0c895abbc96fa534581b103226449427888f9",
+      "harness/contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
+      "harness/contract.json": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f",
+      "harness/metrics.py": "f80abc129a260f04348d5bd792bd578617690f73c646ee4a4568307d460cbb1a"
+    },
+    "sources_unchanged": true,
+    "gpu_llm_or_profiler_started": false
+  },
+  "numeric_contract_changed": false,
+  "observation_implementation_changed": true,
+  "full_GPU_acceptance_complete": false,
+  "formal_freeze": false,
+  "v4_original_record_preserved": true,
+  "failure_classification_verified": "runtime_audit_incomplete with null speedup; aggregation incomplete",
+  "limits": [
+    "successful-worker path independently reconstructs raw slices",
+    "nonzero-worker path classifies source-bound structured error, not independent root-cause proof",
+    "actual full-shape persistent capture and timing remain to be observed"
+  ]
+}

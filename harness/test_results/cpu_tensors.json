@@ -1,6 +1,6 @@
 {
   "scope": "CPU unit tests only; no GPU/LLM experiment",
-  "time_utc": "2026-11-07T19:25:19.304450+00:00",
+  "time_utc": "2026-11-07T20:58:12.529178+00:00",
   "python": "3.11.13",
   "command": [
     "C:\\Users\\LanTF\\miniconda3\\python.exe",
@@ -19,11 +19,12 @@
     "__init__.py": "0c08fe0d95c436925f90a84df0b9c66da521d4854946ec7503a68c2510935a53",
     "contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
     "cost.py": "cbf7fd4e63943da758bcf8c4b9a7e5c706050cb4f5d5a4d9ad67baadab843f65",
-    "evaluate.py": "fdaba971a3c4b45d0417062d514c255bebef980bbab27c1ea1f0c420caad0d90",
+    "evaluate.py": "04b0d5dda3ca8a8edd8f21188eab276ce2065cff0afcdab8400cab67224c8798",
     "metrics.py": "f80abc129a260f04348d5bd792bd578617690f73c646ee4a4568307d460cbb1a",
-    "sandbox.py": "ad6fc11cf2bcf2cc838cfd615f2ac00113423dd20c8f634e2f9c89cfe41179fd",
+    "sandbox.py": "484aae0afcaa8a70a04cef0507928f922fb32c1cd8587a222d2d5b1cf33a3b73",
     "static_check.py": "ca6cd0e41501b145edcf8da79ee31b49e700db03416d37913f9f218c9a491183",
-    "worker.py": "5fbaf0766b407df871a4e251dcca2bc88b1cfd846492559624cec26e507251c1",
+    "trace.py": "42f04da2b6c16a0f3e0e0c481ba0c895abbc96fa534581b103226449427888f9",
+    "worker.py": "099e15d365042cdb9559a239a99dc912dcf4f1ae8f876ac45f4c03eb7caeaefd",
     "contract.json": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f"
   },
   "sources_unchanged": true

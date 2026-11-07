@@ -7,6 +7,6 @@ test_nan_and_both_signs_of_inf_fail_even_when_matching (test_torch_cpu.TensorTes
 test_stealth_dtype_downgrade_and_shape_change (test_torch_cpu.TensorTests.test_stealth_dtype_downgrade_and_shape_change) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.008s
+Ran 7 tests in 0.007s
 
 OK

@@ -1,0 +1,143 @@
+{
+  "scope": "synthetic CPU robustness fixtures, not experimental data or proof these conditions occurred on GPU",
+  "helper_sha256": "ae12956f5fc879d9c827d4d7059312cafd067cbe47c095eaca5c5a3ebbba5cdc",
+  "expected": "reject both incomplete or cross-case attribution fixtures",
+  "results": {
+    "partial_runtime_launch_activity": {
+      "accepted": true,
+      "kernel_names": [
+        "one_kernel"
+      ],
+      "yjx_case": {
+        "label": "case",
+        "range_ts": 10,
+        "range_end": 20,
+        "launch_correlations": [
+          "1",
+          "2"
+        ],
+        "kernel_correlations": [
+          "1"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    },
+    "prior_case_activity_reusing_correlation": {
+      "accepted": true,
+      "kernel_names": [
+        "old_kernel"
+      ],
+      "yjx_case": {
+        "label": "case",
+        "range_ts": 10,
+        "range_end": 20,
+        "launch_correlations": [
+          "2"
+        ],
+        "kernel_correlations": [
+          "2"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    }
+  },
+  "fixtures": {
+    "partial_runtime_launch_activity": {
+      "traceEvents": [
+        {
+          "name": "case",
+          "cat": "user_annotation",
+          "ph": "X",
+          "pid": 2,
+          "tid": 2,
+          "ts": 10,
+          "dur": 10
+        },
+        {
+          "name": "cudaLaunchKernel",
+          "cat": "cuda_runtime",
+          "ph": "X",
+          "pid": 2,
+          "tid": 2,
+          "ts": 12,
+          "dur": 1,
+          "args": {
+            "correlation": 1
+          }
+        },
+        {
+          "name": "cudaLaunchKernel",
+          "cat": "cuda_runtime",
+          "ph": "X",
+          "pid": 2,
+          "tid": 2,
+          "ts": 14,
+          "dur": 1,
+          "args": {
+            "correlation": 2
+          }
+        },
+        {
+          "name": "one_kernel",
+          "cat": "kernel",
+          "ph": "X",
+          "pid": 0,
+          "tid": 7,
+          "ts": 13,
+          "dur": 1,
+          "args": {
+            "correlation": 1,
+            "stream": 7
+          }
+        }
+      ]
+    },
+    "prior_case_activity_reusing_correlation": {
+      "traceEvents": [
+        {
+          "name": "old_case",
+          "cat": "user_annotation",
+          "ph": "X",
+          "pid": 2,
+          "tid": 2,
+          "ts": 0,
+          "dur": 5
+        },
+        {
+          "name": "old_kernel",
+          "cat": "kernel",
+          "ph": "X",
+          "pid": 0,
+          "tid": 7,
+          "ts": 3,
+          "dur": 1,
+          "args": {
+            "correlation": 2,
+            "stream": 7
+          }
+        },
+        {
+          "name": "case",
+          "cat": "user_annotation",
+          "ph": "X",
+          "pid": 2,
+          "tid": 2,
+          "ts": 10,
+          "dur": 10
+        },
+        {
+          "name": "cuLaunchKernelEx",
+          "cat": "cuda_driver",
+          "ph": "X",
+          "pid": 2,
+          "tid": 2,
+          "ts": 12,
+          "dur": 1,
+          "args": {
+            "correlation": 2
+          }
+        }
+      ]
+    }
+  }
+}

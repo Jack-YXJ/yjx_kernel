@@ -1,0 +1,29 @@
+{
+  "classification": "infrastructure_not_run",
+  "candidate_failure": false,
+  "performance_scored": false,
+  "speedup": {
+    "eager": null,
+    "compile": null
+  },
+  "job_status": "failed",
+  "result_status": "not_run",
+  "wrapper_pid": 2778476,
+  "worker_count": 0,
+  "failure": {
+    "type": "CalledProcessError",
+    "reason": "Command '['nvidia-smi', '-i', '0', '--query-gpu=index,uuid,minor_number,name,memory.total,memory.used,utilization.gpu,driver_version', '--format=csv,noheader']' returned non-zero exit status 2."
+  },
+  "confirmed_root_cause": "nvidia-smi --query-gpu does not support minor_number on this driver",
+  "xml_alternative_verified": true,
+  "xml_minor_number": 0,
+  "xml_uuid": "GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837",
+  "evaluation_commit": "ae1f99cdc81618bcf1b40af606f9ad0ec71a722b",
+  "generation_commit": "63b746ee48c00138813b9a952fe19839dfdb8bc5",
+  "contract_sha256": "18f4995c5a03b0e4ea62c96f3e4ef25858463e026e68c0374726fd529c1323df",
+  "candidate_sha256": "5a26d5090b294cf42d12cd928ce42ba6f7e45e40fe5403f7d68497ee199baa2f",
+  "dynamic_checks": "not_run",
+  "source_changes_by_verifier": false,
+  "evidence": "reviews/preflight-v1-remote-evidence.json",
+  "next": "Lead XML mapping fix and distinct v2 result; Verifier read-only"
+}

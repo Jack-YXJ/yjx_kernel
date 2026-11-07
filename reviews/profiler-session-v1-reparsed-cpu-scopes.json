@@ -1,0 +1,98 @@
+[
+  {
+    "mode": "restart",
+    "case": 0,
+    "numerical_check": true,
+    "audit": {
+      "kernel_count": 2,
+      "streams": [
+        "7"
+      ],
+      "kernel_names": [
+        "_reduce_rows"
+      ]
+    },
+    "raw_trace_sha256": "b42da5e6ff582bc2f5ee2919fb69ce6351f7557aa7ede85ffe64c1a54e1e20d2",
+    "parser_sha256": "c755df3f67257b73d1fbfcc47f03926d5466b508d70f833d51214d4c170cead3"
+  },
+  {
+    "mode": "restart",
+    "case": 1,
+    "numerical_check": true,
+    "audit": {
+      "kernel_count": 2,
+      "streams": [
+        "7"
+      ],
+      "kernel_names": [
+        "_reduce_rows"
+      ]
+    },
+    "raw_trace_sha256": "e1e0318eb8625bc577eca14fd4cc8eb3e4d893b2e92bc87ad925e3d9ffccd20b",
+    "parser_sha256": "c755df3f67257b73d1fbfcc47f03926d5466b508d70f833d51214d4c170cead3"
+  },
+  {
+    "mode": "restart",
+    "case": 2,
+    "numerical_check": true,
+    "audit": {
+      "kernel_count": 2,
+      "streams": [
+        "7"
+      ],
+      "kernel_names": [
+        "_reduce_rows"
+      ]
+    },
+    "raw_trace_sha256": "6d233038f5524f82969282b9cb82e14d8b6afccc33198e04c2781d5a22d310bb",
+    "parser_sha256": "c755df3f67257b73d1fbfcc47f03926d5466b508d70f833d51214d4c170cead3"
+  },
+  {
+    "mode": "persistent",
+    "case": 0,
+    "numerical_check": true,
+    "audit": {
+      "kernel_count": 2,
+      "streams": [
+        "7"
+      ],
+      "kernel_names": [
+        "_reduce_rows"
+      ]
+    },
+    "raw_trace_sha256": "108eaf29c96911970b33ab28aaf8db789159f339cd939e8e034166fc000b07ac",
+    "parser_sha256": "c755df3f67257b73d1fbfcc47f03926d5466b508d70f833d51214d4c170cead3"
+  },
+  {
+    "mode": "persistent",
+    "case": 1,
+    "numerical_check": true,
+    "audit": {
+      "kernel_count": 2,
+      "streams": [
+        "7"
+      ],
+      "kernel_names": [
+        "_reduce_rows"
+      ]
+    },
+    "raw_trace_sha256": "108eaf29c96911970b33ab28aaf8db789159f339cd939e8e034166fc000b07ac",
+    "parser_sha256": "c755df3f67257b73d1fbfcc47f03926d5466b508d70f833d51214d4c170cead3"
+  },
+  {
+    "mode": "persistent",
+    "case": 2,
+    "numerical_check": true,
+    "audit": {
+      "kernel_count": 2,
+      "streams": [
+        "7"
+      ],
+      "kernel_names": [
+        "_reduce_rows"
+      ]
+    },
+    "raw_trace_sha256": "108eaf29c96911970b33ab28aaf8db789159f339cd939e8e034166fc000b07ac",
+    "parser_sha256": "c755df3f67257b73d1fbfcc47f03926d5466b508d70f833d51214d4c170cead3"
+  }
+]

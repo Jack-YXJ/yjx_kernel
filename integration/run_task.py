@@ -12,10 +12,10 @@ import subprocess
 import sys
 
 from .common import (ROOT, PYTHON, NODE, PI, MODEL, bootstrap, confined,
-                     digest, read_json, runtime_environment, write_json)
+                     digest, read_json, runtime_environment, write_json, episode_count)
 
 
-def check(light):
+def check(light, *, episodes=3):
     """CPU-only imports, signatures and file checks; no model/GPU requests."""
     from harness.evaluate import evaluate
     from harness.contract import load_contract
@@ -23,6 +23,7 @@ def check(light):
     from aka.light.workflow.campaign import ManagedCampaign
     from aka.light.agent.runtime.adapter import PiAdapter
     from .resources import verify
+    from .profiling import NCU
     required = {"reference", "candidate", "output", "device", "seed", "config", "metadata", "kind"}
     if not required <= set(inspect.signature(evaluate).parameters):
         raise RuntimeError("Harness evaluate interface changed")
@@ -34,7 +35,16 @@ def check(light):
         "harness_signature": str(inspect.signature(evaluate)),
         "contract_id": contract["contract_id"], "contract_freeze_status": contract["freeze_status"],
         "model": MODEL, "reasoning_effort": "high", "token_boundary": 512000,
-        "episodes": 3, "GPU_or_model_called": False, "problems": []}
+        "episodes": episode_count(episodes), "GPU_or_model_called": False, "problems": []}
+    try:
+        from agent.runtime_review import review_static
+        review_parameters = {"task_id", "source", "source_id", "reference", "reference_id", "contract_id",
+                             "supported_domain", "numerical_contract", "findings", "call_model", "audit_dir"}
+        if not review_parameters <= set(inspect.signature(review_static).parameters):
+            checks["problems"].append("Runtime static reviewer interface changed")
+        checks["runtime_static_reviewer"] = "agent.runtime_review.review_static via task BudgetProxy"
+    except ImportError:
+        checks["problems"].append("Missing agent.runtime_review; Lead must sync the helper before pilot")
     if Path(sys.executable).absolute() != PYTHON:
         checks["problems"].append("Use the pinned /data/weiruiyang2024/starmind/.venv/bin/python -B")
     for path in (NODE, PI / "dist/cli.js", PI / "node_modules/@earendil-works/pi-ai/dist/api/openai-completions.js"):
@@ -50,6 +60,9 @@ def check(light):
             checks["problems"].append("Node version mismatch")
     if not shutil.which("bwrap"):
         checks["problems"].append("bwrap missing; no sandbox=none fallback")
+    checks["ncu_path"] = str(NCU)
+    if not NCU.is_file():
+        checks["problems"].append("Pinned NCU executable missing; profiling must remain available")
     try:
         manifest = verify()
         checks["resource_trees"] = {k: v["git_tree"] for k, v in manifest["resources"].items()}
@@ -78,6 +91,18 @@ def get_problem(identifier):
     return problem
 
 
+def task_configuration(task_id, metadata, *, episodes=3):
+    from .profiling import NCU
+    return {"task_id": task_id, "token_budget": 512000, "episodes": episode_count(episodes), "seed": 42,
+            "precision": "float32", "warmup": 10, "correctness_trials": 5, "timing_trials": 100,
+            "discard_first": 0, "evaluation_timeout": 7800, "verify_repeats": 2,
+            "queue_timeout": 300, "profiling_enabled": True, "ncu_path": str(NCU), "profile_timeout": 1200,
+            "runtime_static_review": {"enabled": True, "model": MODEL, "reasoning_effort": "high",
+                "budget": "shared_task_BudgetProxy", "scope": "static_ambiguities_only",
+                "cache": "this_task_source_reference_contract", "final_verifier_replaced": False},
+            "harness_config": str(ROOT / "harness/contract.json"), "metadata": metadata}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--task", choices=("L1_P47", "L1_P48", "L1_P49"))
@@ -85,13 +110,15 @@ def main():
     parser.add_argument("--device", type=int, default=0)
     parser.add_argument("--condition", choices=("C0", "C1", "C2", "C3"), default="C0")
     parser.add_argument("--order", default="pilot")
+    parser.add_argument("--episodes", type=int, choices=(1, 3), default=3,
+                        help="Formal episode limit; default 3, initial cost pilot explicitly uses 1")
     parser.add_argument("--check", action="store_true", help="CPU-only dependency/interface/resource checks")
     args = parser.parse_args()
     # The trusted proxy alone retains the upstream key in memory. Atrex/Pi
     # capture and child environment cannot read it, including through os.environ.
     bridge_key = os.environ.pop("YJX_BRIDGE_KEY", None)
     light = bootstrap()
-    checks = check(light)
+    checks = check(light, episodes=args.episodes)
     if args.check:
         print(json.dumps(checks, ensure_ascii=False, indent=2))
         return 2 if checks["problems"] else 0
@@ -112,13 +139,13 @@ def main():
     tempfile.tempdir = os.environ["TMPDIR"]
     problem = get_problem(args.task)
     revision = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True, timeout=10).strip()
-    metadata = {"git_commit": revision, "model": MODEL, "model_parameters": {"reasoning_effort": "high"},
-                "condition": args.condition, "task_id": args.task, "order": args.order, "run_id": args.run_id}
-    config = {"task_id": args.task, "token_budget": 512000, "episodes": 3, "seed": 42,
-              "precision": "float32", "warmup": 10, "correctness_trials": 5, "timing_trials": 100,
-              "discard_first": 0, "evaluation_timeout": 7800, "verify_repeats": 2,
-              "queue_timeout": 300, "profiling_enabled": False,
-              "harness_config": str(ROOT / "harness/contract.json"), "metadata": metadata}
+    metadata = {"git_commit": revision, "model": MODEL, "model_parameters": {
+                    "reasoning_effort": "high", "provider": "openai", "service_tier": "default",
+                    "fast_mode": False, "ultrafast_mode": False},
+                "condition": args.condition, "task_id": args.task, "order": args.order, "run_id": args.run_id,
+                "resource_limits": {"episodes": args.episodes, "token_boundary": 512000},
+                "budget_stratum": f"episodes-{args.episodes}_tokens-512000"}
+    config = task_configuration(args.task, metadata, episodes=args.episodes)
     write_json(task_root / "preflight.json", checks)
     write_json(task_root / "manifest.json", {"metadata": metadata, "configuration": config,
         "command": [sys.executable, "-B", "-m", "integration.run_task", *sys.argv[1:]],
@@ -126,22 +153,28 @@ def main():
         "extension_sha256": digest((ROOT / "integration/pi_extension.ts").read_bytes()),
         "initial_source": "mechanical reference plus ModelNew alias; no pilot candidate",
         "baseline_flow": "baseline.light.build / ManagedCampaign / PiAdapter / Executor"})
-    from .adapters import CONTRACT_TEXT, install
+    from .adapters import render_contract, install
     # Common prompt contains no experiment transport labels, task ID, or run ID.
     environment_file = task_root / "environment.md"
     environment_file.write_text("Target: NVIDIA A30, sm_80; Python 3.12, PyTorch 2.9.1, Triton 3.5.1.\n"
-        + CONTRACT_TEXT + "\nModel and reasoning are fixed across conditions.\n", encoding="utf-8")
+        + render_contract(args.episodes) + "\nModel and reasoning are fixed across conditions.\n", encoding="utf-8")
     # This query selects an actual physical identity; the Executor checks occupancy again.
     gpu_line = subprocess.check_output(["nvidia-smi", "-i", str(args.device),
-        "--query-gpu=index,uuid,name", "--format=csv,noheader,nounits"], text=True, timeout=20).strip()
+        "--query-gpu=index,uuid,name,memory.total,memory.used,utilization.gpu,driver_version",
+        "--format=csv,noheader,nounits"], text=True, timeout=20).strip()
     fields = [x.strip() for x in gpu_line.split(",")]
-    if len(fields) != 3 or fields[0] != str(args.device) or "A30" not in fields[2]:
+    if len(fields) != 7 or fields[0] != str(args.device) or "A30" not in fields[2]:
         raise RuntimeError("Pinned A30 target required")
-    gpu = {"index": args.device, "uuid": fields[1], "name": fields[2]}
+    from harness.sandbox import gpu_binding
+    xml = subprocess.check_output(["nvidia-smi", "-i", str(args.device), "-q", "-x"], text=True, timeout=20)
+    gpu = dict(gpu_binding(gpu_line, args.device, xml), name=fields[2], driver_version=fields[6],
+               identity_xml_sha256=digest(xml.encode()))
+    write_json(task_root / "gpu.json", gpu)
     from .budget_proxy import BudgetProxy, Ledger
     ledger = Ledger(task_root / "budget.json")
     campaign = agent = None
-    result = {"task_id": args.task, "status": "failed", "run_directory": str(task_root)}
+    result = {"task_id": args.task, "status": "failed", "run_directory": str(task_root),
+              "episode_limit": args.episodes, "budget_stratum": metadata["budget_stratum"]}
     try:
         with BudgetProxy(ledger, bridge_key) as proxy:
             light = install(light, config, task_root, proxy)

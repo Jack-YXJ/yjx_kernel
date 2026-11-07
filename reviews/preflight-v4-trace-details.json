@@ -1,0 +1,498 @@
+{
+  "observed_at_utc": "2026-11-07T20:17:57.714985+00:00",
+  "traces": [
+    {
+      "file": "r0_case0.trace.json",
+      "sha256": "4339a614aa317e13d7ccdb7da74909b6cdd9dc22b0afe048f49b2caf24d5978a",
+      "bytes": 14493,
+      "metadata": {
+        "schemaVersion": 1,
+        "deviceProperties": [
+          {
+            "id": 0,
+            "name": "NVIDIA A30",
+            "totalGlobalMem": 25338052608,
+            "computeMajor": 8,
+            "computeMinor": 0,
+            "maxThreadsPerBlock": 1024,
+            "maxThreadsPerMultiprocessor": 2048,
+            "regsPerBlock": 65536,
+            "warpSize": 32,
+            "sharedMemPerBlock": 49152,
+            "numSms": 56,
+            "regsPerMultiprocessor": 65536,
+            "sharedMemPerBlockOptin": 166912,
+            "sharedMemPerMultiprocessor": 167936
+          }
+        ],
+        "cupti_version": 26,
+        "cuda_runtime_version": 12080,
+        "cuda_driver_version": 13000,
+        "trace_id": "E1B73A1767364B938B0DE69D16E5128E",
+        "displayTimeUnit": "ms",
+        "baseTimeNanoseconds": 1790857026000000000,
+        "traceName": "/work/r0_case0.trace.json"
+      },
+      "categories": {
+        "cpu_op": 4,
+        "overhead": 3,
+        "cuda_runtime": 6,
+        "ac2g": 10,
+        "kernel": 2,
+        "cuda_driver": 2,
+        "": 60,
+        "Trace": 1
+      },
+      "runtime_and_kernel_events": [
+        {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaStreamIsCapturing",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225325474162.691,
+          "dur": 17.006,
+          "args": {
+            "External id": 2,
+            "cbid": 317,
+            "correlation": 6
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaMalloc",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225325474180.637,
+          "dur": 274.998,
+          "args": {
+            "External id": 2,
+            "cbid": 20,
+            "correlation": 7
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "kernel",
+          "name": "_reduce_rows",
+          "pid": 0,
+          "tid": 7,
+          "ts": 3225327052127.294,
+          "dur": 10443.92,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 34,
+            "registers per thread": 80,
+            "shared memory": 1024,
+            "blocks per SM": 2340.571533,
+            "warps per SM": 18724.572266,
+            "grid": [
+              131072,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 38
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_driver",
+          "name": "cuLaunchKernelEx",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225327052084.606,
+          "dur": 43.104,
+          "args": {
+            "cbid": 652,
+            "correlation": 34
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaStreamIsCapturing",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225327052332.168,
+          "dur": 4.838,
+          "args": {
+            "External id": 4,
+            "cbid": 317,
+            "correlation": 40
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaMalloc",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225327052337.645,
+          "dur": 263.374,
+          "args": {
+            "External id": 4,
+            "cbid": 20,
+            "correlation": 41
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "kernel",
+          "name": "_reduce_rows",
+          "pid": 0,
+          "tid": 7,
+          "ts": 3225327173476.078,
+          "dur": 86.56,
+          "args": {
+            "queued": 0,
+            "device": 0,
+            "context": 1,
+            "stream": 7,
+            "correlation": 59,
+            "registers per thread": 31,
+            "shared memory": 1024,
+            "blocks per SM": 73.14286,
+            "warps per SM": 585.142883,
+            "grid": [
+              4096,
+              1,
+              1
+            ],
+            "block": [
+              256,
+              1,
+              1
+            ],
+            "est. achieved occupancy %": 100
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_driver",
+          "name": "cuLaunchKernelEx",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225327173447.603,
+          "dur": 28.419,
+          "args": {
+            "cbid": 652,
+            "correlation": 59
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaDeviceSynchronize",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225327173570.423,
+          "dur": 22.676,
+          "args": {
+            "cbid": 165,
+            "correlation": 62
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaDeviceSynchronize",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225327173627.194,
+          "dur": 2.616,
+          "args": {
+            "cbid": 165,
+            "correlation": 66
+          }
+        }
+      ],
+      "related_events": [
+        {
+          "ph": "X",
+          "cat": "cuda_driver",
+          "name": "cuLaunchKernelEx",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225327052084.606,
+          "dur": 43.104,
+          "args": {
+            "cbid": 652,
+            "correlation": 34
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_driver",
+          "name": "cuLaunchKernelEx",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225327173447.603,
+          "dur": 28.419,
+          "args": {
+            "cbid": 652,
+            "correlation": 59
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaDeviceSynchronize",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225327173570.423,
+          "dur": 22.676,
+          "args": {
+            "cbid": 165,
+            "correlation": 62
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaDeviceSynchronize",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225327173627.194,
+          "dur": 2.616,
+          "args": {
+            "cbid": 165,
+            "correlation": 66
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "Trace",
+          "ts": 3225325450865.802,
+          "dur": 1722782.066,
+          "pid": "Spans",
+          "tid": "PyTorch Profiler",
+          "name": "PyTorch Profiler (0)",
+          "args": {
+            "Op count": 0
+          }
+        },
+        {
+          "name": "Iteration Start: PyTorch Profiler",
+          "ph": "i",
+          "s": "g",
+          "pid": "Traces",
+          "tid": "Trace PyTorch Profiler",
+          "ts": 3225325450865.802
+        }
+      ],
+      "all_event_name_counts": {
+        "aten::empty": 4,
+        "Activity Buffer Request": 1,
+        "cudaStreamIsCapturing": 2,
+        "ac2g": 10,
+        "cudaMalloc": 2,
+        "Lazy Function Loading": 2,
+        "_reduce_rows": 2,
+        "cuLaunchKernelEx": 2,
+        "cudaDeviceSynchronize": 2,
+        "process_name": 17,
+        "process_labels": 17,
+        "process_sort_index": 18,
+        "thread_name": 3,
+        "thread_sort_index": 3,
+        "PyTorch Profiler (0)": 1,
+        "Iteration Start: PyTorch Profiler": 1,
+        "Record Window End": 1
+      }
+    },
+    {
+      "file": "r0_case1.trace.json",
+      "sha256": "5177cc8eb7372bceacf5e41f2b763ae9007993a4c2f7ede00013f732f45de8fe",
+      "bytes": 11690,
+      "metadata": {
+        "schemaVersion": 1,
+        "deviceProperties": [
+          {
+            "id": 0,
+            "name": "NVIDIA A30",
+            "totalGlobalMem": 25338052608,
+            "computeMajor": 8,
+            "computeMinor": 0,
+            "maxThreadsPerBlock": 1024,
+            "maxThreadsPerMultiprocessor": 2048,
+            "regsPerBlock": 65536,
+            "warpSize": 32,
+            "sharedMemPerBlock": 49152,
+            "numSms": 56,
+            "regsPerMultiprocessor": 65536,
+            "sharedMemPerBlockOptin": 166912,
+            "sharedMemPerMultiprocessor": 167936
+          }
+        ],
+        "cupti_version": 26,
+        "cuda_runtime_version": 12080,
+        "cuda_driver_version": 13000,
+        "trace_id": "EA56C0F682754EE0A3189DD1843C9B08",
+        "displayTimeUnit": "ms",
+        "baseTimeNanoseconds": 1790857026000000000,
+        "traceName": "/work/r0_case1.trace.json"
+      },
+      "categories": {
+        "cpu_op": 4,
+        "overhead": 1,
+        "cuda_driver": 2,
+        "ac2g": 4,
+        "cuda_runtime": 2,
+        "": 60,
+        "Trace": 1
+      },
+      "runtime_and_kernel_events": [
+        {
+          "ph": "X",
+          "cat": "cuda_driver",
+          "name": "cuLaunchKernelEx",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225348734543.816,
+          "dur": 65.75,
+          "args": {
+            "cbid": 652,
+            "correlation": 102
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_driver",
+          "name": "cuLaunchKernelEx",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225348734758.143,
+          "dur": 16.214,
+          "args": {
+            "cbid": 652,
+            "correlation": 114
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaDeviceSynchronize",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225348734837.562,
+          "dur": 10489.053,
+          "args": {
+            "cbid": 165,
+            "correlation": 117
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaDeviceSynchronize",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225348745350.99,
+          "dur": 1.563,
+          "args": {
+            "cbid": 165,
+            "correlation": 121
+          }
+        }
+      ],
+      "related_events": [
+        {
+          "ph": "X",
+          "cat": "cuda_driver",
+          "name": "cuLaunchKernelEx",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225348734543.816,
+          "dur": 65.75,
+          "args": {
+            "cbid": 652,
+            "correlation": 102
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_driver",
+          "name": "cuLaunchKernelEx",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225348734758.143,
+          "dur": 16.214,
+          "args": {
+            "cbid": 652,
+            "correlation": 114
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaDeviceSynchronize",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225348734837.562,
+          "dur": 10489.053,
+          "args": {
+            "cbid": 165,
+            "correlation": 117
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "cuda_runtime",
+          "name": "cudaDeviceSynchronize",
+          "pid": 2,
+          "tid": 2,
+          "ts": 3225348745350.99,
+          "dur": 1.563,
+          "args": {
+            "cbid": 165,
+            "correlation": 121
+          }
+        },
+        {
+          "ph": "X",
+          "cat": "Trace",
+          "ts": 3225348732051.172,
+          "dur": 13309.864,
+          "pid": "Spans",
+          "tid": "PyTorch Profiler",
+          "name": "PyTorch Profiler (0)",
+          "args": {
+            "Op count": 0
+          }
+        },
+        {
+          "name": "Iteration Start: PyTorch Profiler",
+          "ph": "i",
+          "s": "g",
+          "pid": "Traces",
+          "tid": "Trace PyTorch Profiler",
+          "ts": 3225348732051.172
+        }
+      ],
+      "all_event_name_counts": {
+        "aten::empty": 4,
+        "Activity Buffer Request": 1,
+        "cuLaunchKernelEx": 2,
+        "ac2g": 4,
+        "cudaDeviceSynchronize": 2,
+        "process_name": 17,
+        "process_labels": 17,
+        "process_sort_index": 18,
+        "thread_name": 3,
+        "thread_sort_index": 3,
+        "PyTorch Profiler (0)": 1,
+        "Iteration Start: PyTorch Profiler": 1,
+        "Record Window End": 1
+      }
+    }
+  ]
+}

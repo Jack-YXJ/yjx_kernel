@@ -1,0 +1,15 @@
+test_capture_incomplete_stays_missing_in_aggregate (__main__.WiringReview.test_capture_incomplete_stays_missing_in_aggregate) ... ok
+test_changed_full_trace_hash_is_rejected (__main__.WiringReview.test_changed_full_trace_hash_is_rejected) ... ok
+test_changed_slice_even_with_updated_file_hash_is_rejected (__main__.WiringReview.test_changed_slice_even_with_updated_file_hash_is_rejected) ... ok
+test_controller_detects_missing_case1_activity_from_raw (__main__.WiringReview.test_controller_detects_missing_case1_activity_from_raw) ... ok
+test_evaluate_clears_failed_candidate_ratio_on_capture_error (__main__.WiringReview.test_evaluate_clears_failed_candidate_ratio_on_capture_error) ... ok
+test_forged_kernel_count_is_rejected (__main__.WiringReview.test_forged_kernel_count_is_rejected) ... ok
+test_other_case_slice_cannot_substitute_case1 (__main__.WiringReview.test_other_case_slice_cannot_substitute_case1) ... ok
+test_real_raw_slice_reconstruction_accepts_consistent_evidence (__main__.WiringReview.test_real_raw_slice_reconstruction_accepts_consistent_evidence) ... ok
+test_source_bound_failure_is_classified_as_trace_incomplete (__main__.WiringReview.test_source_bound_failure_is_classified_as_trace_incomplete) ... ok
+test_wrong_source_failure_is_not_reclassified (__main__.WiringReview.test_wrong_source_failure_is_not_reclassified) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 1.185s
+
+OK

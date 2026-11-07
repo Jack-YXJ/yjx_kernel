@@ -83,5 +83,102 @@
       }
     ],
     "action": "Saved current hashes and limits; no added test or investigation because the user requested suspension."
-  }
+  },
+  "resumed_contract_review": {
+    "reviewer": "independent-verifier",
+    "reviewed_at_utc": "2026-11-07T19:39:47.691026+00:00",
+    "decision": "approved_for_P47_engineering_GPU_run",
+    "formal_contract_frozen": false,
+    "gpu_correctness_or_performance_certified": false,
+    "command": "C:/Users/LanTF/miniconda3/python.exe -B reviews/test_contract_review.py",
+    "cwd": "C:\\Users\\LanTF\\Documents\\ChatGPT\\Researching\\yjx_kernel",
+    "exit_code": 0,
+    "passed": 15,
+    "test_summary": {
+      "cpu_unit_fixtures_only": true,
+      "started_at_utc": "2026-11-07T19:37:56.400981+00:00",
+      "finished_at_utc": "2026-11-07T19:37:56.432981+00:00",
+      "tests_run": 15,
+      "failures": [],
+      "errors": [],
+      "source_hashes": {
+        "memory/schema.py": "e7112677c9e43c19c8bcd048b182dec9e2e93667cacb9ea3be9e059b6da5503d",
+        "memory/store.py": "bc59f9a252933b4b6032657b3e05c68d1f6a37f681bc979afeb8426f7a784049",
+        "memory/retrieval.py": "ecc9e87c8b4323a58a2d767b1e1e74a3b9c8c1017d5fbf92395fcb70115d7c7c",
+        "harness/metrics.py": "f80abc129a260f04348d5bd792bd578617690f73c646ee4a4568307d460cbb1a",
+        "harness/static_check.py": "ca6cd0e41501b145edcf8da79ee31b49e700db03416d37913f9f218c9a491183",
+        "harness/cost.py": "cbf7fd4e63943da758bcf8c4b9a7e5c706050cb4f5d5a4d9ad67baadab843f65",
+        "harness/contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
+        "harness/contract.json": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f",
+        "reviews/test_contract_review.py": "a016ef5b82c9866fcdd68c27d27b2d44e1974dffcfb2a80ca9a5329ce9f93751"
+      },
+      "sources_unchanged": true
+    },
+    "raw_log": "reviews/contract-resumed-cpu.log",
+    "static_evidence": "reviews/contract-resumed-static-evidence.json",
+    "candidate_sha256": "5a26d5090b294cf42d12cd928ce42ba6f7e45e40fe5403f7d68497ee199baa2f",
+    "contract_canonical_sha256": "18f4995c5a03b0e4ea62c96f3e4ef25858463e026e68c0374726fd529c1323df",
+    "static_gate": "accepted",
+    "gpu_started_by_verifier": false,
+    "llm_started_by_verifier": false,
+    "result_expected": "runs/preflight-sum-20261108-a1/harness-result-v1.json",
+    "wrapper_pid_reported_by_lead": 2778476,
+    "evaluation_commit_reported_by_lead": "ae1f99cdc81618bcf1b40af606f9ad0ec71a722b",
+    "gpu_review_status": "v1_infrastructure_not_run",
+    "gpu_review": "reviews/preflight-v1-review.json"
+  },
+  "current_contract_review": "reviews/contract-resumed-review.json; older contract_suite and closure_integrity_check retained as history",
+  "p47_v1_review": {
+    "classification": "infrastructure_not_run",
+    "candidate_failure": false,
+    "performance_scored": false,
+    "speedup": {
+      "eager": null,
+      "compile": null
+    },
+    "job_status": "failed",
+    "result_status": "not_run",
+    "wrapper_pid": 2778476,
+    "worker_count": 0,
+    "failure": {
+      "type": "CalledProcessError",
+      "reason": "Command '['nvidia-smi', '-i', '0', '--query-gpu=index,uuid,minor_number,name,memory.total,memory.used,utilization.gpu,driver_version', '--format=csv,noheader']' returned non-zero exit status 2."
+    },
+    "confirmed_root_cause": "nvidia-smi --query-gpu does not support minor_number on this driver",
+    "xml_alternative_verified": true,
+    "xml_minor_number": 0,
+    "xml_uuid": "GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837",
+    "evaluation_commit": "ae1f99cdc81618bcf1b40af606f9ad0ec71a722b",
+    "generation_commit": "63b746ee48c00138813b9a952fe19839dfdb8bc5",
+    "contract_sha256": "18f4995c5a03b0e4ea62c96f3e4ef25858463e026e68c0374726fd529c1323df",
+    "candidate_sha256": "5a26d5090b294cf42d12cd928ce42ba6f7e45e40fe5403f7d68497ee199baa2f",
+    "dynamic_checks": "not_run",
+    "source_changes_by_verifier": false,
+    "evidence": "reviews/preflight-v1-remote-evidence.json",
+    "next": "Lead XML mapping fix and distinct v2 result; Verifier read-only"
+  },
+  "p47_v2_review": "reviews/preflight-v2-review.json",
+  "gpu_identity_v2_review": {
+    "started_at_utc": "2026-11-07T19:43:28.204146+00:00",
+    "finished_at_utc": "2026-11-07T19:43:28.303875+00:00",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "passed": true,
+    "source_sha256": {
+      "harness/sandbox.py": "ad18b76ec9a2ef1b0cb764de00fbb3d040f6acb9f9a1708dc6e8f0a9b2f30e18",
+      "harness/evaluate.py": "de5df47097e699b9899b5c4352d330ff216b2a063416b1b2ef27c938ba10aff2",
+      "harness/contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
+      "harness/contract.json": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f",
+      "harness/tests/test_gpu_identity.py": "b26d6b4f0893246319f443187872d363df3b470506bc9a8676b7a8e516e6103d"
+    },
+    "sources_unchanged": true,
+    "scope": "existing four CPU identity fixtures only; no GPU or candidate execution"
+  },
+  "p47_v3_review": "reviews/preflight-v3-review.json",
+  "input_generation_review": "reviews/input-generation-review.json",
+  "current_status_note": "Verifier closed at user request after finite v5 closure review; see reviews/FINAL_HANDOFF.md",
+  "p47_v4_review": "reviews/preflight-v4-review.json",
+  "p47_v5_final_review": "reviews/v5-final-review.json",
+  "v5_final_closure": "reviews/v5-closure-review.json"
 }

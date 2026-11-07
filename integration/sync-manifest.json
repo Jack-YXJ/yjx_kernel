@@ -1,0 +1,67 @@
+{
+  "schema_version": 2,
+  "snapshot": "runtime-review-c0-e1-ready-03",
+  "scope": "integration source and launch definitions; Lead owns consistent remote publication",
+  "validation": {
+    "local_integration_cpu_tests": 24,
+    "runtime_review_transport": "real loopback BudgetProxy with synthetic upstream, no model service",
+    "node_syntax": "passed",
+    "current_snapshot_target_host": "pending Lead sync and CPU checks",
+    "gpu_or_model_requests_in_this_release_validation": 0,
+    "prior_native_passes": [
+      "L1_P47-f450e0b1e88548d2aeb95d62c650514a",
+      "L1_P48-8831da35e3fa48a29e04b2ec4c0db705"
+    ],
+    "prior_authorized_ncu_run": "runs/profile-preflight-p47/attempt-a1624037043241df9bd5cfbc3d6852f1"
+  },
+  "files_sha256": {
+    "__init__.py": "3259707b5783f528b00af387633e7e2a4452e3525e91845fcd6bbaa8160082ee",
+    "abba.py": "17d9e5c5c146985eac8f1bbb671a689e951ce6c6475bdc89219622b1a6cf9ed9",
+    "abba_worker.py": "6c1b3b62400cb5669c77c35c5cb8defbaacb87b3e0b04d339812eddd4b1eda91",
+    "adapters.py": "f426272d16201b7230ecb71f77e68d26ab69e97cfde1bc5c7e55e7bee4a94645",
+    "budget_proxy.py": "651414b5fc0575c85b450302db1145a0ec11e2d7e7abe067df07210de7428c98",
+    "check_native.py": "e6b153ea9625603c433fdc5e9fd1e817110b97df2310270f8ddf30e123e5060a",
+    "check_pi.mjs": "7bcca28482c3b6131114c0566f2818ef90baf9770dfa67e046460c9e8e33bf43",
+    "common.py": "4a4467d85edcc166fd71070517fe1678c63b3c6b9a044e0e5ba7302a02202137",
+    "evaluation.py": "5097f915d9d8836408566316523af6458ebc47bf475b2c2b55853d931bad9bc3",
+    "executor.py": "a5ed04d1d84763655faf400836d71fe37428310ddb5cae692f3967c6a52eb1a9",
+    "pi_extension.ts": "d51d79dc6f239809093db4c39b6fb42dd47a4ef10dd91c68e088abcdd799a6c6",
+    "pilot-p47.json": "0e1f49203fd043a122153a3f71aeb67ded81fd8d0651ec919185c0d4b140f39e",
+    "pilot-p48.json": "71651a58b51cc31311c337a8d636b86a66bcf1d530e6036263b1558cdaa73aee",
+    "profile_once.py": "92d5d4e83f4e04b9e0d67f30eb75f634b89969e3d9d86bd44013239c004e85ce",
+    "profiling.py": "14a4f6a78220012ece5eab79f7de4fef2c5825150001c03aa82908caaf0f5a78",
+    "resources.py": "775d635d594265c18a775d95e2a6378d717018946784d606bfce4cacb9525d07",
+    "run_task.py": "bfda327b829884ac655dcd452b08fbc56b1b189e0b333cbec2210e542a3b8e41",
+    "static_review.py": "d04b243bd815257f3b585197f0b22aaf78d4bd33820733e357d756d8fc6c7dfe",
+    "test_cpu.py": "314f0a10f24e198498e800fff1114a42b21b1b867e90d5eca4e4a3768d300a2b",
+    "test_review.py": "94b7cf4eb631085320f5bcc56232d6d01e6196551e29cfbf970c09029c567155",
+    "verify_sync.py": "3dedacf0ba1f4e94310bdb6ac41336cefe704b610988c1fb0d72165587ccf3a1",
+    "wiki_runner.py": "b5ae6532eeba800c6bded71a04704844210c9c8021c9d53276f66877d9d99f94",
+    "worker.py": "dceed80bca1332a8e3e5d0d9540a11ce386a1bb2ef28bb9f71679c033cf0f231"
+  },
+  "external_dependencies_sha256": {
+    "agent/runtime_review.py": "d48a1c4f4bf454241a9777d9f98d9bc428d409011baba3cfd27831496566d49f"
+  },
+  "harness_interface_required": [
+    "build_command.runtime_paths",
+    "worker_environment.USER",
+    "worker_environment.LOGNAME"
+  ],
+  "non_executing_checks": [
+    "python -B -m integration.verify_sync",
+    "python -B -m integration.run_task --check --episodes 1",
+    "python -B -m unittest integration.test_cpu integration.test_review -v",
+    "python -B -m integration.check_native --task L1_P47 --episodes 1",
+    "python -B -m integration.check_native --task L1_P48 --episodes 1"
+  ],
+  "episode_policy": {
+    "choices": [
+      1,
+      3
+    ],
+    "default": 3,
+    "initial_cost_pilot": 1,
+    "token_boundary": 512000,
+    "formal_comparison_must_match_budget": true
+  }
+}

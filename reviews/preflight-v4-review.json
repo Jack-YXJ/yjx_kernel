@@ -1,0 +1,91 @@
+{
+  "classification": "runtime_audit_incomplete_attribution_pending",
+  "producer_status": "candidate_failed",
+  "producer_speedup": {
+    "eager": 1.0,
+    "compile": 1.0
+  },
+  "producer_speedup_is_measured": false,
+  "candidate_correctness_failure_proven": false,
+  "candidate_noop_or_cheating_proven": false,
+  "collection_failure_suspected_not_confirmed": true,
+  "valid": false,
+  "formal_statistics_eligible": false,
+  "baseline_evidence": {
+    "eager": {
+      "checks": {
+        "cases_exact": true,
+        "request_plan_and_timing": true,
+        "output_hashes": true,
+        "CPU_validation": true,
+        "warmup10_samples100": true,
+        "median_correct": true,
+        "wall_samples_and_median": true,
+        "l2_flush_256MiB": true,
+        "private_proc_root_dev": true,
+        "runtime_deps_ro": true,
+        "fixed_identity": true,
+        "readonly_gpu_network": true
+      },
+      "median_ms": 10.691583633422852,
+      "wall_seconds": 236.96829981199699
+    },
+    "compile": {
+      "checks": {
+        "cases_exact": true,
+        "request_plan_and_timing": true,
+        "output_hashes": true,
+        "CPU_validation": true,
+        "warmup10_samples100": true,
+        "median_correct": true,
+        "wall_samples_and_median": true,
+        "l2_flush_256MiB": true,
+        "private_proc_root_dev": true,
+        "runtime_deps_ro": true,
+        "fixed_identity": true,
+        "readonly_gpu_network": true
+      },
+      "median_ms": 64.30054473876953,
+      "wall_seconds": 250.18067622900708
+    }
+  },
+  "candidate_0_completed_output_cases": 1,
+  "candidate_0_timing_complete": false,
+  "candidate_1_started": false,
+  "missing": [
+    "candidate_0 cases 1..8 validated outputs",
+    "candidate_0 10/100 timing",
+    "candidate_1 all evidence",
+    "complete per-case kernel traces"
+  ],
+  "trace0_kernel_count": 2,
+  "trace1_kernel_count": 0,
+  "trace1_driver_launch_count": 2,
+  "trace1_synchronize_us": 10489.053,
+  "evaluation_commit": "4bdbefd7b360c66b0496fdc3a84793a87e494884",
+  "contract_sha256": "18f4995c5a03b0e4ea62c96f3e4ef25858463e026e68c0374726fd529c1323df",
+  "harness_sha256": {
+    "__init__.py": "0c08fe0d95c436925f90a84df0b9c66da521d4854946ec7503a68c2510935a53",
+    "contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
+    "cost.py": "cbf7fd4e63943da758bcf8c4b9a7e5c706050cb4f5d5a4d9ad67baadab843f65",
+    "evaluate.py": "de5df47097e699b9899b5c4352d330ff216b2a063416b1b2ef27c938ba10aff2",
+    "metrics.py": "f80abc129a260f04348d5bd792bd578617690f73c646ee4a4568307d460cbb1a",
+    "sandbox.py": "484aae0afcaa8a70a04cef0507928f922fb32c1cd8587a222d2d5b1cf33a3b73",
+    "static_check.py": "ca6cd0e41501b145edcf8da79ee31b49e700db03416d37913f9f218c9a491183",
+    "worker.py": "5fbaf0766b407df871a4e251dcca2bc88b1cfd846492559624cec26e507251c1"
+  },
+  "process_snapshot": {
+    "pids": [
+      2796974,
+      2796975,
+      2797011,
+      2799077
+    ],
+    "returncode": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "raw_trace_files": "reviews/preflight-v4-traces/",
+  "no_gpu_llm_or_profiler_executed_by_verifier": true,
+  "ncu_information": "Lead-reported 2025.3.1.0 and RmProfilingAdminOnly=0; not independently verified here, not proof of Kineto activity completeness"
+}

@@ -1,0 +1,74 @@
+{
+  "observed_at_utc": "2026-11-07T19:43:26.137288+00:00",
+  "gpu_mapping_fix": "accepted_for_engineering_validation",
+  "cpu_identity_tests": {
+    "started_at_utc": "2026-11-07T19:43:28.204146+00:00",
+    "finished_at_utc": "2026-11-07T19:43:28.303875+00:00",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "passed": true,
+    "source_sha256": {
+      "harness/sandbox.py": "ad18b76ec9a2ef1b0cb764de00fbb3d040f6acb9f9a1708dc6e8f0a9b2f30e18",
+      "harness/evaluate.py": "de5df47097e699b9899b5c4352d330ff216b2a063416b1b2ef27c938ba10aff2",
+      "harness/contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
+      "harness/contract.json": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f",
+      "harness/tests/test_gpu_identity.py": "b26d6b4f0893246319f443187872d363df3b470506bc9a8676b7a8e516e6103d"
+    },
+    "sources_unchanged": true,
+    "scope": "existing four CPU identity fixtures only; no GPU or candidate execution"
+  },
+  "classification": "infrastructure_initialization_failure",
+  "producer_status": "reference_incomplete",
+  "candidate_executed": false,
+  "candidate_failure": false,
+  "performance_scored": false,
+  "speedup": {
+    "eager": null,
+    "compile": null
+  },
+  "state": {
+    "job_id": "preflight-sum-a1-v2",
+    "status": "failed",
+    "wrapper_pid": 2781936,
+    "job_sha256": "04a5647b695d08d2fc76b4dacc41b251dddee895038c3356626be3444184a621",
+    "updated_at": "2026-11-08T03:42:27.821490+08:00",
+    "log_directory": "/data/weiruiyang2024/yjx_kernel/runs/jobs/preflight-sum-a1-v2",
+    "child_pid": 2781937,
+    "started_at": "2026-11-08T03:42:24.820538+08:00",
+    "returncode": 1,
+    "reason": null,
+    "finished_at": "2026-11-08T03:42:27.821456+08:00",
+    "wall_seconds": 3.0019480640185066
+  },
+  "evaluation_commit": "1f3d71aa1c85b5acb50c27fe0532890b5884216f",
+  "contract_sha256": "18f4995c5a03b0e4ea62c96f3e4ef25858463e026e68c0374726fd529c1323df",
+  "candidate_sha256": "5a26d5090b294cf42d12cd928ce42ba6f7e45e40fe5403f7d68497ee199baa2f",
+  "harness_sha256": {
+    "__init__.py": "0c08fe0d95c436925f90a84df0b9c66da521d4854946ec7503a68c2510935a53",
+    "contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
+    "cost.py": "cbf7fd4e63943da758bcf8c4b9a7e5c706050cb4f5d5a4d9ad67baadab843f65",
+    "evaluate.py": "de5df47097e699b9899b5c4352d330ff216b2a063416b1b2ef27c938ba10aff2",
+    "metrics.py": "f80abc129a260f04348d5bd792bd578617690f73c646ee4a4568307d460cbb1a",
+    "sandbox.py": "ad18b76ec9a2ef1b0cb764de00fbb3d040f6acb9f9a1708dc6e8f0a9b2f30e18",
+    "static_check.py": "ca6cd0e41501b145edcf8da79ee31b49e700db03416d37913f9f218c9a491183",
+    "worker.py": "5fbaf0766b407df871a4e251dcca2bc88b1cfd846492559624cec26e507251c1"
+  },
+  "all_result_harness_hashes_match_local": true,
+  "gpu_binding": {
+    "index": 0,
+    "uuid": "GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837",
+    "device_node": "/dev/nvidia0",
+    "mapping_source": "nvidia-smi CSV identity plus XML minor_number"
+  },
+  "xml_hash_matches": true,
+  "failure_stage": "eager worker torch.cuda.is_available / cudaGetDeviceCount",
+  "error": "CUDA Error 304: OS call failed or operation not supported on this OS",
+  "underlying_syscall_root_cause": "not established",
+  "bwrap_entered_python_worker": true,
+  "mountinfo_saved": true,
+  "complete_isolation_validation": false,
+  "dynamic_correctness_timing_trace": "not_run",
+  "formal_contract_frozen": false,
+  "evidence": "reviews/preflight-v2-remote-evidence.json"
+}

@@ -1,0 +1,229 @@
+{
+  "reviewed_at_utc": "2026-11-07T20:48:35.489321+00:00",
+  "source_sha256": {
+    "harness/trace.py": "c755df3f67257b73d1fbfcc47f03926d5466b508d70f833d51214d4c170cead3",
+    "harness/tests/test_trace.py": "5ab9c4d7485115e287add2ca4a5436f754d4774480506ccc5831441a3f2023c7",
+    "harness/worker.py": "5fbaf0766b407df871a4e251dcca2bc88b1cfd846492559624cec26e507251c1",
+    "harness/contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
+    "harness/contract.json": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f"
+  },
+  "sources_unchanged": true,
+  "existing_tests": 8,
+  "failures": 0,
+  "errors": 0,
+  "real_trace_reparse_cases": [
+    {
+      "mode": "restart",
+      "case": 0,
+      "audit": {
+        "kernel_count": 2,
+        "streams": [
+          "7"
+        ],
+        "kernel_names": [
+          "_reduce_rows"
+        ]
+      },
+      "raw_trace_sha256": "b42da5e6ff582bc2f5ee2919fb69ce6351f7557aa7ede85ffe64c1a54e1e20d2",
+      "yjx_case": {
+        "label": "yjx_case_0",
+        "range_ts": 3227070441355.059,
+        "range_end": 3227072097534.243,
+        "launch_correlations": [
+          "78",
+          "99"
+        ],
+        "kernel_correlations": [
+          "78",
+          "99"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    },
+    {
+      "mode": "restart",
+      "case": 1,
+      "audit": {
+        "kernel_count": 2,
+        "streams": [
+          "7"
+        ],
+        "kernel_names": [
+          "_reduce_rows"
+        ]
+      },
+      "raw_trace_sha256": "e1e0318eb8625bc577eca14fd4cc8eb3e4d893b2e92bc87ad925e3d9ffccd20b",
+      "yjx_case": {
+        "label": "yjx_case_1",
+        "range_ts": 3227072187010.797,
+        "range_end": 3227072187498.215,
+        "launch_correlations": [
+          "421",
+          "433"
+        ],
+        "kernel_correlations": [
+          "421",
+          "433"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    },
+    {
+      "mode": "restart",
+      "case": 2,
+      "audit": {
+        "kernel_count": 2,
+        "streams": [
+          "7"
+        ],
+        "kernel_names": [
+          "_reduce_rows"
+        ]
+      },
+      "raw_trace_sha256": "6d233038f5524f82969282b9cb82e14d8b6afccc33198e04c2781d5a22d310bb",
+      "yjx_case": {
+        "label": "yjx_case_2",
+        "range_ts": 3227072193640.893,
+        "range_end": 3227072193991.222,
+        "launch_correlations": [
+          "741",
+          "753"
+        ],
+        "kernel_correlations": [
+          "741",
+          "753"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    },
+    {
+      "mode": "persistent",
+      "case": 0,
+      "audit": {
+        "kernel_count": 2,
+        "streams": [
+          "7"
+        ],
+        "kernel_names": [
+          "_reduce_rows"
+        ]
+      },
+      "raw_trace_sha256": "108eaf29c96911970b33ab28aaf8db789159f339cd939e8e034166fc000b07ac",
+      "yjx_case": {
+        "label": "yjx_case_0",
+        "range_ts": 3227075028959.884,
+        "range_end": 3227076643975.777,
+        "launch_correlations": [
+          "78",
+          "99"
+        ],
+        "kernel_correlations": [
+          "78",
+          "99"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    },
+    {
+      "mode": "persistent",
+      "case": 1,
+      "audit": {
+        "kernel_count": 2,
+        "streams": [
+          "7"
+        ],
+        "kernel_names": [
+          "_reduce_rows"
+        ]
+      },
+      "raw_trace_sha256": "108eaf29c96911970b33ab28aaf8db789159f339cd939e8e034166fc000b07ac",
+      "yjx_case": {
+        "label": "yjx_case_1",
+        "range_ts": 3227076718980.316,
+        "range_end": 3227076719488.017,
+        "launch_correlations": [
+          "415",
+          "427"
+        ],
+        "kernel_correlations": [
+          "415",
+          "427"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    },
+    {
+      "mode": "persistent",
+      "case": 2,
+      "audit": {
+        "kernel_count": 2,
+        "streams": [
+          "7"
+        ],
+        "kernel_names": [
+          "_reduce_rows"
+        ]
+      },
+      "raw_trace_sha256": "108eaf29c96911970b33ab28aaf8db789159f339cd939e8e034166fc000b07ac",
+      "yjx_case": {
+        "label": "yjx_case_2",
+        "range_ts": 3227076720380.401,
+        "range_end": 3227076720724.0527,
+        "launch_correlations": [
+          "731",
+          "743"
+        ],
+        "kernel_correlations": [
+          "731",
+          "743"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      }
+    }
+  ],
+  "missing_real_case1_rejected_while_other_cases_remain": "CUDA launches exist but correlated GPU activities are absent",
+  "synthetic_robustness_negative_results": {
+    "partial_runtime_launch_activity": {
+      "accepted": true,
+      "yjx_case": {
+        "label": "case",
+        "range_ts": 10,
+        "range_end": 20,
+        "launch_correlations": [
+          "1",
+          "2"
+        ],
+        "kernel_correlations": [
+          "1"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      },
+      "kernel_names": [
+        "one_kernel"
+      ]
+    },
+    "prior_case_activity_reusing_correlation": {
+      "accepted": true,
+      "yjx_case": {
+        "label": "case",
+        "range_ts": 10,
+        "range_end": 20,
+        "launch_correlations": [
+          "2"
+        ],
+        "kernel_correlations": [
+          "2"
+        ],
+        "capture_protocol": "single_session_correlated_case_ranges_v1"
+      },
+      "kernel_names": [
+        "old_kernel"
+      ]
+    }
+  },
+  "T01_closed": true,
+  "T02_T03_closed": false,
+  "v4_restart_root_cause_proven": false,
+  "full_worker_activated": false,
+  "gpu_or_profiler_executed_by_verifier": false
+}

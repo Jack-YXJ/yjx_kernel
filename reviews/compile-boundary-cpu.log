@@ -1,0 +1,15 @@
+test_broad_python_prefix_is_rejected (harness.tests.test_sandbox.SandboxCommandTests.test_broad_python_prefix_is_rejected) ... ok
+test_compile_cache_identity_does_not_need_host_passwd (harness.tests.test_sandbox.SandboxCommandTests.test_compile_cache_identity_does_not_need_host_passwd) ... ok
+test_empty_root_network_and_capabilities (harness.tests.test_sandbox.SandboxCommandTests.test_empty_root_network_and_capabilities) ... ok
+test_inputs_have_no_writable_alias_and_harness_is_readonly (harness.tests.test_sandbox.SandboxCommandTests.test_inputs_have_no_writable_alias_and_harness_is_readonly) ... ok
+test_missing_bwrap_and_non_linux_fail_closed (harness.tests.test_sandbox.SandboxCommandTests.test_missing_bwrap_and_non_linux_fail_closed) ... ok
+test_no_inherited_secrets_or_project_pythonpath (harness.tests.test_sandbox.SandboxCommandTests.test_no_inherited_secrets_or_project_pythonpath) ... ok
+test_only_worker_output_and_its_shm_are_writable (harness.tests.test_sandbox.SandboxCommandTests.test_only_worker_output_and_its_shm_are_writable) ... ok
+test_private_proc_is_not_remounted_readonly (harness.tests.test_sandbox.SandboxCommandTests.test_private_proc_is_not_remounted_readonly) ... ok
+test_runtime_libraries_are_narrow_readonly_mounts (harness.tests.test_sandbox.SandboxCommandTests.test_runtime_libraries_are_narrow_readonly_mounts) ... ok
+test_single_gpu_only (harness.tests.test_sandbox.SandboxCommandTests.test_single_gpu_only) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+OK

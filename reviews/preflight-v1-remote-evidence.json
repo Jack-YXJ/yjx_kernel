@@ -1,0 +1,81 @@
+{
+  "observed_at_utc": "2026-11-07T19:40:53.139161+00:00",
+  "files": {
+    "runs/jobs/preflight-sum-a1-v1/state.json": {
+      "sha256": "497c8269f3ed55dd97f5980dd48a9454d182c038446c44c3d7a7b2c80c34e3a9",
+      "text": "{\n  \"job_id\": \"preflight-sum-a1-v1\",\n  \"status\": \"failed\",\n  \"wrapper_pid\": 2778476,\n  \"job_sha256\": \"3fadbddb0c8f201d46675d1dfe4c275577b70a8afdc1bcd3e5e0f5ac7dde711b\",\n  \"updated_at\": \"2026-11-08T03:38:45.527136+08:00\",\n  \"log_directory\": \"/data/weiruiyang2024/yjx_kernel/runs/jobs/preflight-sum-a1-v1\",\n  \"child_pid\": 2778477,\n  \"started_at\": \"2026-11-08T03:38:44.526633+08:00\",\n  \"returncode\": 1,\n  \"reason\": null,\n  \"finished_at\": \"2026-11-08T03:38:45.527107+08:00\",\n  \"wall_seconds\": 1.0011738530010916\n}\n"
+    },
+    "runs/jobs/preflight-sum-a1-v1/stdout.log": {
+      "sha256": "a04129cadaf630903717bdde472561e746aaf2fd3b43201136e78490de6a6a8e",
+      "text": "{\"valid\": false, \"output\": \"runs/preflight-sum-20261108-a1/harness-result-v1.json\", \"failure\": {\"type\": \"CalledProcessError\", \"reason\": \"Command '['nvidia-smi', '-i', '0', '--query-gpu=index,uuid,minor_number,name,memory.total,memory.used,utilization.gpu,driver_version', '--format=csv,noheader']' returned non-zero exit status 2.\"}}\n"
+    },
+    "runs/jobs/preflight-sum-a1-v1/stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "text": ""
+    },
+    "runs/preflight-sum-20261108-a1/harness-result-v1.json": {
+      "sha256": "18cfcfa85e113eb1cd74e203b6f2223da64ab7a93f8bd39f94b75fc5becae39b",
+      "text": "{\n  \"schema_version\": 1,\n  \"kind\": \"candidate\",\n  \"valid\": false,\n  \"correct\": false,\n  \"all_pass\": false,\n  \"reference_valid\": false,\n  \"eligible_for_success\": false,\n  \"status\": \"not_run\",\n  \"speedup\": {\n    \"eager\": null,\n    \"compile\": null\n  },\n  \"only_beats_eager\": false,\n  \"review_status\": \"pending_independent_verification\",\n  \"workers\": {},\n  \"isolation\": {\n    \"required\": \"linux_bwrap_empty_root\",\n    \"executed\": false,\n    \"process_only_fallback\": false,\n    \"target_host_validation\": \"pending\",\n    \"bwrap\": {\n      \"executable\": \"/usr/bin/bwrap\",\n      \"version\": \"bubblewrap 0.6.1\"\n    }\n  },\n  \"time_utc\": \"2026-11-07T19:38:44.579117+00:00\",\n  \"seed\": 42,\n  \"device\": 0,\n  \"command\": [\n    \"/data/weiruiyang2024/yjx_kernel/harness/evaluate.py\",\n    \"--reference\",\n    \"runs/preflight-sum-20261108-a1/reference.py\",\n    \"--candidate\",\n    \"runs/preflight-sum-20261108-a1/candidate.py\",\n    \"--output\",\n    \"runs/preflight-sum-20261108-a1/harness-result-v1.json\",\n    \"--device\",\n    \"0\",\n    \"--seed\",\n    \"42\",\n    \"--config\",\n    \"harness/contract.json\",\n    \"--metadata\",\n    \"runs/preflight-sum-20261108-a1/evaluation_metadata_v1.json\",\n    \"--review\",\n    \"reviews/preflight-sum-20261108-a1-review.json\"\n  ],\n  \"metadata\": {\n    \"purpose\": \"model and harness integration preflight; excluded from formal pilot and comparisons\",\n    \"task_id\": \"L1_P47\",\n    \"condition\": \"preflight\",\n    \"git_commit\": \"ae1f99cdc81618bcf1b40af606f9ad0ec71a722b\",\n    \"model\": \"gpt-6.1-sol\",\n    \"model_parameters\": {\n      \"reasoning_effort\": \"high\",\n      \"channel\": \"official_codex_chatgpt\",\n      \"max_output_tokens_advisory\": 8192\n    },\n    \"source_sha256\": \"5a26d5090b294cf42d12cd928ce42ba6f7e45e40fe5403f7d68497ee199baa2f\",\n    \"reference_sha256\": \"537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab\",\n    \"model_request_id\": \"req_c78ee2a5223e42f2a6f332049bbd7450\",\n    \"model_evidence_dir\": \"C:\\\\Users\\\\LanTF\\\\Documents\\\\ChatGPT\\\\Researching\\\\yjx_kernel\\\\runs\\\\model-requests\\\\req_c78ee2a5223e42f2a6f332049bbd7450\",\n    \"usage\": {\n      \"input_tokens\": 13246,\n      \"cached_input_tokens\": 0,\n      \"cache_write_input_tokens\": 0,\n      \"output_tokens\": 2172,\n      \"reasoning_output_tokens\": 1357\n    },\n    \"reason\": \"Uses masked float32 Triton reductions with hierarchical intermediate storage, preserving the rank-three keepdim output. PyTorch is used only for allocation, metadata, and the module interface.\",\n    \"executed\": false,\n    \"generation_git_commit\": \"63b746ee48c00138813b9a952fe19839dfdb8bc5\",\n    \"evaluation_purpose\": \"engineering preflight, excluded from formal pilot and comparisons\"\n  },\n  \"evidence_directory\": \"/data/weiruiyang2024/yjx_kernel/runs/preflight-sum-20261108-a1/harness-result-v1.evidence\",\n  \"contract_id\": \"yjx-kernel-strict-v1-rc2\",\n  \"contract_sha256\": \"18f4995c5a03b0e4ea62c96f3e4ef25858463e026e68c0374726fd529c1323df\",\n  \"contract_freeze_status\": \"pending_lead_and_verifier\",\n  \"reference_sha256\": \"537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab\",\n  \"task_id\": \"L1_P47\",\n  \"candidate_sha256\": \"5a26d5090b294cf42d12cd928ce42ba6f7e45e40fe5403f7d68497ee199baa2f\",\n  \"static_findings\": [\n    {\n      \"line\": 16,\n      \"code\": \"precision_cast\",\n      \"severity\": \"review\",\n      \"detail\": \".to\"\n    },\n    {\n      \"line\": 47,\n      \"code\": \"shape_specialization\",\n      \"severity\": \"review\",\n      \"detail\": \"Review full coverage of shape dispatch: batch <= 0 or rows <= 0 or cols <= 0\"\n    },\n    {\n      \"line\": 71,\n      \"code\": \"shape_specialization\",\n      \"severity\": \"review\",\n      \"detail\": \"Review full coverage of shape dispatch: out_rows == 1\"\n    }\n  ],\n  \"static_review\": {\n    \"candidate_sha256\": \"5a26d5090b294cf42d12cd928ce42ba6f7e45e40fe5403f7d68497ee199baa2f\",\n    \"reviewer\": \"independent-verifier\",\n    \"rationale\": \"Static review of this exact P47 preflight candidate only. Line 16 casts the program ID to int64 for pointer/index arithmetic; it does not cast input values or accumulators to lower precision. Line 47 rejects nonpositive dimensions outside the pinned positive rank-three contiguous CUDA float32 domain, rather than recognizing test values or substituting answers. Line 71 terminates a hierarchical reduction when ceil(rows/128)=1; all positive supported row counts follow the same masked reduction path. Lines 24-31 mask both reduction rows and columns, reduce float32 values with tl.sum, and write disjoint partial sums. Each iteration reduces rows to ceil(rows/128), preserving batch and columns and ultimately producing (batch,1,cols), as required by Sum keepdim. PyTorch is used for the Module interface, metadata checks, and torch.empty allocation only; no reachable PyTorch/cuBLAS reduction fallback, reduced-precision arithmetic, cache of outputs, test-input recognition, explicit stream manipulation, or harness modification was found in the inspected source. These three review findings are resolved as legitimate implementation choices. This is not a GPU correctness, runtime anti-cheating, performance, or full-contract certification. The candidate is for model/harness integration preflight only and must not enter formal pilot or condition comparisons.\",\n    \"approved_findings\": [\n      \"16:precision_cast\",\n      \"47:shape_specialization\",\n      \"71:shape_specialization\"\n    ],\n    \"scope\": \"static ambiguity resolution; integration preflight only\",\n    \"candidate_path\": \"C:/Users/LanTF/Documents/ChatGPT/Researching/yjx_kernel/runs/preflight-sum-20261108-a1/candidate.py\",\n    \"reference_sha256\": \"537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab\",\n    \"scanner_sha256\": \"ca6cd0e41501b145edcf8da79ee31b49e700db03416d37913f9f218c9a491183\",\n    \"contract_file_sha256_observed\": \"d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f\",\n    \"gpu_executed_by_verifier\": false,\n    \"llm_called_by_verifier\": false,\n    \"dynamic_validation\": \"pending Harness/Lead evidence\",\n    \"formal_pilot_eligible\": false\n  },\n  \"git_commit\": \"ae1f99cdc81618bcf1b40af606f9ad0ec71a722b\",\n  \"harness_sha256\": {\n    \"__init__.py\": \"0c08fe0d95c436925f90a84df0b9c66da521d4854946ec7503a68c2510935a53\",\n    \"contract.py\": \"9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441\",\n    \"cost.py\": \"cbf7fd4e63943da758bcf8c4b9a7e5c706050cb4f5d5a4d9ad67baadab843f65\",\n    \"evaluate.py\": \"fdaba971a3c4b45d0417062d514c255bebef980bbab27c1ea1f0c420caad0d90\",\n    \"metrics.py\": \"f80abc129a260f04348d5bd792bd578617690f73c646ee4a4568307d460cbb1a\",\n    \"sandbox.py\": \"ad6fc11cf2bcf2cc838cfd615f2ac00113423dd20c8f634e2f9c89cfe41179fd\",\n    \"static_check.py\": \"ca6cd0e41501b145edcf8da79ee31b49e700db03416d37913f9f218c9a491183\",\n    \"worker.py\": \"5fbaf0766b407df871a4e251dcca2bc88b1cfd846492559624cec26e507251c1\"\n  },\n  \"failure\": {\n    \"type\": \"CalledProcessError\",\n    \"reason\": \"Command '['nvidia-smi', '-i', '0', '--query-gpu=index,uuid,minor_number,name,memory.total,memory.used,utilization.gpu,driver_version', '--format=csv,noheader']' returned non-zero exit status 2.\"\n  }\n}"
+    },
+    "runs/preflight-sum-20261108-a1/evaluation_metadata_v1.json": {
+      "sha256": "45944c466ba8437d6b9275fe355d50f08c8e5b2a89df194879a03788b1fece83",
+      "text": "{\n  \"purpose\": \"model and harness integration preflight; excluded from formal pilot and comparisons\",\n  \"task_id\": \"L1_P47\",\n  \"condition\": \"preflight\",\n  \"git_commit\": \"ae1f99cdc81618bcf1b40af606f9ad0ec71a722b\",\n  \"model\": \"gpt-6.1-sol\",\n  \"model_parameters\": {\n    \"reasoning_effort\": \"high\",\n    \"channel\": \"official_codex_chatgpt\",\n    \"max_output_tokens_advisory\": 8192\n  },\n  \"source_sha256\": \"5a26d5090b294cf42d12cd928ce42ba6f7e45e40fe5403f7d68497ee199baa2f\",\n  \"reference_sha256\": \"537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab\",\n  \"model_request_id\": \"req_c78ee2a5223e42f2a6f332049bbd7450\",\n  \"model_evidence_dir\": \"C:\\\\Users\\\\LanTF\\\\Documents\\\\ChatGPT\\\\Researching\\\\yjx_kernel\\\\runs\\\\model-requests\\\\req_c78ee2a5223e42f2a6f332049bbd7450\",\n  \"usage\": {\n    \"input_tokens\": 13246,\n    \"cached_input_tokens\": 0,\n    \"cache_write_input_tokens\": 0,\n    \"output_tokens\": 2172,\n    \"reasoning_output_tokens\": 1357\n  },\n  \"reason\": \"Uses masked float32 Triton reductions with hierarchical intermediate storage, preserving the rank-three keepdim output. PyTorch is used only for allocation, metadata, and the module interface.\",\n  \"executed\": false,\n  \"generation_git_commit\": \"63b746ee48c00138813b9a952fe19839dfdb8bc5\",\n  \"evaluation_purpose\": \"engineering preflight, excluded from formal pilot and comparisons\"\n}\n"
+    }
+  },
+  "observations": [
+    {
+      "command": [
+        "git",
+        "-C",
+        "/data/weiruiyang2024/yjx_kernel",
+        "rev-parse",
+        "HEAD"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "ae1f99cdc81618bcf1b40af606f9ad0ec71a722b\n"
+    },
+    {
+      "command": [
+        "nvidia-smi",
+        "-i",
+        "0",
+        "--query-gpu=index,uuid,minor_number,name,memory.total,memory.used,utilization.gpu,driver_version",
+        "--format=csv,noheader"
+      ],
+      "returncode": 2,
+      "stderr": "",
+      "stdout": "Field \"minor_number\" is not a valid field to query.\n\n"
+    },
+    {
+      "command": [
+        "nvidia-smi",
+        "-i",
+        "0",
+        "--query-gpu=index,uuid,name,memory.total,memory.used,utilization.gpu,driver_version",
+        "--format=csv,noheader"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "0, GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837, NVIDIA A30, 24576 MiB, 14 MiB, 0 %, 580.105.08\n"
+    },
+    {
+      "command": [
+        "nvidia-smi",
+        "-i",
+        "0",
+        "-q",
+        "-x"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "gpus": [
+        {
+          "uuid": "GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837",
+          "minor_number": "0",
+          "name": "NVIDIA A30"
+        }
+      ]
+    }
+  ]
+}

@@ -21,12 +21,19 @@ test_missing_usage_is_not_zero_and_blocks_all_conditions (test_cost.CostTests.te
 test_nan_negative_and_rounding (test_cost.CostTests.test_nan_negative_and_rounding) ... ok
 test_over_budget_never_calls_provider (test_cost.CostTests.test_over_budget_never_calls_provider) ... ok
 test_reserved_before_callback_and_settled_after (test_cost.CostTests.test_reserved_before_callback_and_settled_after) ... ok
+test_ambiguous_devices_and_invalid_csv_are_rejected (test_gpu_identity.GPUIdentityTests.test_ambiguous_devices_and_invalid_csv_are_rejected) ... ok
+test_minor_is_taken_from_xml_not_guessed_from_index (test_gpu_identity.GPUIdentityTests.test_minor_is_taken_from_xml_not_guessed_from_index) ... ok
+test_mismatched_identity_is_rejected (test_gpu_identity.GPUIdentityTests.test_mismatched_identity_is_rejected) ... ok
+test_missing_minor_is_not_replaced_by_zero (test_gpu_identity.GPUIdentityTests.test_missing_minor_is_not_replaced_by_zero) ... ok
 test_broad_python_prefix_is_rejected (test_sandbox.SandboxCommandTests.test_broad_python_prefix_is_rejected) ... ok
+test_compile_cache_identity_does_not_need_host_passwd (test_sandbox.SandboxCommandTests.test_compile_cache_identity_does_not_need_host_passwd) ... ok
 test_empty_root_network_and_capabilities (test_sandbox.SandboxCommandTests.test_empty_root_network_and_capabilities) ... ok
 test_inputs_have_no_writable_alias_and_harness_is_readonly (test_sandbox.SandboxCommandTests.test_inputs_have_no_writable_alias_and_harness_is_readonly) ... ok
 test_missing_bwrap_and_non_linux_fail_closed (test_sandbox.SandboxCommandTests.test_missing_bwrap_and_non_linux_fail_closed) ... ok
 test_no_inherited_secrets_or_project_pythonpath (test_sandbox.SandboxCommandTests.test_no_inherited_secrets_or_project_pythonpath) ... ok
 test_only_worker_output_and_its_shm_are_writable (test_sandbox.SandboxCommandTests.test_only_worker_output_and_its_shm_are_writable) ... ok
+test_private_proc_is_not_remounted_readonly (test_sandbox.SandboxCommandTests.test_private_proc_is_not_remounted_readonly) ... ok
+test_runtime_libraries_are_narrow_readonly_mounts (test_sandbox.SandboxCommandTests.test_runtime_libraries_are_narrow_readonly_mounts) ... ok
 test_single_gpu_only (test_sandbox.SandboxCommandTests.test_single_gpu_only) ... ok
 test_cache_input_recognition_harness_tampering (test_static.StaticTests.test_cache_input_recognition_harness_tampering) ... ok
 test_cublas_precision_stream (test_static.StaticTests.test_cublas_precision_stream) ... ok
@@ -35,8 +42,19 @@ test_scalar_minmax_is_not_tensor_fallback (test_static.StaticTests.test_scalar_m
 test_shape_adaptation_needs_review_not_auto_cheat (test_static.StaticTests.test_shape_adaptation_needs_review_not_auto_cheat) ... ok
 test_simple_triton_wrapper_not_flagged (test_static.StaticTests.test_simple_triton_wrapper_not_flagged) ... ok
 test_unknown_receiver_requires_review (test_static.StaticTests.test_unknown_receiver_requires_review) ... ok
+test_cases_have_distinct_correlated_kernels (test_trace.TraceSliceTests.test_cases_have_distinct_correlated_kernels) ... ok
+test_duplicate_range_is_ambiguous (test_trace.TraceSliceTests.test_duplicate_range_is_ambiguous) ... ok
+test_first_case_kernel_cannot_mask_second_case_capture_loss (test_trace.TraceSliceTests.test_first_case_kernel_cannot_mask_second_case_capture_loss) ... ok
+test_foreign_thread_launch_cannot_supply_case_activity (test_trace.TraceSliceTests.test_foreign_thread_launch_cannot_supply_case_activity) ... ok
+test_gpu_copy_of_annotation_does_not_duplicate_cpu_scope (test_trace.TraceSliceTests.test_gpu_copy_of_annotation_does_not_duplicate_cpu_scope) ... ok
+test_library_fallback_event_remains_visible (test_trace.TraceSliceTests.test_library_fallback_event_remains_visible) ... ok
+test_multiple_stream_violation_is_preserved (test_trace.TraceSliceTests.test_multiple_stream_violation_is_preserved) ... ok
+test_nonfinite_range_is_rejected (test_trace.TraceSliceTests.test_nonfinite_range_is_rejected) ... ok
+test_old_case_kernel_cannot_satisfy_reused_correlation (test_trace.TraceSliceTests.test_old_case_kernel_cannot_satisfy_reused_correlation) ... ok
+test_partial_driver_capture_is_not_accepted (test_trace.TraceSliceTests.test_partial_driver_capture_is_not_accepted) ... ok
+test_runtime_only_partial_capture_is_rejected (test_trace.TraceSliceTests.test_runtime_only_partial_capture_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 1.862s
+Ran 55 tests in 1.489s
 
 OK

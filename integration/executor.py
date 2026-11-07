@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import statistics
 import subprocess
 import sys
 import time
@@ -14,30 +13,59 @@ from .common import ROOT, digest, write_json
 from .evaluation import Evaluation
 
 
-def executor_class(native):
+def executor_class(native, *, review_source=None):
     from baseline.execution import compute_processes, group_members, run_process
 
     class Executor(native.Executor):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self.full_gates = {}
+            self.review_source = review_source
+
         def invoke(self, source, *, operation="evaluate", deadline=None, live=lambda: True,
-                   anchor=False, **unused):
+                   anchor=False, collect_source=False, incumbent=None, gates=None,
+                   schedule=None, per_run_timeout=None, **unused):
             import fcntl
-            if operation != "evaluate":
-                raise ValueError("Profiling/dev have no strict-harness adapter; no fallback")
-            deadline = min(deadline or float("inf"), time.monotonic() + self.config["evaluation_timeout"])
-            directory = self.root / "evaluations" / uuid.uuid4().hex
+            if operation not in {"evaluate", "profile", "abba"}:
+                raise ValueError("Only fixed evaluation and full-forward NCU profiling are supported")
+            limit = self.config["profile_timeout" if operation == "profile" else "evaluation_timeout"]
+            if operation == "abba":
+                limit = len(schedule) * per_run_timeout + 30
+            deadline = min(deadline or float("inf"), time.monotonic() + limit)
+            directory = self.root / {"profile": "profiles", "evaluate": "evaluations", "abba": "comparisons"}[operation] / uuid.uuid4().hex
             directory.mkdir(parents=True)
             (directory / "kernel.py").write_bytes(source)
             (directory / "reference.py").write_text(self.problem["source"], encoding="utf-8")
+            from .static_review import check_source, StaticGateRejected
+            reference_anchor = anchor or (operation == "profile" and source == (
+                self.problem["source"] + "\nModelNew = Model\n").encode())
+            try:
+                review = check_source(source, self.problem, self.config, directory,
+                                      reviewer=self.review_source, anchor=reference_anchor)
+            except StaticGateRejected as error:
+                from aka.light.runtime.request_errors import AgentRequestError
+                raise AgentRequestError("Candidate static gate did not approve execution",
+                    code=error.code, candidate_sha256=digest(source), gate_decision="not_approved") from None
             kind = "reference-anchor" if anchor else "candidate"
             request = {"directory": str(directory), "kind": kind, "device": self.gpu["index"],
                        "seed": self.config["seed"], "config": self.config["harness_config"],
-                       "metadata": self.config["metadata"]}
+                       "metadata": self.config["metadata"], "review": review}
             write_json(directory / "request.json", request)
             command = [sys.executable, "-B", "-m", "integration.worker", "--request", str(directory / "request.json")]
             environment = {key: value for key, value in os.environ.items()
                            if key in {"PATH", "HOME", "TMPDIR", "LANG", "PYTHONDONTWRITEBYTECODE", "PYTHONNOUSERSITE"}
                            or key.startswith(("XDG_", "TORCH", "TRITON", "CUDA_CACHE"))}
             environment.update(PYTHONPATH=str(ROOT), PYTHONDONTWRITEBYTECODE="1")
+            if operation == "profile":
+                from .profiling import prepare
+                command, environment = prepare(directory, self.problem, self.config, self.gpu,
+                                               collect_source=collect_source, review=review)
+                kind = "profile"
+            elif operation == "abba":
+                from .abba import prepare
+                command, environment = prepare(directory, source, incumbent, gates, self.problem, self.config,
+                    self.gpu, schedule=schedule, per_run_timeout=per_run_timeout)
+                kind = "gated_single_process_shared_input_abba"
             status = {"status": "queued", "kind": kind, "candidate_sha256": digest(source),
                       "command": command, "environment": environment, "gpu": self.gpu,
                       "started_at": time.time(), "candidate_boundary": "harness.sandbox"}
@@ -73,13 +101,27 @@ def executor_class(native):
                     if compute_processes(self.gpu["uuid"]):
                         failure = "gpu_interference"
                 result = None
-                prefix = "[test_kernel] RESULT_JSON="
+                prefix = {"profile": "[sandbox] PROFILE_JSON=", "abba": "[sandbox] ABBA_JSON=",
+                          "evaluate": "[test_kernel] RESULT_JSON="}[operation]
                 for line in reversed(process.stdout.splitlines()):
                     if line.startswith(prefix):
                         result = json.loads(line[len(prefix):])
                         break
                 if failure or result is None:
                     raise RuntimeError(failure or "controller_failed_see_stdout_stderr")
+                if operation == "profile":
+                    from .profiling import result as profile_result
+                    if process.returncode:
+                        result.update(status="failed", passed=False)
+                    result = profile_result(result, directory)
+                elif operation == "abba":
+                    from .abba import result as abba_result
+                    if process.returncode:
+                        raise RuntimeError("Shared-input ABBA worker failed; raw evidence retained")
+                    result = abba_result(result, directory, self.config)
+                elif process.returncode == 0 and (result.get("all_pass") is True
+                        or result.get("kind") == "reference-anchor" and result.get("reference_valid") is True):
+                    self.full_gates[digest(source)] = result
                 status.update(status="ok" if process.returncode == 0 else "failed",
                               exit_code=process.returncode, result=result, finished_at=time.time())
                 write_json(directory / "status.json", status)
@@ -111,37 +153,34 @@ def executor_class(native):
             try:
                 source = plan.inputs["kernel.py"]
                 v0 = (self.problem["source"] + "\nModelNew = Model\n").encode()
-                if plan.operation == "same_allocation_abba":
-                    rows, schedule = [], verification_schedule(args.comparison_repeats)
-                    for step in schedule:
-                        incumbent = step["revision"] == "incumbent"
-                        selected = plan.inputs[args.baseline_path] if incumbent else source
-                        measured, _ = self.invoke(selected, anchor=incumbent and selected == v0,
-                            deadline=min(control.deadline, time.monotonic() + args.comparison_run_timeout),
-                            live=control.is_live)
-                        rows.append(dict(step, result=measured))
-                        valid = measured["all_pass"] or (incumbent and measured["kind"] == "reference-anchor"
-                                                          and measured["correct"] and measured["reference_valid"])
-                        if not valid:
-                            break
-                    passed = len(rows) == len(schedule) and all(
-                        row["result"]["all_pass"] or (row["revision"] == "incumbent"
-                        and row["result"]["kind"] == "reference-anchor" and row["result"]["correct"])
-                        for row in rows)
-                    result = {"correct": passed, "comparison": {"method": "abba", "repeats": args.comparison_repeats},
-                              "measurements": rows, "comparison_statistic": "median_of_full_harness_run_medians"}
-                    if passed:
-                        for side, label in (("baseline", "incumbent"), ("candidate", "candidate")):
-                            samples = [r["result"] for r in rows if r["revision"] == label]
-                            latency = statistics.median(r["latency_us_geomean"] for r in samples)
-                            metrics = {k: v for k, v in samples[-1].items()
-                                       if k not in {"speedup", "speedup_vs_ref_geomean", "speedup_vs_compile"}}
-                            result[side] = dict(metrics, latency_us_geomean=latency,
-                                latency_us_arith_mean=latency, latency_us_by_shape={"original": latency},
-                                measurement_evidence=[r["harness_evidence"] for r in samples])
-                        result["speedup"] = result["baseline"]["latency_us_geomean"] / result["candidate"]["latency_us_geomean"]
-                    else:
-                        result["reason"] = rows[-1]["result"].get("reason") or "comparison_incomplete"
+                if plan.operation == "profile":
+                    from .profiling import publish
+                    result, directory = self.invoke(source, operation="profile", collect_source=args.profile_source,
+                        deadline=control.deadline, live=control.is_live)
+                    publish(directory, cwd, args)
+                elif plan.operation == "same_allocation_abba":
+                    selected = {"candidate": source, "incumbent": plan.inputs[args.baseline_path]}
+                    gates = {}
+                    for side, content in selected.items():
+                        gate = self.full_gates.get(digest(content))
+                        if gate is None:
+                            gate, _ = self.invoke(content, anchor=side == "incumbent" and content == v0,
+                                                  deadline=control.deadline, live=control.is_live)
+                        if (gate.get("correct") is not True or not (gate.get("all_pass") is True
+                                or side == "incumbent" and content == v0 and gate.get("reference_valid") is True)):
+                            from aka.light.runtime.request_errors import AgentRequestError
+                            raise AgentRequestError("Strict gate failed; no ABBA timing was dispatched",
+                                code="candidate_correctness_failed", side=side,
+                                harness_evidence=gate.get("harness_evidence"))
+                        gates[side] = gate
+                    from .abba import validate_gate
+                    for side, content in selected.items():
+                        validate_gate(gates[side], content, self.problem, self.config, self.gpu,
+                                      anchor=side == "incumbent" and content == v0)
+                    result, _ = self.invoke(source, operation="abba", incumbent=selected["incumbent"],
+                        gates=gates, schedule=verification_schedule(args.comparison_repeats),
+                        per_run_timeout=args.comparison_run_timeout,
+                        deadline=control.deadline, live=control.is_live)
                 else:
                     # Exact V0 is always visibly a reference; it is never candidate success.
                     result, _ = self.invoke(source, anchor=source == v0,
@@ -149,6 +188,8 @@ def executor_class(native):
                     from aka.light.evaluation.gateway import _record_episode_evaluation
                     _record_episode_evaluation(Path(cwd), result, gateway_kind="run")
                 successful = result.get("all_pass", result.get("correct", False)) is True
+                if plan.operation == "profile":
+                    successful = result.get("passed") is True and result.get("status") == "succeeded"
                 if result.get("kind") == "reference-anchor":
                     successful = result["reference_valid"] and result["correct"]
                 job = {"status": "succeeded", "result": result}

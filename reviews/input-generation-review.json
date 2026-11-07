@@ -1,0 +1,25 @@
+{
+  "scope": "read-only input-generation source review; no GPU/model execution or code changes",
+  "source_evidence": "reviews/input-generation-source-evidence.json",
+  "supplement": "reviews/input-generation-supplement.json",
+  "pinned_heads": {
+    "starmind": "e09fc766c2177445ae6190a4cda01f3c342b535a",
+    "starmind/third_party/KernelBench": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1"
+  },
+  "searched_files": 74,
+  "default_device_search_matches": [],
+  "fixed_P47_factory": "torch.rand without device; inspected default path CPU, followed by transfer to CUDA",
+  "current_contract_distribution": "torch.rand_cpu_uniform_0_1",
+  "original_bytes": 8587837440,
+  "original_GiB": 7.998046875,
+  "full_successful_evaluation_correctness_cases": 54,
+  "correctness_large_original_inputs": 30,
+  "timing_large_original_inputs": 4,
+  "full_successful_evaluation_large_input_bytes_each_direction": 291986472960,
+  "full_successful_evaluation_large_input_GiB_both_directions": 543.8671875,
+  "traffic_numbers_are_source_derived_not_measured": true,
+  "cuda_generator_proposal": "possible future revised input-generation protocol; same seed does not preserve CPU corpus",
+  "requires_new_contract_fingerprint_and_affected_reevaluation": true,
+  "seed_selection_changes_permitted": false,
+  "v3_protocol_changed_by_verifier": false
+}

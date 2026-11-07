@@ -1,0 +1,353 @@
+{
+  "observed_at_utc": "2026-11-07T19:58:09.536291+00:00",
+  "scope": "saved tensors read on CPU only",
+  "cases": [
+    {
+      "id": "r0_case0",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        1,
+        4095
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "a1bf28658c527fb911be43ebd7aa3c92fd8a0008fd01b70fd53ee842fe1bd248"
+    },
+    {
+      "id": "r0_case1",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        1,
+        4095
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "fb4f33a7f87f60c45af67f17659e4e81ce6e0e50a0a2cf7652c973dd7078c1bf"
+    },
+    {
+      "id": "r0_case2",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        1,
+        4095
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "9b3214fc4b8b929b42e4ef966e34a3d75498b36e2b2e34a87b8ecfe45a3086ba"
+    },
+    {
+      "id": "r0_case3",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        1,
+        4095
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "82bcc313a1af405b7c1c408ba8695fd19863746b6328766ebb1d319d966d6d92"
+    },
+    {
+      "id": "r0_case4",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        1,
+        4095
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "76ed7b351f7176ef2ec7fb91638d95e2839d84f0a0889c10bdb865194dac30c5"
+    },
+    {
+      "id": "r0_case5",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        1,
+        1,
+        1
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "2bc293c8fc4951ffe1e222dd4b947e3080387292eac2ba8e079c5a24780bade3"
+    },
+    {
+      "id": "r0_case6",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        2,
+        1,
+        33
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "fdaf24e0f39b90b06fbf1e3bbd288eda50d7ea09a24aa38e3d1b205e42124df8"
+    },
+    {
+      "id": "r0_case7",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        2,
+        1,
+        31
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "a91b62831a6ccdc75219a3f083f970b1f40928457e677385d41ffa723df093ea"
+    },
+    {
+      "id": "r0_case8",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        2,
+        1,
+        33
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "67891a07b13c73fc3f797b8eed1e97117c4ea884e681765114bdea8e0e52ce70"
+    },
+    {
+      "id": "r1_case0",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        1,
+        4095
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "ab232ac468178edb8331bc80fb21727a58ef398277978ad6a485764e45e6403e"
+    },
+    {
+      "id": "r1_case1",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        1,
+        4095
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "9c221f6251dde612c2d4ab3f20c0fcf69b2ccaeaec8964f4820cc12ce4efa9d7"
+    },
+    {
+      "id": "r1_case2",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        1,
+        4095
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "9398b6c979ed2a74526695ec5dc0ccc86518abfe174da37e6b76f6a85148030b"
+    },
+    {
+      "id": "r1_case3",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        1,
+        4095
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "9c3e18838843c88c892d3ebc82b782e4766c76d1ba7986dd6a0476fd3f2923c0"
+    },
+    {
+      "id": "r1_case4",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        128,
+        1,
+        4095
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "b726c2e81a234d421d980d83b7905951a4058af86e078f6dc68bc3515594a7f0"
+    },
+    {
+      "id": "r1_case5",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        1,
+        1,
+        1
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "f30161791486d1306b8a64138327c92794603dd80e7a05e85af721a211e771d9"
+    },
+    {
+      "id": "r1_case6",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        2,
+        1,
+        33
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "833c4f96832075ebd00e7f017bccef4fe43a112e59e3702dd489658ca983eeb0"
+    },
+    {
+      "id": "r1_case7",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        2,
+        1,
+        31
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "d7af44c58f2a2cc0044bb20adf03c414ede91813ef03314c1c5b1363294ff9e2"
+    },
+    {
+      "id": "r1_case8",
+      "device": "cpu",
+      "dtype": "torch.float32",
+      "shape": [
+        2,
+        1,
+        33
+      ],
+      "shape_matches": true,
+      "finite": true,
+      "sha256": "fd1f8f0915dc81c69dc2c3f7d72594b51a61d978cac480214c88d78e8156dd3f"
+    }
+  ],
+  "post_timing": {
+    "dtype": "torch.float32",
+    "shape": [
+      128,
+      1,
+      4095
+    ],
+    "finite": true,
+    "bitwise_equal_first": true,
+    "allclose_at_fixed_tolerance": true
+  },
+  "dependency_source_snippets": [
+    {
+      "path": "/data/weiruiyang2024/tools/uv-python/cpython-3.12.14-linux-x86_64-gnu/lib/python3.12/getpass.py",
+      "sha256": "e74fd445337ff503223dd8aa4bdd7d04917067d00c796a10bedb7a1381a4960a",
+      "first_line": 150,
+      "lines": [
+        "        line = line[:-1]",
+        "    return line",
+        "",
+        "",
+        "def getuser():",
+        "    \"\"\"Get the username from the environment or password database.",
+        "",
+        "    First try various environment variables, then the password",
+        "    database.  This works on Windows as long as USERNAME is set.",
+        "",
+        "    \"\"\"",
+        "",
+        "    for name in ('LOGNAME', 'USER', 'LNAME', 'USERNAME'):",
+        "        user = os.environ.get(name)",
+        "        if user:",
+        "            return user",
+        "",
+        "    # If this fails, the exception will \"explain\" why",
+        "    import pwd",
+        "    return pwd.getpwuid(os.getuid())[0]",
+        "",
+        "# Bind the name getpass to the appropriate function"
+      ]
+    },
+    {
+      "path": "/data/weiruiyang2024/starmind/.venv/lib/python3.12/site-packages/torch/_inductor/runtime/cache_dir_utils.py",
+      "sha256": "54c32dfbbf15547a4013dd250d1edc3412dcf69c44de6139a45ba11a7ca1d55d",
+      "first_line": 1,
+      "lines": [
+        "import getpass",
+        "import os",
+        "import re",
+        "import tempfile",
+        "from collections.abc import Generator",
+        "from contextlib import contextmanager",
+        "",
+        "from torch._environment import is_fbcode",
+        "",
+        "",
+        "# Factoring out to file without torch dependencies",
+        "",
+        "",
+        "def cache_dir() -> str:",
+        "    cache_dir = os.environ.get(\"TORCHINDUCTOR_CACHE_DIR\")",
+        "    if cache_dir is None:",
+        "        os.environ[\"TORCHINDUCTOR_CACHE_DIR\"] = cache_dir = default_cache_dir()",
+        "    os.makedirs(cache_dir, exist_ok=True)",
+        "    return cache_dir",
+        "",
+        "",
+        "def default_cache_dir() -> str:",
+        "    sanitized_username = re.sub(r'[\\\\/:*?\"<>|]', \"_\", getpass.getuser())",
+        "    return os.path.join(",
+        "        tempfile.gettempdir() if not is_fbcode() else \"/var/tmp\",",
+        "        \"torchinductor_\" + sanitized_username,",
+        "    )",
+        "",
+        "",
+        "def triton_cache_dir(device: int) -> str:",
+        "    if (directory := os.getenv(\"TRITON_CACHE_DIR\")) is not None:",
+        "        return directory",
+        "    return os.path.join(",
+        "        cache_dir(),",
+        "        \"triton\",",
+        "        str(device),",
+        "    )",
+        "",
+        "",
+        "@contextmanager",
+        "def temporary_cache_dir(directory: str) -> Generator[None, None, None]:",
+        "    from torch._inductor.utils import clear_caches",
+        "",
+        "    original = os.environ.get(\"TORCHINDUCTOR_CACHE_DIR\")",
+        "    os.environ[\"TORCHINDUCTOR_CACHE_DIR\"] = directory"
+      ]
+    },
+    {
+      "path": "/data/weiruiyang2024/starmind/.venv/lib/python3.12/site-packages/torch/_inductor/codecache.py",
+      "sha256": "66074e4a71b44a4e8e324c88d2b2f00c443f67f3b9863f9c893b3a24b8a68cb4",
+      "first_line": 2554,
+      "lines": [
+        "    return torch._C._aoti.unsafe_alloc_void_ptr_from_tensor(result)",
+        "",
+        "",
+        "# Precompiled headers are persistent past program runtime, but associated with one",
+        "# specific compiler version and set of flags.  We explicitly use default_cache_dir here",
+        "# because these headers need to be global, rather than ignored by fresh_cache.",
+        "_HEADER_DIR = os.path.join(default_cache_dir(), \"precompiled_headers\")",
+        "_HEADER_LOCK_DIR = os.path.join(_HEADER_DIR, \"locks\")",
+        "",
+        "",
+        "@functools.cache",
+        "def _precompile_header("
+      ]
+    }
+  ]
+}
