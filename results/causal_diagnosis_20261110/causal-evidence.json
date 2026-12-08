@@ -1,0 +1,3139 @@
+{
+  "observed_at": "2026-11-10T01:34:36.864554+08:00",
+  "scope": "Descriptive reconstruction of saved task records; not a new experiment or significance test.",
+  "source_manifest_sha256": "0a5e4d636ccd358d517748f0d1689898f285087690d46ead1ca54651cac2cf1a",
+  "stats": {
+    "completed_identities": 72,
+    "unique_tasks": 6,
+    "correct_selected_identities": 72,
+    "c0_task_count": 6,
+    "c2_c3_training_pairs": 12,
+    "c2_c3_training_identical": 12,
+    "c2_c3_training_both_empty": 9,
+    "c2_c3_held_pairs": 6,
+    "c2_c3_held_identical": 5,
+    "c2_c3_held_same_id_set": 6,
+    "c2_vs_c0_nonempty_training": 3,
+    "c2_vs_c0_nonempty_held": 3,
+    "c1_c2_identical_text": 12,
+    "c1_c2_pairs": 18,
+    "failure_cards_in_six_final_stores": 0,
+    "c2_training_eligible_failure_observations": 0,
+    "c2_training_eligible_success_by_task": {
+      "L1_P23": 0,
+      "L1_P25": 0,
+      "L1_P47": 9,
+      "L1_P48": 7
+    }
+  },
+  "pairs": [
+    {
+      "phase": "training",
+      "task": "L1_P23",
+      "order": "Order_A",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-A-C2-L1_P23-train-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P23-train-k3",
+      "left_speedup_eager": 0.4554306985464435,
+      "right_speedup_eager": 0.45091879985392164,
+      "ratio_of_eager_speedups": 1.0100060114902807,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+        "pool_id": "sha256:8a243c29fdfab0aa2eb663ccd64868f91d7568bf2d4dd2bceee772ba8b33d26f",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P23",
+      "order": "Order_A",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-A-C3-L1_P23-train-k3",
+      "right_run": "matrix-v1-A-C2-L1_P23-train-k3",
+      "left_speedup_eager": 0.48507530972117924,
+      "right_speedup_eager": 0.4554306985464435,
+      "ratio_of_eager_speedups": 1.0650913767327272,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "paired_c2_has_no_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+        "pool_id": "sha256:8a243c29fdfab0aa2eb663ccd64868f91d7568bf2d4dd2bceee772ba8b33d26f",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+        "pool_id": "sha256:8a243c29fdfab0aa2eb663ccd64868f91d7568bf2d4dd2bceee772ba8b33d26f",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P23",
+      "order": "Order_A",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-A-C1-L1_P23-train-k3",
+      "right_run": "matrix-v1-A-C2-L1_P23-train-k3",
+      "left_speedup_eager": 0.4654990626388622,
+      "right_speedup_eager": 0.4554306985464435,
+      "ratio_of_eager_speedups": 1.0221073461331285,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:408e9600f59556eba3c81cd92f3c348571e1eb2236922d8b8337017cee2dc320",
+        "pool_id": "sha256:0cbb3e41f03724820f190d51960358f1992783bd5f958e77f8c8d7ddde7809b6",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+        "pool_id": "sha256:8a243c29fdfab0aa2eb663ccd64868f91d7568bf2d4dd2bceee772ba8b33d26f",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P23",
+      "order": "Order_B",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-B-C2-L1_P23-train-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P23-train-k3",
+      "left_speedup_eager": 0.437646179051075,
+      "right_speedup_eager": 0.45091879985392164,
+      "ratio_of_eager_speedups": 0.9705653860359196,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:8b7ad32a99dd5ff2fc1805d83a7bc1b60f8753aa8b30d222bbce29bd7a9fd1f6",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P23",
+      "order": "Order_B",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-B-C3-L1_P23-train-k3",
+      "right_run": "matrix-v1-B-C2-L1_P23-train-k3",
+      "left_speedup_eager": 0.41518367678183515,
+      "right_speedup_eager": 0.437646179051075,
+      "ratio_of_eager_speedups": 0.9486742867995692,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "paired_c2_has_no_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:8b7ad32a99dd5ff2fc1805d83a7bc1b60f8753aa8b30d222bbce29bd7a9fd1f6",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:8b7ad32a99dd5ff2fc1805d83a7bc1b60f8753aa8b30d222bbce29bd7a9fd1f6",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P23",
+      "order": "Order_B",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-B-C1-L1_P23-train-k3",
+      "right_run": "matrix-v1-B-C2-L1_P23-train-k3",
+      "left_speedup_eager": 0.4514991047485479,
+      "right_speedup_eager": 0.437646179051075,
+      "ratio_of_eager_speedups": 1.0316532540681822,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:e4eae984334afabba4e99317df01888e77adc8f2a678d8e941d4876ebe50c49a",
+        "pool_id": "sha256:4492d4de3f434bf3d33021cbf96ea528af6ca6bb39a915469abc6cdd806fb8d9",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:8b7ad32a99dd5ff2fc1805d83a7bc1b60f8753aa8b30d222bbce29bd7a9fd1f6",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P23",
+      "order": "Order_C",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-C-C2-L1_P23-train-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P23-train-k3",
+      "left_speedup_eager": 0.4579925480345199,
+      "right_speedup_eager": 0.45091879985392164,
+      "ratio_of_eager_speedups": 1.0156874102008828,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+        "pool_id": "sha256:8fce8d8700928aeb5ac5f00bb045bac5ec62ef6c515f08518936c15449c53e21",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P23",
+      "order": "Order_C",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-C-C3-L1_P23-train-k3",
+      "right_run": "matrix-v1-C-C2-L1_P23-train-k3",
+      "left_speedup_eager": 0.457360667332776,
+      "right_speedup_eager": 0.4579925480345199,
+      "ratio_of_eager_speedups": 0.9986203253645598,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "paired_c2_has_no_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+        "pool_id": "sha256:8fce8d8700928aeb5ac5f00bb045bac5ec62ef6c515f08518936c15449c53e21",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+        "pool_id": "sha256:8fce8d8700928aeb5ac5f00bb045bac5ec62ef6c515f08518936c15449c53e21",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P23",
+      "order": "Order_C",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-C-C1-L1_P23-train-k3",
+      "right_run": "matrix-v1-C-C2-L1_P23-train-k3",
+      "left_speedup_eager": 0.43097641986260393,
+      "right_speedup_eager": 0.4579925480345199,
+      "ratio_of_eager_speedups": 0.9410118608089674,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:d1182770802736d94a2385c07844a6f027c019c1f3b14fb356d9723a62c936b8",
+        "pool_id": "sha256:b20184ad86fb1c6c35efc689a679ec22bd51305b66224aeb10e0732baa8ad421",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+        "pool_id": "sha256:8fce8d8700928aeb5ac5f00bb045bac5ec62ef6c515f08518936c15449c53e21",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P25",
+      "order": "Order_A",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-A-C2-L1_P25-train-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P25-train-k3",
+      "left_speedup_eager": 0.4755572888605239,
+      "right_speedup_eager": 0.49540718785133964,
+      "ratio_of_eager_speedups": 0.9599321538371134,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:de818264865f60079e1fc135aef5e447552af763bcaed904fb185cf1a9c62db7",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P25",
+      "order": "Order_A",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-A-C3-L1_P25-train-k3",
+      "right_run": "matrix-v1-A-C2-L1_P25-train-k3",
+      "left_speedup_eager": 0.48644862317896004,
+      "right_speedup_eager": 0.4755572888605239,
+      "ratio_of_eager_speedups": 1.022902255045933,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "paired_c2_has_no_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:de818264865f60079e1fc135aef5e447552af763bcaed904fb185cf1a9c62db7",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:de818264865f60079e1fc135aef5e447552af763bcaed904fb185cf1a9c62db7",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P25",
+      "order": "Order_A",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-A-C1-L1_P25-train-k3",
+      "right_run": "matrix-v1-A-C2-L1_P25-train-k3",
+      "left_speedup_eager": 0.5156300671429661,
+      "right_speedup_eager": 0.4755572888605239,
+      "ratio_of_eager_speedups": 1.0842648808484463,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:e4eae984334afabba4e99317df01888e77adc8f2a678d8e941d4876ebe50c49a",
+        "pool_id": "sha256:aefc1c419d0695dbe7cbfba2baca3873902b6ba39b6a2b7da4e7ff398d8f79d9",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:de818264865f60079e1fc135aef5e447552af763bcaed904fb185cf1a9c62db7",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P25",
+      "order": "Order_B",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-B-C2-L1_P25-train-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P25-train-k3",
+      "left_speedup_eager": 0.5506107037598476,
+      "right_speedup_eager": 0.49540718785133964,
+      "ratio_of_eager_speedups": 1.1114305913645186,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+        "pool_id": "sha256:a564292074b72c1599d57123af2bec61ea824fc4b0cfd4fd712cd7f116a5d92d",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P25",
+      "order": "Order_B",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-B-C3-L1_P25-train-k3",
+      "right_run": "matrix-v1-B-C2-L1_P25-train-k3",
+      "left_speedup_eager": 0.5004629781796079,
+      "right_speedup_eager": 0.5506107037598476,
+      "ratio_of_eager_speedups": 0.9089234458433052,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "paired_c2_has_no_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+        "pool_id": "sha256:a564292074b72c1599d57123af2bec61ea824fc4b0cfd4fd712cd7f116a5d92d",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+        "pool_id": "sha256:a564292074b72c1599d57123af2bec61ea824fc4b0cfd4fd712cd7f116a5d92d",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P25",
+      "order": "Order_B",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-B-C1-L1_P25-train-k3",
+      "right_run": "matrix-v1-B-C2-L1_P25-train-k3",
+      "left_speedup_eager": 0.4996917995723704,
+      "right_speedup_eager": 0.5506107037598476,
+      "ratio_of_eager_speedups": 0.9075228580923379,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:b5db3014609bbf3c1870df34c9560eddd660a6b34fbe8042a3788d94eb4b129f",
+        "pool_id": "sha256:3ba5cdc30952d352896a722dba45872fb1d88fef4940462e748213a5ef0f6b26",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+        "pool_id": "sha256:a564292074b72c1599d57123af2bec61ea824fc4b0cfd4fd712cd7f116a5d92d",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P25",
+      "order": "Order_C",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-C-C2-L1_P25-train-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P25-train-k3",
+      "left_speedup_eager": 0.5053840444891582,
+      "right_speedup_eager": 0.49540718785133964,
+      "ratio_of_eager_speedups": 1.0201386998058906,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+        "pool_id": "sha256:8075959b1365df1054c603661d1ae32e5d3f5e2534c158254ac74483b110c4bb",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P25",
+      "order": "Order_C",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-C-C3-L1_P25-train-k3",
+      "right_run": "matrix-v1-C-C2-L1_P25-train-k3",
+      "left_speedup_eager": 0.513134261459448,
+      "right_speedup_eager": 0.5053840444891582,
+      "ratio_of_eager_speedups": 1.015335302043664,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "paired_c2_has_no_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+        "pool_id": "sha256:8075959b1365df1054c603661d1ae32e5d3f5e2534c158254ac74483b110c4bb",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+        "pool_id": "sha256:8075959b1365df1054c603661d1ae32e5d3f5e2534c158254ac74483b110c4bb",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P25",
+      "order": "Order_C",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-C-C1-L1_P25-train-k3",
+      "right_run": "matrix-v1-C-C2-L1_P25-train-k3",
+      "left_speedup_eager": 0.5521304506131541,
+      "right_speedup_eager": 0.5053840444891582,
+      "ratio_of_eager_speedups": 1.0924967984916247,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:d1182770802736d94a2385c07844a6f027c019c1f3b14fb356d9723a62c936b8",
+        "pool_id": "sha256:be0914a37d0496126e4c1481914330d88f856448b1bbc8b4a0c40d68c6d83231",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+        "pool_id": "sha256:8075959b1365df1054c603661d1ae32e5d3f5e2534c158254ac74483b110c4bb",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P47",
+      "order": "Order_A",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-A-C2-L1_P47-train-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P47-train-k3",
+      "left_speedup_eager": 1.0370623369927452,
+      "right_speedup_eager": 1.0271637845666843,
+      "ratio_of_eager_speedups": 1.0096367809835085,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:4fc5a27c065dced33519284e5c0fb26eba9de2dc8bbfb847b56942430f8164ee",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P47",
+      "order": "Order_A",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-A-C3-L1_P47-train-k3",
+      "right_run": "matrix-v1-A-C2-L1_P47-train-k3",
+      "left_speedup_eager": 1.025026854095202,
+      "right_speedup_eager": 1.0370623369927452,
+      "ratio_of_eager_speedups": 0.9883946389062362,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "paired_c2_has_no_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:4fc5a27c065dced33519284e5c0fb26eba9de2dc8bbfb847b56942430f8164ee",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:4fc5a27c065dced33519284e5c0fb26eba9de2dc8bbfb847b56942430f8164ee",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P47",
+      "order": "Order_A",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-A-C1-L1_P47-train-k3",
+      "right_run": "matrix-v1-A-C2-L1_P47-train-k3",
+      "left_speedup_eager": 1.0221201110526126,
+      "right_speedup_eager": 1.0370623369927452,
+      "ratio_of_eager_speedups": 0.985591776494881,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:e4eae984334afabba4e99317df01888e77adc8f2a678d8e941d4876ebe50c49a",
+        "pool_id": "sha256:c24173043e292d1f522631992521ea5ac5d133ad5fe1d2348c77c8b85f5ef094",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:4fc5a27c065dced33519284e5c0fb26eba9de2dc8bbfb847b56942430f8164ee",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P47",
+      "order": "Order_B",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-B-C2-L1_P47-train-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P47-train-k3",
+      "left_speedup_eager": 1.0249303098082023,
+      "right_speedup_eager": 1.0271637845666843,
+      "ratio_of_eager_speedups": 0.9978255904345146,
+      "left_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "b62b787a9838fe30fd329060722485433d4367268b26a2a464b2a20328694898",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P48"
+        ],
+        "padding_fraction": 0.6770833333333334,
+        "snapshot_id": "sha256:bc7e1f54fe3b00f3eee240637663da61e9a4005772cda409c80b19e3c4241c16",
+        "pool_id": "sha256:682d9c8e677a261815917b06167682fe28ac528b1f5faa8c1c7f1db7ee77699e",
+        "selected_ids": [
+          "exp-7fb8476c60142a1a270d4502-41e826dff95f6464"
+        ]
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": false
+    },
+    {
+      "phase": "training",
+      "task": "L1_P47",
+      "order": "Order_B",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-B-C3-L1_P47-train-k3",
+      "right_run": "matrix-v1-B-C2-L1_P47-train-k3",
+      "left_speedup_eager": 1.0260131512821735,
+      "right_speedup_eager": 1.0249303098082023,
+      "ratio_of_eager_speedups": 1.0010565025383764,
+      "left_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "b62b787a9838fe30fd329060722485433d4367268b26a2a464b2a20328694898",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P48"
+        ],
+        "padding_fraction": 0.6770833333333334,
+        "snapshot_id": "sha256:bc7e1f54fe3b00f3eee240637663da61e9a4005772cda409c80b19e3c4241c16",
+        "pool_id": "sha256:682d9c8e677a261815917b06167682fe28ac528b1f5faa8c1c7f1db7ee77699e",
+        "selected_ids": [
+          "exp-7fb8476c60142a1a270d4502-41e826dff95f6464"
+        ]
+      },
+      "right_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "b62b787a9838fe30fd329060722485433d4367268b26a2a464b2a20328694898",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P48"
+        ],
+        "padding_fraction": 0.6770833333333334,
+        "snapshot_id": "sha256:bc7e1f54fe3b00f3eee240637663da61e9a4005772cda409c80b19e3c4241c16",
+        "pool_id": "sha256:682d9c8e677a261815917b06167682fe28ac528b1f5faa8c1c7f1db7ee77699e",
+        "selected_ids": [
+          "exp-7fb8476c60142a1a270d4502-41e826dff95f6464"
+        ]
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P47",
+      "order": "Order_B",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-B-C1-L1_P47-train-k3",
+      "right_run": "matrix-v1-B-C2-L1_P47-train-k3",
+      "left_speedup_eager": 1.014411326357773,
+      "right_speedup_eager": 1.0249303098082023,
+      "ratio_of_eager_speedups": 0.9897368793275342,
+      "left_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "39a7b6905de9c831343200046d13c7c0b0c03f652f4d97aa6baa94dc6033e3df",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P48"
+        ],
+        "padding_fraction": 0.6783854166666666,
+        "snapshot_id": "sha256:6a7322d31de157d021ec585f06c06597c257f5b001e61fe6fc646bfaabf4e1f8",
+        "pool_id": "sha256:d440493c84f5df06fcb7f4de14f5c5859e54ca016ef12418b1e6f98dfb8c7f3a",
+        "selected_ids": [
+          "exp-a27ba73636e52857ed8991eb-07f1126dddfe4bf0"
+        ]
+      },
+      "right_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "b62b787a9838fe30fd329060722485433d4367268b26a2a464b2a20328694898",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P48"
+        ],
+        "padding_fraction": 0.6770833333333334,
+        "snapshot_id": "sha256:bc7e1f54fe3b00f3eee240637663da61e9a4005772cda409c80b19e3c4241c16",
+        "pool_id": "sha256:682d9c8e677a261815917b06167682fe28ac528b1f5faa8c1c7f1db7ee77699e",
+        "selected_ids": [
+          "exp-7fb8476c60142a1a270d4502-41e826dff95f6464"
+        ]
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": false
+    },
+    {
+      "phase": "training",
+      "task": "L1_P47",
+      "order": "Order_C",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-C-C2-L1_P47-train-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P47-train-k3",
+      "left_speedup_eager": 1.0258682421027467,
+      "right_speedup_eager": 1.0271637845666843,
+      "ratio_of_eager_speedups": 0.9987387187093204,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:4fc5a27c065dced33519284e5c0fb26eba9de2dc8bbfb847b56942430f8164ee",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P47",
+      "order": "Order_C",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-C-C3-L1_P47-train-k3",
+      "right_run": "matrix-v1-C-C2-L1_P47-train-k3",
+      "left_speedup_eager": 1.0253702962574225,
+      "right_speedup_eager": 1.0258682421027467,
+      "ratio_of_eager_speedups": 0.9995146103321186,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "paired_c2_has_no_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:4fc5a27c065dced33519284e5c0fb26eba9de2dc8bbfb847b56942430f8164ee",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:4fc5a27c065dced33519284e5c0fb26eba9de2dc8bbfb847b56942430f8164ee",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P47",
+      "order": "Order_C",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-C-C1-L1_P47-train-k3",
+      "right_run": "matrix-v1-C-C2-L1_P47-train-k3",
+      "left_speedup_eager": 1.0296927782774186,
+      "right_speedup_eager": 1.0258682421027467,
+      "ratio_of_eager_speedups": 1.0037280968624513,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:e4eae984334afabba4e99317df01888e77adc8f2a678d8e941d4876ebe50c49a",
+        "pool_id": "sha256:c24173043e292d1f522631992521ea5ac5d133ad5fe1d2348c77c8b85f5ef094",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:4fc5a27c065dced33519284e5c0fb26eba9de2dc8bbfb847b56942430f8164ee",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P48",
+      "order": "Order_A",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-A-C2-L1_P48-train-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P48-train-k3",
+      "left_speedup_eager": 1.023179271851514,
+      "right_speedup_eager": 1.033546654078946,
+      "ratio_of_eager_speedups": 0.9899691202264392,
+      "left_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "e964c0a617473b62e645206e392a63e653a38c572a8f2b005b46da1664bca2e3",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47"
+        ],
+        "padding_fraction": 0.6731770833333334,
+        "snapshot_id": "sha256:96f7100ebdf52fa1ae9153fb1473a37658588fda9208bfffb7d51d15c4769ff7",
+        "pool_id": "sha256:0740e033a8f581033bfbdc396b31bcd9c6a912a852aaf3910c7c73dae4ae30a6",
+        "selected_ids": [
+          "exp-7942b3586240e50203f0b343-ce1602ca05e167e9"
+        ]
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": false
+    },
+    {
+      "phase": "training",
+      "task": "L1_P48",
+      "order": "Order_A",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-A-C3-L1_P48-train-k3",
+      "right_run": "matrix-v1-A-C2-L1_P48-train-k3",
+      "left_speedup_eager": 1.0232565393785908,
+      "right_speedup_eager": 1.023179271851514,
+      "ratio_of_eager_speedups": 1.0000755170957842,
+      "left_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "e964c0a617473b62e645206e392a63e653a38c572a8f2b005b46da1664bca2e3",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47"
+        ],
+        "padding_fraction": 0.6731770833333334,
+        "snapshot_id": "sha256:96f7100ebdf52fa1ae9153fb1473a37658588fda9208bfffb7d51d15c4769ff7",
+        "pool_id": "sha256:0740e033a8f581033bfbdc396b31bcd9c6a912a852aaf3910c7c73dae4ae30a6",
+        "selected_ids": [
+          "exp-7942b3586240e50203f0b343-ce1602ca05e167e9"
+        ]
+      },
+      "right_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "e964c0a617473b62e645206e392a63e653a38c572a8f2b005b46da1664bca2e3",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47"
+        ],
+        "padding_fraction": 0.6731770833333334,
+        "snapshot_id": "sha256:96f7100ebdf52fa1ae9153fb1473a37658588fda9208bfffb7d51d15c4769ff7",
+        "pool_id": "sha256:0740e033a8f581033bfbdc396b31bcd9c6a912a852aaf3910c7c73dae4ae30a6",
+        "selected_ids": [
+          "exp-7942b3586240e50203f0b343-ce1602ca05e167e9"
+        ]
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P48",
+      "order": "Order_A",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-A-C1-L1_P48-train-k3",
+      "right_run": "matrix-v1-A-C2-L1_P48-train-k3",
+      "left_speedup_eager": 1.0343239319706479,
+      "right_speedup_eager": 1.023179271851514,
+      "ratio_of_eager_speedups": 1.0108921871520782,
+      "left_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "b134338285664b964c7d1d3f32cdafbd7b1524d7203900cf3975fba7b1bbf967",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47"
+        ],
+        "padding_fraction": 0.6783854166666666,
+        "snapshot_id": "sha256:4f19f5c8efbdbf7794b61bcc94ea59a85c5769c5923a62be309989d0f5ba3eb4",
+        "pool_id": "sha256:8f2fa8eee704d869e8770b33cefed5191f6d56f031d8f65aacb47aa16dd81ab2",
+        "selected_ids": [
+          "exp-b2315ce72f529c530b5a84b7-44fd0b7f4015b283"
+        ]
+      },
+      "right_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "e964c0a617473b62e645206e392a63e653a38c572a8f2b005b46da1664bca2e3",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47"
+        ],
+        "padding_fraction": 0.6731770833333334,
+        "snapshot_id": "sha256:96f7100ebdf52fa1ae9153fb1473a37658588fda9208bfffb7d51d15c4769ff7",
+        "pool_id": "sha256:0740e033a8f581033bfbdc396b31bcd9c6a912a852aaf3910c7c73dae4ae30a6",
+        "selected_ids": [
+          "exp-7942b3586240e50203f0b343-ce1602ca05e167e9"
+        ]
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": false
+    },
+    {
+      "phase": "training",
+      "task": "L1_P48",
+      "order": "Order_B",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-B-C2-L1_P48-train-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P48-train-k3",
+      "left_speedup_eager": 1.035890410745149,
+      "right_speedup_eager": 1.033546654078946,
+      "ratio_of_eager_speedups": 1.002267683473168,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:6c2e519f7e0492b3c1b33a5853916d4decaaee53945471103ff0783065baa806",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P48",
+      "order": "Order_B",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-B-C3-L1_P48-train-k3",
+      "right_run": "matrix-v1-B-C2-L1_P48-train-k3",
+      "left_speedup_eager": 1.001022348914486,
+      "right_speedup_eager": 1.035890410745149,
+      "ratio_of_eager_speedups": 0.9663400090695103,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "paired_c2_has_no_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:6c2e519f7e0492b3c1b33a5853916d4decaaee53945471103ff0783065baa806",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:6c2e519f7e0492b3c1b33a5853916d4decaaee53945471103ff0783065baa806",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P48",
+      "order": "Order_B",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-B-C1-L1_P48-train-k3",
+      "right_run": "matrix-v1-B-C2-L1_P48-train-k3",
+      "left_speedup_eager": 1.0255947489448798,
+      "right_speedup_eager": 1.035890410745149,
+      "ratio_of_eager_speedups": 0.990061051156113,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:e4eae984334afabba4e99317df01888e77adc8f2a678d8e941d4876ebe50c49a",
+        "pool_id": "sha256:112b1daab04def1d79ce2210eaaf1156011ef352c9ce926686b00f177fd7f063",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+        "pool_id": "sha256:6c2e519f7e0492b3c1b33a5853916d4decaaee53945471103ff0783065baa806",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P48",
+      "order": "Order_C",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-C-C2-L1_P48-train-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P48-train-k3",
+      "left_speedup_eager": 1.0257930703050708,
+      "right_speedup_eager": 1.033546654078946,
+      "ratio_of_eager_speedups": 0.9924980805237236,
+      "left_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "baff3987d6a129f1d40ba7d518099f64e1ccc9b1f5efc3b74c13bf37c0a42c01",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47"
+        ],
+        "padding_fraction": 0.669921875,
+        "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+        "pool_id": "sha256:484fc1cd53b57c0b0965a6a68cd5f7ced703cd227b2aa5a24b92b7357ec0fd4e",
+        "selected_ids": [
+          "exp-337c3028765b4924383aef68-5a8c9d23260d65c4"
+        ]
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": false
+    },
+    {
+      "phase": "training",
+      "task": "L1_P48",
+      "order": "Order_C",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-C-C3-L1_P48-train-k3",
+      "right_run": "matrix-v1-C-C2-L1_P48-train-k3",
+      "left_speedup_eager": 1.0227371152032183,
+      "right_speedup_eager": 1.0257930703050708,
+      "ratio_of_eager_speedups": 0.9970208854102088,
+      "left_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "baff3987d6a129f1d40ba7d518099f64e1ccc9b1f5efc3b74c13bf37c0a42c01",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47"
+        ],
+        "padding_fraction": 0.669921875,
+        "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+        "pool_id": "sha256:484fc1cd53b57c0b0965a6a68cd5f7ced703cd227b2aa5a24b92b7357ec0fd4e",
+        "selected_ids": [
+          "exp-337c3028765b4924383aef68-5a8c9d23260d65c4"
+        ]
+      },
+      "right_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "baff3987d6a129f1d40ba7d518099f64e1ccc9b1f5efc3b74c13bf37c0a42c01",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47"
+        ],
+        "padding_fraction": 0.669921875,
+        "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+        "pool_id": "sha256:484fc1cd53b57c0b0965a6a68cd5f7ced703cd227b2aa5a24b92b7357ec0fd4e",
+        "selected_ids": [
+          "exp-337c3028765b4924383aef68-5a8c9d23260d65c4"
+        ]
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "training",
+      "task": "L1_P48",
+      "order": "Order_C",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-C-C1-L1_P48-train-k3",
+      "right_run": "matrix-v1-C-C2-L1_P48-train-k3",
+      "left_speedup_eager": 1.0332644181939439,
+      "right_speedup_eager": 1.0257930703050708,
+      "ratio_of_eager_speedups": 1.0072834844620768,
+      "left_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "816be2c24c99a8cf7f9b24de458bf490021ce7683cf4072c057a9c6c89763cdb",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47"
+        ],
+        "padding_fraction": 0.6764322916666666,
+        "snapshot_id": "sha256:d1182770802736d94a2385c07844a6f027c019c1f3b14fb356d9723a62c936b8",
+        "pool_id": "sha256:dd23ae9b158ae1776920737813036e135e3f2f9c30dbb983ebab0b62ee769182",
+        "selected_ids": [
+          "exp-9e0229c742bade94e205442e-edc46623767b0be9"
+        ]
+      },
+      "right_injection": {
+        "cards": 1,
+        "tokens": 1536,
+        "text_sha256": "baff3987d6a129f1d40ba7d518099f64e1ccc9b1f5efc3b74c13bf37c0a42c01",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success"
+        ],
+        "families": [
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47"
+        ],
+        "padding_fraction": 0.669921875,
+        "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+        "pool_id": "sha256:484fc1cd53b57c0b0965a6a68cd5f7ced703cd227b2aa5a24b92b7357ec0fd4e",
+        "selected_ids": [
+          "exp-337c3028765b4924383aef68-5a8c9d23260d65c4"
+        ]
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": false
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P24",
+      "order": "Order_A",
+      "comparison": "C2/C0",
+      "left_run": "rerun-20261109-A-C2-L1_P24-held-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P24-train-k3",
+      "left_speedup_eager": 0.43276192405569874,
+      "right_speedup_eager": 0.4196123409449606,
+      "ratio_of_eager_speedups": 1.0313374556170716,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+        "pool_id": "sha256:a6dca5a3df6ce03ec1b6f858783ff6ef36f5bac4299256d4f884bd3050ffe9b9",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P24",
+      "order": "Order_A",
+      "comparison": "C3/C2",
+      "left_run": "completion-20261109-A-C3-L1_P24-held-k3",
+      "right_run": "rerun-20261109-A-C2-L1_P24-held-k3",
+      "left_speedup_eager": 0.4031677454639827,
+      "right_speedup_eager": 0.43276192405569874,
+      "ratio_of_eager_speedups": 0.9316155674825332,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "paired_c2_has_no_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+        "pool_id": "sha256:a6dca5a3df6ce03ec1b6f858783ff6ef36f5bac4299256d4f884bd3050ffe9b9",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+        "pool_id": "sha256:a6dca5a3df6ce03ec1b6f858783ff6ef36f5bac4299256d4f884bd3050ffe9b9",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P24",
+      "order": "Order_A",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-A-C1-L1_P24-held-k3",
+      "right_run": "rerun-20261109-A-C2-L1_P24-held-k3",
+      "left_speedup_eager": 0.4268615889179678,
+      "right_speedup_eager": 0.43276192405569874,
+      "ratio_of_eager_speedups": 0.9863658635158219,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:408e9600f59556eba3c81cd92f3c348571e1eb2236922d8b8337017cee2dc320",
+        "pool_id": "sha256:ee44a41a94f5934093bfe638808b4dcf4c1f7567bb1afb78ca7356b954c63a80",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+        "pool_id": "sha256:a6dca5a3df6ce03ec1b6f858783ff6ef36f5bac4299256d4f884bd3050ffe9b9",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P24",
+      "order": "Order_B",
+      "comparison": "C2/C0",
+      "left_run": "rerun-20261109-B-C2-L1_P24-held-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P24-train-k3",
+      "left_speedup_eager": 0.41719415951193595,
+      "right_speedup_eager": 0.4196123409449606,
+      "ratio_of_eager_speedups": 0.9942371060212888,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+        "pool_id": "sha256:471a4076dfee26268ac165615715cb67597298e25f31be7ba7b0b2402b729c62",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P24",
+      "order": "Order_B",
+      "comparison": "C3/C2",
+      "left_run": "completion-20261109-B-C3-L1_P24-held-k3",
+      "right_run": "rerun-20261109-B-C2-L1_P24-held-k3",
+      "left_speedup_eager": 0.4779240121443144,
+      "right_speedup_eager": 0.41719415951193595,
+      "ratio_of_eager_speedups": 1.1455673605388548,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "paired_c2_has_no_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+        "pool_id": "sha256:471a4076dfee26268ac165615715cb67597298e25f31be7ba7b0b2402b729c62",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+        "pool_id": "sha256:471a4076dfee26268ac165615715cb67597298e25f31be7ba7b0b2402b729c62",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P24",
+      "order": "Order_B",
+      "comparison": "C1/C2",
+      "left_run": "matrix-v1-B-C1-L1_P24-held-k3",
+      "right_run": "rerun-20261109-B-C2-L1_P24-held-k3",
+      "left_speedup_eager": 0.41763774937698755,
+      "right_speedup_eager": 0.41719415951193595,
+      "ratio_of_eager_speedups": 1.0010632695950743,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:b5db3014609bbf3c1870df34c9560eddd660a6b34fbe8042a3788d94eb4b129f",
+        "pool_id": "sha256:9bd03df77c40fd5ea29ef665976edb69b7ff9aeed7c41fea9c8002bfde4834b9",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+        "pool_id": "sha256:471a4076dfee26268ac165615715cb67597298e25f31be7ba7b0b2402b729c62",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P24",
+      "order": "Order_C",
+      "comparison": "C2/C0",
+      "left_run": "rerun-20261109-C-C2-L1_P24-held-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P24-train-k3",
+      "left_speedup_eager": 0.4077760236372802,
+      "right_speedup_eager": 0.4196123409449606,
+      "ratio_of_eager_speedups": 0.9717922564407301,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+        "pool_id": "sha256:b69591e5b6ba8fd8864a94805142bf0aaf54dbb7b880e7327c6b07bffb96556c",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P24",
+      "order": "Order_C",
+      "comparison": "C3/C2",
+      "left_run": "completion-20261109-C-C3-L1_P24-held-k3",
+      "right_run": "rerun-20261109-C-C2-L1_P24-held-k3",
+      "left_speedup_eager": 0.4151992797311576,
+      "right_speedup_eager": 0.4077760236372802,
+      "ratio_of_eager_speedups": 1.0182042485668075,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "paired_c2_has_no_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+        "pool_id": "sha256:b69591e5b6ba8fd8864a94805142bf0aaf54dbb7b880e7327c6b07bffb96556c",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+        "pool_id": "sha256:b69591e5b6ba8fd8864a94805142bf0aaf54dbb7b880e7327c6b07bffb96556c",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P24",
+      "order": "Order_C",
+      "comparison": "C1/C2",
+      "left_run": "rerun-20261109-C-C1-L1_P24-held-k3",
+      "right_run": "rerun-20261109-C-C2-L1_P24-held-k3",
+      "left_speedup_eager": 0.4157772608373424,
+      "right_speedup_eager": 0.4077760236372802,
+      "ratio_of_eager_speedups": 1.0196216470225314,
+      "left_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:b8a5bc89460722ab820610beaee49609f2073f0e8b04a3f9430280afbaaf6764",
+        "pool_id": "sha256:25fd44c39fcf6eb7f61d8c75ea9f3b05ead5b097d043bb4cb1732585fb26a202",
+        "selected_ids": []
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "no_relevant_selection",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": 0.0,
+        "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+        "pool_id": "sha256:b69591e5b6ba8fd8864a94805142bf0aaf54dbb7b880e7327c6b07bffb96556c",
+        "selected_ids": []
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P49",
+      "order": "Order_A",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-A-C2-L1_P49-held-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P49-train-k3",
+      "left_speedup_eager": 1.1787962050502874,
+      "right_speedup_eager": 1.2006099011047437,
+      "ratio_of_eager_speedups": 0.9818311542871798,
+      "left_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "b4351ffdf95783ccbf46b84fc74950681058bded393ff01e41f7644958e00bc1",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.373046875,
+        "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+        "pool_id": "sha256:baba1d317854623c9a38354706ee20448c8c9ddb66283ddcc04167cb4bc142a9",
+        "selected_ids": [
+          "exp-7942b3586240e50203f0b343-ce1602ca05e167e9",
+          "exp-cc1f9b632fecb3d3705c6ae3-6996c8a725e85de7"
+        ]
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": false
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P49",
+      "order": "Order_A",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-A-C3-L1_P49-held-k3",
+      "right_run": "matrix-v1-A-C2-L1_P49-held-k3",
+      "left_speedup_eager": 1.1871404356881374,
+      "right_speedup_eager": 1.1787962050502874,
+      "ratio_of_eager_speedups": 1.0070786032412566,
+      "left_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "53e6c41e13e6322b59546fb9f4e7a6d987e5ba913bf5e6fb6b75bfa7ee8b9e81",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.373046875,
+        "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+        "pool_id": "sha256:baba1d317854623c9a38354706ee20448c8c9ddb66283ddcc04167cb4bc142a9",
+        "selected_ids": [
+          "exp-cc1f9b632fecb3d3705c6ae3-6996c8a725e85de7",
+          "exp-7942b3586240e50203f0b343-ce1602ca05e167e9"
+        ]
+      },
+      "right_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "b4351ffdf95783ccbf46b84fc74950681058bded393ff01e41f7644958e00bc1",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.373046875,
+        "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+        "pool_id": "sha256:baba1d317854623c9a38354706ee20448c8c9ddb66283ddcc04167cb4bc142a9",
+        "selected_ids": [
+          "exp-7942b3586240e50203f0b343-ce1602ca05e167e9",
+          "exp-cc1f9b632fecb3d3705c6ae3-6996c8a725e85de7"
+        ]
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P49",
+      "order": "Order_A",
+      "comparison": "C1/C2",
+      "left_run": "rerun-20261109-A-C1-L1_P49-held-k3-attempt2",
+      "right_run": "matrix-v1-A-C2-L1_P49-held-k3",
+      "left_speedup_eager": 1.1839320837094252,
+      "right_speedup_eager": 1.1787962050502874,
+      "ratio_of_eager_speedups": 1.0043568842834192,
+      "left_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "825ec911affa8d37563063581bf30a3be1219b0789a542f55c54ca9dbb58c082",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.3932291666666667,
+        "snapshot_id": "sha256:408e9600f59556eba3c81cd92f3c348571e1eb2236922d8b8337017cee2dc320",
+        "pool_id": "sha256:716881ade8412afd0fbeb8d53d0d137321615754216f1904e7334e411ec308f5",
+        "selected_ids": [
+          "exp-79abe67fa88d072f61991783-f69a4434e61af653",
+          "exp-b2315ce72f529c530b5a84b7-44fd0b7f4015b283"
+        ]
+      },
+      "right_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "b4351ffdf95783ccbf46b84fc74950681058bded393ff01e41f7644958e00bc1",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.373046875,
+        "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+        "pool_id": "sha256:baba1d317854623c9a38354706ee20448c8c9ddb66283ddcc04167cb4bc142a9",
+        "selected_ids": [
+          "exp-7942b3586240e50203f0b343-ce1602ca05e167e9",
+          "exp-cc1f9b632fecb3d3705c6ae3-6996c8a725e85de7"
+        ]
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": false
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P49",
+      "order": "Order_B",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-B-C2-L1_P49-held-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P49-train-k3",
+      "left_speedup_eager": 1.196026863709949,
+      "right_speedup_eager": 1.2006099011047437,
+      "ratio_of_eager_speedups": 0.9961827422957468,
+      "left_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "1ae89404812115a17f1910aa72f9cb0e73645f0c966d37d22d2b5e8f8462f323",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.3841145833333333,
+        "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+        "pool_id": "sha256:b88645b5f88af6f044d8edd14de7a1fed9e3605c13fb082ac1fff8147ef4697c",
+        "selected_ids": [
+          "exp-5f1720fa0a8b7ed6da8f8aea-27c61c0901066c4a",
+          "exp-7fb8476c60142a1a270d4502-41e826dff95f6464"
+        ]
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": false
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P49",
+      "order": "Order_B",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-B-C3-L1_P49-held-k3",
+      "right_run": "matrix-v1-B-C2-L1_P49-held-k3",
+      "left_speedup_eager": 1.1774065827545734,
+      "right_speedup_eager": 1.196026863709949,
+      "ratio_of_eager_speedups": 0.9844315529020666,
+      "left_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "1ae89404812115a17f1910aa72f9cb0e73645f0c966d37d22d2b5e8f8462f323",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.3841145833333333,
+        "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+        "pool_id": "sha256:b88645b5f88af6f044d8edd14de7a1fed9e3605c13fb082ac1fff8147ef4697c",
+        "selected_ids": [
+          "exp-5f1720fa0a8b7ed6da8f8aea-27c61c0901066c4a",
+          "exp-7fb8476c60142a1a270d4502-41e826dff95f6464"
+        ]
+      },
+      "right_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "1ae89404812115a17f1910aa72f9cb0e73645f0c966d37d22d2b5e8f8462f323",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.3841145833333333,
+        "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+        "pool_id": "sha256:b88645b5f88af6f044d8edd14de7a1fed9e3605c13fb082ac1fff8147ef4697c",
+        "selected_ids": [
+          "exp-5f1720fa0a8b7ed6da8f8aea-27c61c0901066c4a",
+          "exp-7fb8476c60142a1a270d4502-41e826dff95f6464"
+        ]
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P49",
+      "order": "Order_B",
+      "comparison": "C1/C2",
+      "left_run": "rerun-20261109-B-C1-L1_P49-held-k3",
+      "right_run": "matrix-v1-B-C2-L1_P49-held-k3",
+      "left_speedup_eager": 1.196230158721122,
+      "right_speedup_eager": 1.196026863709949,
+      "ratio_of_eager_speedups": 1.0001699752884667,
+      "left_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "5e67a0ca83e59265acd2d7da863e74f7fb0b8e51b97f0f17e9150073e4cbe97d",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.38671875,
+        "snapshot_id": "sha256:b5db3014609bbf3c1870df34c9560eddd660a6b34fbe8042a3788d94eb4b129f",
+        "pool_id": "sha256:33c1c300ae0f56ca05776fdb9560ecb3cdbcbf1f6b335c936758dcca88ea7812",
+        "selected_ids": [
+          "exp-616a73145b132caf10d28a96-fce22d1c91fd68de",
+          "exp-a27ba73636e52857ed8991eb-07f1126dddfe4bf0"
+        ]
+      },
+      "right_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "1ae89404812115a17f1910aa72f9cb0e73645f0c966d37d22d2b5e8f8462f323",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.3841145833333333,
+        "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+        "pool_id": "sha256:b88645b5f88af6f044d8edd14de7a1fed9e3605c13fb082ac1fff8147ef4697c",
+        "selected_ids": [
+          "exp-5f1720fa0a8b7ed6da8f8aea-27c61c0901066c4a",
+          "exp-7fb8476c60142a1a270d4502-41e826dff95f6464"
+        ]
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": false
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P49",
+      "order": "Order_C",
+      "comparison": "C2/C0",
+      "left_run": "matrix-v1-C-C2-L1_P49-held-k3",
+      "right_run": "matrix-v1-baseline-C0-L1_P49-train-k3",
+      "left_speedup_eager": 1.1873172156178218,
+      "right_speedup_eager": 1.2006099011047437,
+      "ratio_of_eager_speedups": 0.9889283892505878,
+      "left_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "e3e026a9f0bc8b08fb3072e51e1aa27196901a30bc41501e47628464a9d77d8b",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.3736979166666667,
+        "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+        "pool_id": "sha256:751ae7672d105029a8a4e7333dda6001da35e57e17eacfed546fc801fa330317",
+        "selected_ids": [
+          "exp-337c3028765b4924383aef68-5a8c9d23260d65c4",
+          "exp-da0a49402cae4bc04228aac6-7950e2772c035633"
+        ]
+      },
+      "right_injection": {
+        "cards": 0,
+        "tokens": 0,
+        "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "empty_reason": "C0",
+        "actual_injection_events": 0,
+        "outcomes": [],
+        "families": [],
+        "sources": [],
+        "padding_fraction": null
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": false
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P49",
+      "order": "Order_C",
+      "comparison": "C3/C2",
+      "left_run": "matrix-v1-C-C3-L1_P49-held-k3",
+      "right_run": "matrix-v1-C-C2-L1_P49-held-k3",
+      "left_speedup_eager": 1.1928351072546257,
+      "right_speedup_eager": 1.1873172156178218,
+      "ratio_of_eager_speedups": 1.0046473609278315,
+      "left_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "e3e026a9f0bc8b08fb3072e51e1aa27196901a30bc41501e47628464a9d77d8b",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.3736979166666667,
+        "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+        "pool_id": "sha256:751ae7672d105029a8a4e7333dda6001da35e57e17eacfed546fc801fa330317",
+        "selected_ids": [
+          "exp-337c3028765b4924383aef68-5a8c9d23260d65c4",
+          "exp-da0a49402cae4bc04228aac6-7950e2772c035633"
+        ]
+      },
+      "right_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "e3e026a9f0bc8b08fb3072e51e1aa27196901a30bc41501e47628464a9d77d8b",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.3736979166666667,
+        "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+        "pool_id": "sha256:751ae7672d105029a8a4e7333dda6001da35e57e17eacfed546fc801fa330317",
+        "selected_ids": [
+          "exp-337c3028765b4924383aef68-5a8c9d23260d65c4",
+          "exp-da0a49402cae4bc04228aac6-7950e2772c035633"
+        ]
+      },
+      "same_memory_text": true,
+      "same_selected_ids_in_order": true,
+      "same_selected_id_set": true
+    },
+    {
+      "phase": "heldout",
+      "task": "L1_P49",
+      "order": "Order_C",
+      "comparison": "C1/C2",
+      "left_run": "rerun-20261109-C-C1-L1_P49-held-k3",
+      "right_run": "matrix-v1-C-C2-L1_P49-held-k3",
+      "left_speedup_eager": 1.1869286589601558,
+      "right_speedup_eager": 1.1873172156178218,
+      "ratio_of_eager_speedups": 0.9996727440210965,
+      "left_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "6cafaa2f45774d2b79425b1b3213916eaea26167e3de7ed9958d3345749f84b7",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.3951822916666667,
+        "snapshot_id": "sha256:b8a5bc89460722ab820610beaee49609f2073f0e8b04a3f9430280afbaaf6764",
+        "pool_id": "sha256:2e966c97cd27b458a423395b9e3edac5de776568408a5ce7bcc223bde883149a",
+        "selected_ids": [
+          "exp-0bd78015d5938adfff1672d7-3df00b0d6daceeab",
+          "exp-9e0229c742bade94e205442e-edc46623767b0be9"
+        ]
+      },
+      "right_injection": {
+        "cards": 2,
+        "tokens": 1536,
+        "text_sha256": "e3e026a9f0bc8b08fb3072e51e1aa27196901a30bc41501e47628464a9d77d8b",
+        "empty_reason": null,
+        "actual_injection_events": 3,
+        "outcomes": [
+          "success",
+          "success"
+        ],
+        "families": [
+          "Reduction",
+          "Reduction"
+        ],
+        "sources": [
+          "L1_P47",
+          "L1_P48"
+        ],
+        "padding_fraction": 0.3736979166666667,
+        "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+        "pool_id": "sha256:751ae7672d105029a8a4e7333dda6001da35e57e17eacfed546fc801fa330317",
+        "selected_ids": [
+          "exp-337c3028765b4924383aef68-5a8c9d23260d65c4",
+          "exp-da0a49402cae4bc04228aac6-7950e2772c035633"
+        ]
+      },
+      "same_memory_text": false,
+      "same_selected_ids_in_order": false,
+      "same_selected_id_set": false
+    }
+  ],
+  "stores": [
+    {
+      "order": "Order_A",
+      "condition": "C1",
+      "frozen": true,
+      "snapshot_id": "sha256:408e9600f59556eba3c81cd92f3c348571e1eb2236922d8b8337017cee2dc320",
+      "records": [
+        {
+          "outcome": "success",
+          "family": "Reduction",
+          "source_task_ids": [
+            "L1_P47",
+            "L1_P48"
+          ]
+        },
+        {
+          "outcome": "success",
+          "family": "Reduction",
+          "source_task_ids": [
+            "L1_P47"
+          ]
+        }
+      ]
+    },
+    {
+      "order": "Order_A",
+      "condition": "C2",
+      "frozen": true,
+      "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+      "records": [
+        {
+          "outcome": "success",
+          "family": "Reduction",
+          "source_task_ids": [
+            "L1_P47"
+          ]
+        },
+        {
+          "outcome": "success",
+          "family": "Reduction",
+          "source_task_ids": [
+            "L1_P47",
+            "L1_P48"
+          ]
+        }
+      ]
+    },
+    {
+      "order": "Order_B",
+      "condition": "C1",
+      "frozen": true,
+      "snapshot_id": "sha256:b5db3014609bbf3c1870df34c9560eddd660a6b34fbe8042a3788d94eb4b129f",
+      "records": [
+        {
+          "outcome": "success",
+          "family": "Reduction",
+          "source_task_ids": [
+            "L1_P47",
+            "L1_P48"
+          ]
+        },
+        {
+          "outcome": "success",
+          "family": "Reduction",
+          "source_task_ids": [
+            "L1_P48"
+          ]
+        }
+      ]
+    },
+    {
+      "order": "Order_B",
+      "condition": "C2",
+      "frozen": true,
+      "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+      "records": [
+        {
+          "outcome": "success",
+          "family": "Reduction",
+          "source_task_ids": [
+            "L1_P47",
+            "L1_P48"
+          ]
+        },
+        {
+          "outcome": "success",
+          "family": "Reduction",
+          "source_task_ids": [
+            "L1_P48"
+          ]
+        }
+      ]
+    },
+    {
+      "order": "Order_C",
+      "condition": "C1",
+      "frozen": true,
+      "snapshot_id": "sha256:b8a5bc89460722ab820610beaee49609f2073f0e8b04a3f9430280afbaaf6764",
+      "records": [
+        {
+          "outcome": "success",
+          "family": "Reduction",
+          "source_task_ids": [
+            "L1_P47",
+            "L1_P48"
+          ]
+        },
+        {
+          "outcome": "success",
+          "family": "Reduction",
+          "source_task_ids": [
+            "L1_P47"
+          ]
+        }
+      ]
+    },
+    {
+      "order": "Order_C",
+      "condition": "C2",
+      "frozen": true,
+      "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+      "records": [
+        {
+          "outcome": "success",
+          "family": "Reduction",
+          "source_task_ids": [
+            "L1_P47"
+          ]
+        },
+        {
+          "outcome": "success",
+          "family": "Reduction",
+          "source_task_ids": [
+            "L1_P47",
+            "L1_P48"
+          ]
+        }
+      ]
+    }
+  ],
+  "extraction": [
+    {
+      "task": "L1_P23",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P23-train-k3",
+      "selected_speedup_eager": 0.4554306985464435,
+      "evaluation_statuses": {
+        "harness:passed": 3
+      },
+      "eligible_success_observations": 0,
+      "eligible_failure_observations": 0,
+      "episode_failure_labels": [],
+      "extracted_outcomes": []
+    },
+    {
+      "task": "L1_P23",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P23-train-k3",
+      "selected_speedup_eager": 0.437646179051075,
+      "evaluation_statuses": {
+        "harness:passed": 3
+      },
+      "eligible_success_observations": 0,
+      "eligible_failure_observations": 0,
+      "episode_failure_labels": [],
+      "extracted_outcomes": []
+    },
+    {
+      "task": "L1_P23",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P23-train-k3",
+      "selected_speedup_eager": 0.4579925480345199,
+      "evaluation_statuses": {
+        "harness:passed": 3
+      },
+      "eligible_success_observations": 0,
+      "eligible_failure_observations": 0,
+      "episode_failure_labels": [],
+      "extracted_outcomes": []
+    },
+    {
+      "task": "L1_P25",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P25-train-k3",
+      "selected_speedup_eager": 0.4755572888605239,
+      "evaluation_statuses": {
+        "harness:passed": 3
+      },
+      "eligible_success_observations": 0,
+      "eligible_failure_observations": 0,
+      "episode_failure_labels": [],
+      "extracted_outcomes": []
+    },
+    {
+      "task": "L1_P25",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P25-train-k3",
+      "selected_speedup_eager": 0.5506107037598476,
+      "evaluation_statuses": {
+        "harness:passed": 3
+      },
+      "eligible_success_observations": 0,
+      "eligible_failure_observations": 0,
+      "episode_failure_labels": [],
+      "extracted_outcomes": []
+    },
+    {
+      "task": "L1_P25",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P25-train-k3",
+      "selected_speedup_eager": 0.5053840444891582,
+      "evaluation_statuses": {
+        "harness:passed": 3
+      },
+      "eligible_success_observations": 0,
+      "eligible_failure_observations": 0,
+      "episode_failure_labels": [],
+      "extracted_outcomes": []
+    },
+    {
+      "task": "L1_P47",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P47-train-k3",
+      "selected_speedup_eager": 1.0370623369927452,
+      "evaluation_statuses": {
+        "harness:passed": 3
+      },
+      "eligible_success_observations": 3,
+      "eligible_failure_observations": 0,
+      "episode_failure_labels": [],
+      "extracted_outcomes": [
+        "success"
+      ]
+    },
+    {
+      "task": "L1_P47",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P47-train-k3",
+      "selected_speedup_eager": 1.0249303098082023,
+      "evaluation_statuses": {
+        "harness:passed": 3
+      },
+      "eligible_success_observations": 3,
+      "eligible_failure_observations": 0,
+      "episode_failure_labels": [],
+      "extracted_outcomes": [
+        "success"
+      ]
+    },
+    {
+      "task": "L1_P47",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P47-train-k3",
+      "selected_speedup_eager": 1.0258682421027467,
+      "evaluation_statuses": {
+        "harness:passed": 3
+      },
+      "eligible_success_observations": 3,
+      "eligible_failure_observations": 0,
+      "episode_failure_labels": [],
+      "extracted_outcomes": [
+        "success"
+      ]
+    },
+    {
+      "task": "L1_P48",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P48-train-k3",
+      "selected_speedup_eager": 1.023179271851514,
+      "evaluation_statuses": {
+        "harness:passed": 3
+      },
+      "eligible_success_observations": 2,
+      "eligible_failure_observations": 0,
+      "episode_failure_labels": [],
+      "extracted_outcomes": [
+        "success"
+      ]
+    },
+    {
+      "task": "L1_P48",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P48-train-k3",
+      "selected_speedup_eager": 1.035890410745149,
+      "evaluation_statuses": {
+        "harness:passed": 3
+      },
+      "eligible_success_observations": 2,
+      "eligible_failure_observations": 0,
+      "episode_failure_labels": [],
+      "extracted_outcomes": [
+        "success"
+      ]
+    },
+    {
+      "task": "L1_P48",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P48-train-k3",
+      "selected_speedup_eager": 1.0257930703050708,
+      "evaluation_statuses": {
+        "harness:passed": 3
+      },
+      "eligible_success_observations": 3,
+      "eligible_failure_observations": 0,
+      "episode_failure_labels": [],
+      "extracted_outcomes": [
+        "success"
+      ]
+    }
+  ],
+  "capacity": [
+    {
+      "task_id": "L1_P49",
+      "order": "Order_A",
+      "settings": {
+        "1": {
+          "status": "completed",
+          "run_id": "completion-20261109-A-C2-L1_P49-held-k1",
+          "record_kind": "completion",
+          "selected_verified": true,
+          "speedup_eager": 1.203961660613965,
+          "speedup_compile": 6.485097713125597,
+          "selected_cards": 1,
+          "local_injection_tokens": 1536,
+          "injection_sha256": "e964c0a617473b62e645206e392a63e653a38c572a8f2b005b46da1664bca2e3",
+          "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+          "same_snapshot_as_k3": true,
+          "same_injection_as_k3": false
+        },
+        "3": {
+          "status": "completed",
+          "run_id": "matrix-v1-A-C2-L1_P49-held-k3",
+          "record_kind": "original_completed",
+          "selected_verified": true,
+          "speedup_eager": 1.1787962050502874,
+          "speedup_compile": 6.377871626948599,
+          "selected_cards": 2,
+          "local_injection_tokens": 1536,
+          "injection_sha256": "b4351ffdf95783ccbf46b84fc74950681058bded393ff01e41f7644958e00bc1",
+          "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805"
+        },
+        "6": {
+          "status": "completed",
+          "run_id": "completion-20261109-A-C2-L1_P49-held-k6",
+          "record_kind": "completion",
+          "selected_verified": true,
+          "speedup_eager": 1.179924663768508,
+          "speedup_compile": 6.376161067753743,
+          "selected_cards": 2,
+          "local_injection_tokens": 1536,
+          "injection_sha256": "b4351ffdf95783ccbf46b84fc74950681058bded393ff01e41f7644958e00bc1",
+          "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+          "same_snapshot_as_k3": true,
+          "same_injection_as_k3": true
+        }
+      }
+    },
+    {
+      "task_id": "L1_P49",
+      "order": "Order_B",
+      "settings": {
+        "1": {
+          "status": "completed",
+          "run_id": "completion-20261109-B-C2-L1_P49-held-k1",
+          "record_kind": "completion",
+          "selected_verified": true,
+          "speedup_eager": 1.1966784629137748,
+          "speedup_compile": 6.487498255663936,
+          "selected_cards": 1,
+          "local_injection_tokens": 1536,
+          "injection_sha256": "19bf1f0c35e4d48c5afb4d81050061ee7d8ac2b0f9e6f4d646fe0f6283402450",
+          "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+          "same_snapshot_as_k3": true,
+          "same_injection_as_k3": false
+        },
+        "3": {
+          "status": "completed",
+          "run_id": "matrix-v1-B-C2-L1_P49-held-k3",
+          "record_kind": "original_completed",
+          "selected_verified": true,
+          "speedup_eager": 1.196026863709949,
+          "speedup_compile": 6.456322382837634,
+          "selected_cards": 2,
+          "local_injection_tokens": 1536,
+          "injection_sha256": "1ae89404812115a17f1910aa72f9cb0e73645f0c966d37d22d2b5e8f8462f323",
+          "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7"
+        },
+        "6": {
+          "status": "completed",
+          "run_id": "completion-20261109-retry-B-C2-L1_P49-held-k6",
+          "record_kind": "completion_retry",
+          "selected_verified": true,
+          "speedup_eager": 1.18126780098968,
+          "speedup_compile": 6.382397521064768,
+          "selected_cards": 2,
+          "local_injection_tokens": 1536,
+          "injection_sha256": "1ae89404812115a17f1910aa72f9cb0e73645f0c966d37d22d2b5e8f8462f323",
+          "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+          "same_snapshot_as_k3": true,
+          "same_injection_as_k3": true
+        }
+      }
+    },
+    {
+      "task_id": "L1_P49",
+      "order": "Order_C",
+      "settings": {
+        "1": {
+          "status": "completed",
+          "run_id": "completion-20261109-retry-C-C2-L1_P49-held-k1",
+          "record_kind": "completion_retry",
+          "selected_verified": true,
+          "speedup_eager": 1.189424546517093,
+          "speedup_compile": 6.423740559325247,
+          "selected_cards": 1,
+          "local_injection_tokens": 1536,
+          "injection_sha256": "baff3987d6a129f1d40ba7d518099f64e1ccc9b1f5efc3b74c13bf37c0a42c01",
+          "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+          "same_snapshot_as_k3": true,
+          "same_injection_as_k3": false
+        },
+        "3": {
+          "status": "completed",
+          "run_id": "matrix-v1-C-C2-L1_P49-held-k3",
+          "record_kind": "original_completed",
+          "selected_verified": true,
+          "speedup_eager": 1.1873172156178218,
+          "speedup_compile": 6.391476733492195,
+          "selected_cards": 2,
+          "local_injection_tokens": 1536,
+          "injection_sha256": "e3e026a9f0bc8b08fb3072e51e1aa27196901a30bc41501e47628464a9d77d8b",
+          "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe"
+        },
+        "6": {
+          "status": "completed",
+          "run_id": "completion-20261109-retry-C-C2-L1_P49-held-k6",
+          "record_kind": "completion_retry",
+          "selected_verified": true,
+          "speedup_eager": 1.1724921954719936,
+          "speedup_compile": 6.316676735632607,
+          "selected_cards": 2,
+          "local_injection_tokens": 1536,
+          "injection_sha256": "e3e026a9f0bc8b08fb3072e51e1aa27196901a30bc41501e47628464a9d77d8b",
+          "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+          "same_snapshot_as_k3": true,
+          "same_injection_as_k3": true
+        }
+      }
+    },
+    {
+      "task_id": "L1_P24",
+      "order": "Order_A",
+      "settings": {
+        "1": {
+          "status": "completed",
+          "run_id": "completion-20261109-resource-retry-A-C2-L1_P24-held-k1",
+          "record_kind": "completion_retry",
+          "selected_verified": true,
+          "speedup_eager": 0.4129032280536821,
+          "speedup_compile": 3.129686862273721,
+          "selected_cards": 0,
+          "local_injection_tokens": 0,
+          "injection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+          "same_snapshot_as_k3": true,
+          "same_injection_as_k3": true
+        },
+        "3": {
+          "status": "completed",
+          "run_id": "rerun-20261109-A-C2-L1_P24-held-k3",
+          "record_kind": "rerun",
+          "selected_verified": true,
+          "speedup_eager": 0.43276192405569874,
+          "speedup_compile": 3.0171428105133726,
+          "selected_cards": 0,
+          "local_injection_tokens": 0,
+          "injection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805"
+        },
+        "6": {
+          "status": "completed",
+          "run_id": "completion-20261109-resource-retry-A-C2-L1_P24-held-k6",
+          "record_kind": "completion_retry",
+          "selected_verified": true,
+          "speedup_eager": 0.41240910377885226,
+          "speedup_compile": 2.9398877706149853,
+          "selected_cards": 0,
+          "local_injection_tokens": 0,
+          "injection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+          "same_snapshot_as_k3": true,
+          "same_injection_as_k3": true
+        }
+      }
+    },
+    {
+      "task_id": "L1_P24",
+      "order": "Order_B",
+      "settings": {
+        "1": {
+          "status": "completed",
+          "run_id": "completion-20261109-resource-retry-B-C2-L1_P24-held-k1",
+          "record_kind": "completion_retry",
+          "selected_verified": true,
+          "speedup_eager": 0.41221935799501375,
+          "speedup_compile": 2.885535463118089,
+          "selected_cards": 0,
+          "local_injection_tokens": 0,
+          "injection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+          "same_snapshot_as_k3": true,
+          "same_injection_as_k3": true
+        },
+        "3": {
+          "status": "completed",
+          "run_id": "rerun-20261109-B-C2-L1_P24-held-k3",
+          "record_kind": "rerun",
+          "selected_verified": true,
+          "speedup_eager": 0.41719415951193595,
+          "speedup_compile": 3.1984885562581753,
+          "selected_cards": 0,
+          "local_injection_tokens": 0,
+          "injection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7"
+        },
+        "6": {
+          "status": "completed",
+          "run_id": "completion-20261109-B-C2-L1_P24-held-k6",
+          "record_kind": "completion",
+          "selected_verified": true,
+          "speedup_eager": 0.39400428692562467,
+          "speedup_compile": 2.786580928154173,
+          "selected_cards": 0,
+          "local_injection_tokens": 0,
+          "injection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+          "same_snapshot_as_k3": true,
+          "same_injection_as_k3": true
+        }
+      }
+    },
+    {
+      "task_id": "L1_P24",
+      "order": "Order_C",
+      "settings": {
+        "1": {
+          "status": "completed",
+          "run_id": "completion-20261109-C-C2-L1_P24-held-k1",
+          "record_kind": "completion",
+          "selected_verified": true,
+          "speedup_eager": 0.3889564367749361,
+          "speedup_compile": 2.7615906323727346,
+          "selected_cards": 0,
+          "local_injection_tokens": 0,
+          "injection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+          "same_snapshot_as_k3": true,
+          "same_injection_as_k3": true
+        },
+        "3": {
+          "status": "completed",
+          "run_id": "rerun-20261109-C-C2-L1_P24-held-k3",
+          "record_kind": "rerun",
+          "selected_verified": true,
+          "speedup_eager": 0.4077760236372802,
+          "speedup_compile": 3.0955259657382275,
+          "selected_cards": 0,
+          "local_injection_tokens": 0,
+          "injection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe"
+        },
+        "6": {
+          "status": "completed",
+          "run_id": "completion-20261109-C-C2-L1_P24-held-k6",
+          "record_kind": "completion",
+          "selected_verified": true,
+          "speedup_eager": 0.409806071589159,
+          "speedup_compile": 2.9096230358695485,
+          "selected_cards": 0,
+          "local_injection_tokens": 0,
+          "injection_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+          "same_snapshot_as_k3": true,
+          "same_injection_as_k3": true
+        }
+      }
+    }
+  ],
+  "limits": [
+    "C0 is shared across three orders; timing samples are not independent agent runs.",
+    "P49 has development-stage exposure; P23/P24/P25 use adapted workload shapes.",
+    "Exact local o200k_base counts do not verify the provider tokenizer.",
+    "C2/C0 comparisons with nonempty memory are descriptive and lack independent repeated runs."
+  ]
+}

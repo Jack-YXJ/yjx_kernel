@@ -1,0 +1,51 @@
+{
+  "description": "Full matrix v2 on idle GPU 0 (baseline C0 9 tasks) and GPU 2 (Order_A 33 tasks: train + preflight_v2 gate + heldout + ablation)",
+  "jobs": [
+    {
+      "job_id": "full-v2-baseline-gpu0",
+      "module": "integration.run_matrix",
+      "arguments": [
+        "--lane",
+        "baseline",
+        "--device",
+        "0",
+        "--batch",
+        "full-v2",
+        "--deadline",
+        "2026-11-18T23:59:00+08:00",
+        "--mode",
+        "full",
+        "--episodes",
+        "3",
+        "--seed",
+        "42"
+      ],
+      "deadline": "2026-11-18T23:59:00+08:00"
+    },
+    {
+      "job_id": "full-v2-order-a-gpu2",
+      "module": "integration.run_matrix",
+      "arguments": [
+        "--lane",
+        "A",
+        "--device",
+        "2",
+        "--batch",
+        "full-v2",
+        "--deadline",
+        "2026-11-18T23:59:00+08:00",
+        "--mode",
+        "full",
+        "--episodes",
+        "3",
+        "--top-k",
+        "3",
+        "--token-budget-exp",
+        "1536",
+        "--seed",
+        "42"
+      ],
+      "deadline": "2026-11-18T23:59:00+08:00"
+    }
+  ]
+}

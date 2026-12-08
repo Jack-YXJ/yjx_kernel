@@ -1,0 +1,96 @@
+# Stage A Read-Only Alignment Re-Eval Summary (Ryan 50 Candidates / 120 Rows)
+
+- Completed UTC: `2026-12-08T02:23:31.332401+00:00` | Source (read-only): `/data/weiruiyang2024/starmind/runs/ryan-alignment-20261207`
+- Final CSV: `/data/weiruiyang2024/starmind_hardgate_v3_probe/audits/ryan_readonly_alignment_20261208/ryan_main12_holdout_aligned_metrics.csv` (exists=`False`, rows=`120`)
+- Status breakdown: `{'no_promotion': 32, 'evaluation_error': 20, 'passed_pure_triton': 39, 'terminal_eval_failed': 27, 'passed_hybrid': 2}`
+
+| Batch | Slice | Task | Arm | Prom | Status | PureTriton | BLAS | HG32_4Dist | Speedup vs Eager | A30 Roofline % |
+|---|---|---|---|---:|---|:---:|:---:|:---:|---:|---:|
+| `main12_a_off_20261204` | `full_4ep_20m` | `L1_P23` | `off` | 1 | `evaluation_error` | False | False | None | - | - |
+| `main12_a_off_20261204` | `prefix_3ep_10m` | `L1_P23` | `off` | 1 | `evaluation_error` | False | False | None | - | - |
+| `main12_a_off_20261204` | `full_4ep_20m` | `L1_P36` | `off` | 1 | `evaluation_error` | True | False | None | 2.9482x | - |
+| `main12_a_off_20261204` | `prefix_3ep_10m` | `L1_P36` | `off` | 1 | `evaluation_error` | True | False | None | 2.9482x | - |
+| `main12_a_off_20261204` | `full_4ep_20m` | `L1_P40` | `off` | 1 | `passed_pure_triton` | True | False | True | 10.1114x | 55.88% |
+| `main12_a_off_20261204` | `prefix_3ep_10m` | `L1_P40` | `off` | 1 | `passed_pure_triton` | True | False | True | 10.1114x | 55.88% |
+| `main12_a_off_20261204` | `full_4ep_20m` | `L1_P47` | `off` | 1 | `terminal_eval_failed` | None | None | False | - | - |
+| `main12_a_off_20261204` | `prefix_3ep_10m` | `L1_P47` | `off` | 1 | `terminal_eval_failed` | None | None | False | - | - |
+| `main12_a_off_20261204` | `full_4ep_20m` | `L1_P48` | `off` | 2 | `passed_pure_triton` | True | False | True | 1.1055x | 93.93% |
+| `main12_a_off_20261204` | `prefix_3ep_10m` | `L1_P48` | `off` | 2 | `passed_pure_triton` | True | False | True | 1.1055x | 93.93% |
+| `main12_a_off_20261204` | `full_4ep_20m` | `L1_P49` | `off` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `main12_a_off_20261204` | `prefix_3ep_10m` | `L1_P49` | `off` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `main12_a_off_20261204` | `full_4ep_20m` | `L2_P63` | `off` | 1 | `passed_hybrid` | False | True | True | 1.0397x | - |
+| `main12_a_off_20261204` | `prefix_3ep_10m` | `L2_P63` | `off` | 1 | `passed_hybrid` | False | True | True | 1.0397x | - |
+| `main12_b_flat_20261204` | `full_4ep_20m` | `L1_P23` | `flat` | 1 | `evaluation_error` | True | False | None | 1.3447x | - |
+| `main12_b_flat_20261204` | `prefix_3ep_10m` | `L1_P23` | `flat` | 1 | `evaluation_error` | True | False | None | 1.3447x | - |
+| `main12_b_flat_20261204` | `full_4ep_20m` | `L1_P36` | `flat` | 1 | `evaluation_error` | True | False | None | 2.6225x | - |
+| `main12_b_flat_20261204` | `prefix_3ep_10m` | `L1_P36` | `flat` | 1 | `evaluation_error` | True | False | None | 2.6225x | - |
+| `main12_b_flat_20261204` | `full_4ep_20m` | `L1_P40` | `flat` | 1 | `passed_pure_triton` | True | False | True | 9.8978x | 54.69% |
+| `main12_b_flat_20261204` | `prefix_3ep_10m` | `L1_P40` | `flat` | 1 | `passed_pure_triton` | True | False | True | 9.8978x | 54.69% |
+| `main12_b_flat_20261204` | `full_4ep_20m` | `L1_P47` | `flat` | 2 | `terminal_eval_failed` | False | False | False | - | - |
+| `main12_b_flat_20261204` | `prefix_3ep_10m` | `L1_P47` | `flat` | 1 | `terminal_eval_failed` | False | False | False | - | - |
+| `main12_b_flat_20261204` | `full_4ep_20m` | `L1_P48` | `flat` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `main12_b_flat_20261204` | `prefix_3ep_10m` | `L1_P48` | `flat` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `main12_b_flat_20261204` | `full_4ep_20m` | `L1_P49` | `flat` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `main12_b_flat_20261204` | `prefix_3ep_10m` | `L1_P49` | `flat` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `main12_b_flat_20261204` | `full_4ep_20m` | `L2_P63` | `flat` | 1 | `passed_pure_triton` | True | False | True | 1.0451x | - |
+| `main12_b_flat_20261204` | `prefix_3ep_10m` | `L2_P63` | `flat` | 1 | `passed_pure_triton` | True | False | True | 1.0451x | - |
+| `main12_b_flat_20261204` | `full_4ep_20m` | `L2_P86` | `flat` | 1 | `passed_pure_triton` | True | False | True | 1.0471x | 86.65% |
+| `main12_b_flat_20261204` | `prefix_3ep_10m` | `L2_P86` | `flat` | 1 | `passed_pure_triton` | True | False | True | 1.0471x | 86.65% |
+| `main12_c_on_20261204` | `full_4ep_20m` | `L1_P23` | `structured_on` | 2 | `evaluation_error` | True | False | None | 1.6185x | - |
+| `main12_c_on_20261204` | `prefix_3ep_10m` | `L1_P23` | `structured_on` | 1 | `evaluation_error` | True | False | None | 1.3577x | - |
+| `main12_c_on_20261204` | `full_4ep_20m` | `L1_P36` | `structured_on` | 2 | `evaluation_error` | True | False | None | 2.9536x | - |
+| `main12_c_on_20261204` | `prefix_3ep_10m` | `L1_P36` | `structured_on` | 1 | `evaluation_error` | True | False | None | 2.8447x | - |
+| `main12_c_on_20261204` | `full_4ep_20m` | `L1_P40` | `structured_on` | 1 | `passed_pure_triton` | True | False | True | 13.1750x | 52.74% |
+| `main12_c_on_20261204` | `prefix_3ep_10m` | `L1_P40` | `structured_on` | 1 | `passed_pure_triton` | True | False | True | 13.1750x | 52.74% |
+| `main12_c_on_20261204` | `full_4ep_20m` | `L1_P47` | `structured_on` | 1 | `terminal_eval_failed` | False | False | False | - | - |
+| `main12_c_on_20261204` | `prefix_3ep_10m` | `L1_P47` | `structured_on` | 1 | `terminal_eval_failed` | False | False | False | - | - |
+| `main12_c_on_20261204` | `full_4ep_20m` | `L1_P48` | `structured_on` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `main12_c_on_20261204` | `prefix_3ep_10m` | `L1_P48` | `structured_on` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `main12_c_on_20261204` | `full_4ep_20m` | `L1_P49` | `structured_on` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `main12_c_on_20261204` | `prefix_3ep_10m` | `L1_P49` | `structured_on` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `main12_c_on_20261204` | `full_4ep_20m` | `L2_P63` | `structured_on` | 1 | `passed_pure_triton` | True | False | True | 1.0531x | - |
+| `main12_c_on_20261204` | `prefix_3ep_10m` | `L2_P63` | `structured_on` | 1 | `passed_pure_triton` | True | False | True | 1.0531x | - |
+| `main12_c_on_20261204` | `full_4ep_20m` | `L2_P86` | `structured_on` | 1 | `passed_pure_triton` | True | False | True | 1.0413x | 60.34% |
+| `main12_c_on_20261204` | `prefix_3ep_10m` | `L2_P86` | `structured_on` | 1 | `passed_pure_triton` | True | False | True | 1.0413x | 60.34% |
+| `main12_holdout_a_off_20261204` | `full_4ep_20m` | `L1_P42` | `holdout_off` | 2 | `passed_pure_triton` | True | False | True | 8.5637x | - |
+| `main12_holdout_a_off_20261204` | `prefix_3ep_10m` | `L1_P42` | `holdout_off` | 2 | `passed_pure_triton` | True | False | True | 8.5637x | - |
+| `main12_holdout_a_off_20261204` | `full_4ep_20m` | `L1_P82` | `holdout_off` | 1 | `passed_pure_triton` | True | False | True | 2.7186x | - |
+| `main12_holdout_a_off_20261204` | `prefix_3ep_10m` | `L1_P82` | `holdout_off` | 1 | `passed_pure_triton` | True | False | True | 2.7186x | - |
+| `main12_holdout_a_off_20261204` | `full_4ep_20m` | `L1_P88` | `holdout_off` | 1 | `passed_pure_triton` | True | False | True | 8.1686x | 79.93% |
+| `main12_holdout_a_off_20261204` | `prefix_3ep_10m` | `L1_P88` | `holdout_off` | 1 | `passed_pure_triton` | True | False | True | 8.1686x | 79.93% |
+| `main12_holdout_a_off_20261204` | `full_4ep_20m` | `L1_P95` | `holdout_off` | 2 | `evaluation_error` | True | False | None | 2.2680x | - |
+| `main12_holdout_a_off_20261204` | `prefix_3ep_10m` | `L1_P95` | `holdout_off` | 2 | `evaluation_error` | True | False | None | 2.2680x | - |
+| `main12_holdout_b_frozen_20261204` | `full_4ep_20m` | `L1_P42` | `holdout_b_frozen` | 3 | `passed_pure_triton` | True | False | True | 5.8246x | - |
+| `main12_holdout_b_frozen_20261204` | `prefix_3ep_10m` | `L1_P42` | `holdout_b_frozen` | 2 | `passed_pure_triton` | True | False | True | 7.1052x | - |
+| `main12_holdout_b_frozen_20261204` | `full_4ep_20m` | `L1_P82` | `holdout_b_frozen` | 3 | `passed_pure_triton` | True | False | True | 3.9131x | - |
+| `main12_holdout_b_frozen_20261204` | `prefix_3ep_10m` | `L1_P82` | `holdout_b_frozen` | 2 | `passed_pure_triton` | True | False | True | 3.9863x | - |
+| `main12_holdout_b_frozen_20261204` | `full_4ep_20m` | `L1_P88` | `holdout_b_frozen` | 1 | `passed_pure_triton` | True | False | True | 8.9682x | 89.48% |
+| `main12_holdout_b_frozen_20261204` | `prefix_3ep_10m` | `L1_P88` | `holdout_b_frozen` | 1 | `passed_pure_triton` | True | False | True | 8.9682x | 89.48% |
+| `main12_holdout_b_frozen_20261204` | `full_4ep_20m` | `L1_P95` | `holdout_b_frozen` | 2 | `evaluation_error` | True | False | None | 2.9837x | - |
+| `main12_holdout_b_frozen_20261204` | `prefix_3ep_10m` | `L1_P95` | `holdout_b_frozen` | 2 | `evaluation_error` | True | False | None | 2.9837x | - |
+| `main12_holdout_b_frozen_20261204` | `full_4ep_20m` | `L2_P99` | `holdout_b_frozen` | 1 | `passed_pure_triton` | True | False | True | 1.0305x | 59.51% |
+| `main12_holdout_b_frozen_20261204` | `prefix_3ep_10m` | `L2_P99` | `holdout_b_frozen` | 1 | `passed_pure_triton` | True | False | True | 1.0305x | 59.51% |
+| `main12_holdout_c_frozen_20261204` | `full_4ep_20m` | `L1_P42` | `holdout_c_frozen` | 3 | `terminal_eval_failed` | None | None | True | - | - |
+| `main12_holdout_c_frozen_20261204` | `prefix_3ep_10m` | `L1_P42` | `holdout_c_frozen` | 2 | `passed_pure_triton` | True | False | True | 6.5632x | - |
+| `main12_holdout_c_frozen_20261204` | `full_4ep_20m` | `L1_P82` | `holdout_c_frozen` | 2 | `passed_pure_triton` | True | False | True | 2.8156x | - |
+| `main12_holdout_c_frozen_20261204` | `prefix_3ep_10m` | `L1_P82` | `holdout_c_frozen` | 2 | `passed_pure_triton` | True | False | True | 2.8156x | - |
+| `main12_holdout_c_frozen_20261204` | `full_4ep_20m` | `L1_P88` | `holdout_c_frozen` | 1 | `passed_pure_triton` | True | False | True | 8.8276x | 88.07% |
+| `main12_holdout_c_frozen_20261204` | `prefix_3ep_10m` | `L1_P88` | `holdout_c_frozen` | 1 | `passed_pure_triton` | True | False | True | 8.8276x | 88.07% |
+| `main12_holdout_c_frozen_20261204` | `full_4ep_20m` | `L1_P89` | `holdout_c_frozen` | 1 | `evaluation_error` | False | False | None | - | - |
+| `main12_holdout_c_frozen_20261204` | `prefix_3ep_10m` | `L1_P89` | `holdout_c_frozen` | 1 | `evaluation_error` | False | False | None | - | - |
+| `main12_holdout_c_frozen_20261204` | `full_4ep_20m` | `L1_P95` | `holdout_c_frozen` | 1 | `evaluation_error` | None | None | None | - | - |
+| `main12_holdout_c_frozen_20261204` | `prefix_3ep_10m` | `L1_P95` | `holdout_c_frozen` | 1 | `evaluation_error` | None | None | None | - | - |
+| `main12_holdout_c_frozen_20261204` | `full_4ep_20m` | `L2_P99` | `holdout_c_frozen` | 1 | `passed_pure_triton` | True | False | True | 1.0320x | 59.81% |
+| `main12_holdout_c_frozen_20261204` | `prefix_3ep_10m` | `L2_P99` | `holdout_c_frozen` | 1 | `passed_pure_triton` | True | False | True | 1.0320x | 59.81% |
+| `feedback_pair1_20261205_off` | `full_4ep_20m` | `L1_P47` | `feedback_off` | 3 | `terminal_eval_failed` | False | False | False | - | - |
+| `feedback_pair1_20261205_off` | `prefix_3ep_10m` | `L1_P47` | `feedback_off` | 2 | `terminal_eval_failed` | False | False | False | - | - |
+| `feedback_pair1_20261205_off` | `full_4ep_20m` | `L1_P48` | `feedback_off` | 2 | `terminal_eval_failed` | False | False | True | - | - |
+| `feedback_pair1_20261205_off` | `prefix_3ep_10m` | `L1_P48` | `feedback_off` | 2 | `terminal_eval_failed` | False | False | True | - | - |
+| `feedback_pair1_20261205_off` | `full_4ep_20m` | `L1_P49` | `feedback_off` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `feedback_pair1_20261205_off` | `prefix_3ep_10m` | `L1_P49` | `feedback_off` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `feedback_pair1_20261205_on` | `full_4ep_20m` | `L1_P47` | `feedback_on` | 3 | `terminal_eval_failed` | False | False | False | - | - |
+| `feedback_pair1_20261205_on` | `prefix_3ep_10m` | `L1_P47` | `feedback_on` | 2 | `terminal_eval_failed` | False | False | False | - | - |
+| `feedback_pair1_20261205_on` | `full_4ep_20m` | `L1_P48` | `feedback_on` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `feedback_pair1_20261205_on` | `prefix_3ep_10m` | `L1_P48` | `feedback_on` | 1 | `terminal_eval_failed` | False | False | True | - | - |
+| `feedback_pair1_20261205_on` | `full_4ep_20m` | `L1_P49` | `feedback_on` | 2 | `passed_pure_triton` | True | False | True | 1.2653x | 94.61% |
+| `feedback_pair1_20261205_on` | `prefix_3ep_10m` | `L1_P49` | `feedback_on` | 2 | `passed_pure_triton` | True | False | True | 1.2653x | 94.61% |

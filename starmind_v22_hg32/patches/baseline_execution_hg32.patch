@@ -1,0 +1,12 @@
+--- baseline/execution.py.pre_hg32.bak	2026-11-29 00:41:57.081021518 +0800
++++ baseline/execution.py	2026-11-29 12:49:37.310176749 +0800
+@@ -338,6 +338,9 @@
+         # Layer 1: Zero-GPU Pre-Eval AST Hard Gate (runs in <10ms before GPU lock/bwrap)
+         if gate_enabled and not effective_allow_v0:
+             rejects = hard_gate_rejects(source)
++            if os.environ.get("STARMIND_HG_V32_ANTI_QUANT", "").strip() == "1":
++                from scripts.hard_gate_v32 import hard_gate_v32_extra_rejects
++                rejects = list(rejects) + hard_gate_v32_extra_rejects(source)
+             if rejects:
+                 now = time.time()
+                 msg = format_reject_message(rejects)

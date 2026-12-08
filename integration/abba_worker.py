@@ -40,8 +40,7 @@ def main():
     if sha256("/input/expected.pt") != request["expected_sha256"]:
         raise RuntimeError("Bound strict-harness expected output changed")
     expected = torch.load("/input/expected.pt", map_location="cpu", weights_only=True)
-    cpu_input = generate_input(request["timing_case"])
-    gpu_input = cpu_input.to("cuda:0")
+    gpu_input = generate_input(request["timing_case"], contract).to("cuda:0")
     allocation = gpu_input.data_ptr()
     rows = []
     with torch.no_grad():
@@ -66,7 +65,11 @@ def main():
             else:
                 audit = {"scope": "reference-anchor"}
             measured = timing(model, [gpu_input], contract, custom)
-            if gpu_input.data_ptr() != allocation or not torch.equal(gpu_input.cpu(), cpu_input):
+            expected_input = generate_input(request["timing_case"], contract)
+            observed_input = gpu_input if expected_input.is_cuda else gpu_input.cpu()
+            mutation_detected = (gpu_input.data_ptr() != allocation or not torch.equal(observed_input, expected_input))
+            del expected_input, observed_input
+            if mutation_detected:
                 raise RuntimeError("ABBA input allocation/content changed")
             with dispatch_guard() if custom else nullcontext():
                 output = model(gpu_input)

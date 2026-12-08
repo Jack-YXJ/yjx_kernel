@@ -1,30 +1,31 @@
 {
   "scope": "CPU unit tests only; no GPU/LLM experiment",
-  "time_utc": "2026-11-07T20:58:09.552907+00:00",
-  "python": "3.11.13",
+  "time_utc": "2026-11-12T17:00:16.840311+00:00",
+  "python": "3.12.14",
   "command": [
-    "C:\\Users\\LanTF\\miniconda3\\python.exe",
+    "/data/weiruiyang2024/starmind/.venv/bin/python",
     "-B",
     "-m",
     "harness.tests.run_suite"
   ],
-  "tests": 55,
+  "tests": 57,
   "failures": 0,
   "errors": 0,
   "skipped": 0,
   "passed": true,
-  "log": "C:\\Users\\LanTF\\Documents\\ChatGPT\\Researching\\yjx_kernel\\harness\\test_results\\stdlib.log",
+  "log": "/data/weiruiyang2024/yjx_kernel/harness/test_results/stdlib.log",
   "source_sha256": {
-    "__init__.py": "0c08fe0d95c436925f90a84df0b9c66da521d4854946ec7503a68c2510935a53",
-    "contract.py": "9402d9c22febce88a195a096bc064b477962babdc0dfcbff4484b1ce0fd97441",
-    "cost.py": "cbf7fd4e63943da758bcf8c4b9a7e5c706050cb4f5d5a4d9ad67baadab843f65",
-    "evaluate.py": "04b0d5dda3ca8a8edd8f21188eab276ce2065cff0afcdab8400cab67224c8798",
-    "metrics.py": "f80abc129a260f04348d5bd792bd578617690f73c646ee4a4568307d460cbb1a",
-    "sandbox.py": "484aae0afcaa8a70a04cef0507928f922fb32c1cd8587a222d2d5b1cf33a3b73",
-    "static_check.py": "ca6cd0e41501b145edcf8da79ee31b49e700db03416d37913f9f218c9a491183",
-    "trace.py": "42f04da2b6c16a0f3e0e0c481ba0c895abbc96fa534581b103226449427888f9",
-    "worker.py": "099e15d365042cdb9559a239a99dc912dcf4f1ae8f876ac45f4c03eb7caeaefd",
-    "contract.json": "d3160f91d26a5f1fbe40ad5cbf47623fda23c5d0911fb3fbef2cde9fcd4ef73f"
+    "__init__.py": "1b605480b69db2556469b1764b4e9703a088a95195aac4cfb028534e4db01c85",
+    "contract.py": "2ca0e43ba3e4f571df221997613782f8b5cb71a3e9f55d893944be0def560a68",
+    "cost.py": "7a0df3cc710ba35ad20651f943bdb3eb8b732b636c02c1d3360ba4c1e4f2ed8c",
+    "evaluate.py": "f3ba766128e4f983b3458c838b14bc741801405ba9f669af40c6a2280066ce48",
+    "metrics.py": "3b15470b0a3082be6c1a2408a44919704b79ded450e7b72a3dbab6681d00d329",
+    "sandbox.py": "53972c9c4955588dd2565ec7b1e3b68437a4a902e6b25c98b2f09195f45057e8",
+    "static_check.py": "3ee0ba118546589a0c1fadf2937bba40c76b84a64029944decfa52002335f50c",
+    "task_registry.py": "841c6563bf723f16f3874d40d2f272bcee01b175f6949d70234fd32e4fcc8c69",
+    "trace.py": "0695f6b24bceb15396ab474c8d121c155a995535314d71e6cd246abd4ee8f2d5",
+    "worker.py": "5dcb79cdb8e2563d7b2cdd7d735064fb89f1dedd161963dad6b8ed276af59fcc",
+    "contract.json": "c8f213b02e5f3e806e8d4712a03997864b5a9a4b5cc91de8a0600c58af67102c"
   },
   "sources_unchanged": true
 }

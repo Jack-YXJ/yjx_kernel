@@ -6,8 +6,12 @@ isolation, not an OS security boundary against malicious native code.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+import ctypes
 import importlib.util
+import hashlib
 import json
+import math
 import os
 import platform
 import sys
@@ -17,6 +21,86 @@ from pathlib import Path
 
 from .contract import EvidenceError, load_contract, sha256, trace_audit, validate_samples
 from .trace import TraceCaptureError, case_traces
+
+MAX_FULL_ARTIFACT_BYTES = 60 * 1024 * 1024
+RAW_CHUNK_ELEMENTS = 16_777_216
+
+
+def _check_all_finite(tensor):
+    import torch
+    if not tensor.is_floating_point():
+        return True
+    flat = tensor.reshape(-1)
+    chunk = 67_108_864
+    for start in range(0, flat.numel(), chunk):
+        if not torch.isfinite(flat[start:start + chunk]).all().item():
+            return False
+    return True
+
+
+def save_output_artifact(output, directory, stem):
+    import torch
+    directory = Path(directory)
+    shape = list(output.shape)
+    dtype_str = str(output.dtype)
+    if output.numel() * output.element_size() <= MAX_FULL_ARTIFACT_BYTES:
+        filename = stem + ".pt"
+        path = directory / filename
+        torch.save(output.cpu(), path)
+        return {"mode": "full", "file": filename, "sha256": sha256(path),
+                "shape": shape, "dtype": dtype_str}
+    filename = stem + ".raw"
+    path = directory / filename
+    flat = output.reshape(-1) if output.is_contiguous() else output.contiguous().reshape(-1)
+    with path.open("wb") as stream:
+        for start in range(0, flat.numel(), RAW_CHUNK_ELEMENTS):
+            chunk = flat[start:start + RAW_CHUNK_ELEMENTS].contiguous().cpu()
+            nbytes = chunk.numel() * chunk.element_size()
+            raw_buf = (ctypes.c_char * nbytes).from_address(chunk.data_ptr())
+            stream.write(raw_buf)
+            del chunk
+    return {"mode": "full_raw_v1", "file": filename, "sha256": None,
+            "shape": shape, "dtype": dtype_str}
+
+
+def compare_raw_files(expected_path, actual_path, *, shape, dtype_str, contract,
+                      expected_sha256=None, actual_sha256=None):
+    import torch
+    expected_path, actual_path = Path(expected_path), Path(actual_path)
+    if not expected_path.is_file() or not actual_path.is_file():
+        raise EvidenceError("Missing raw output artifact")
+    dtype_name = str(dtype_str).removeprefix("torch.")
+    dtype = getattr(torch, dtype_name, None)
+    if dtype is None or not isinstance(dtype, torch.dtype):
+        raise EvidenceError("Unsupported raw output dtype")
+    elem_size = torch.empty((), dtype=dtype).element_size()
+    expected_bytes = math.prod(shape) * elem_size
+    if expected_path.stat().st_size != expected_bytes or actual_path.stat().st_size != expected_bytes:
+        raise EvidenceError("Raw output artifact size mismatch")
+    chunk_bytes = RAW_CHUNK_ELEMENTS * elem_size
+    exp_buf = bytearray(chunk_bytes)
+    act_buf = bytearray(chunk_bytes)
+    exp_hasher = hashlib.sha256() if expected_sha256 is not None else None
+    act_hasher = hashlib.sha256() if actual_sha256 is not None else None
+    with expected_path.open("rb") as f_exp, actual_path.open("rb") as f_act:
+        remaining = expected_bytes
+        while remaining > 0:
+            to_read = min(chunk_bytes, remaining)
+            exp_view = memoryview(exp_buf)[:to_read]
+            act_view = memoryview(act_buf)[:to_read]
+            if f_exp.readinto(exp_view) != to_read or f_act.readinto(act_view) != to_read:
+                raise EvidenceError("Truncated raw output artifact")
+            if exp_hasher is not None:
+                exp_hasher.update(exp_view)
+            if act_hasher is not None:
+                act_hasher.update(act_view)
+            compare_tensors(torch.frombuffer(exp_view, dtype=dtype),
+                            torch.frombuffer(act_view, dtype=dtype), contract)
+            remaining -= to_read
+    if exp_hasher is not None and exp_hasher.hexdigest() != expected_sha256:
+        raise EvidenceError("Expected raw output hash mismatch")
+    if act_hasher is not None and act_hasher.hexdigest() != actual_sha256:
+        raise EvidenceError("Output hash mismatch")
 
 
 def compare_tensors(expected, actual, contract):
@@ -56,10 +140,13 @@ def dispatch_guard():
     return Guard()
 
 
-def generate_input(case):
+def generate_input(case, contract=None):
     import torch
-    generator = torch.Generator(device="cpu").manual_seed(case["seed"])
-    return torch.rand(tuple(case["shape"]), generator=generator, dtype=torch.float32, device="cpu")
+    distribution = (contract or {}).get("input_rule", {}).get("distribution", "torch.rand_cpu_uniform_0_1")
+    device = "cuda:0" if "_cuda_" in distribution else "cpu"
+    generator = torch.Generator(device=device).manual_seed(case["seed"])
+    generate = torch.randn if "randn" in distribution else torch.rand
+    return generate(tuple(case["shape"]), generator=generator, dtype=torch.float32, device=device)
 
 
 def timing(model, inputs, contract, candidate):
@@ -143,15 +230,13 @@ def run(request):
         import triton
         evidence["triton"] = triton.__version__
     gpu_input = None
-    with torch.no_grad():
+    raw_hash_futures = []
+    with ThreadPoolExecutor(max_workers=8) as raw_hash_pool, torch.no_grad():
         capture = torch.profiler.profile(activities=[torch.profiler.ProfilerActivity.CPU,
                                                      torch.profiler.ProfilerActivity.CUDA]) if candidate else nullcontext()
         with capture as profiler:
             for case in request["cases"]:
-                cpu_input = generate_input(case)
-                if gpu_input is None or tuple(gpu_input.shape) != tuple(case["shape"]):
-                    gpu_input = torch.empty(case["shape"], dtype=torch.float32, device="cuda:0")
-                gpu_input.copy_(cpu_input)
+                gpu_input = generate_input(case, contract).to("cuda:0")
                 torch.cuda.synchronize()
                 first_forward_started = time.perf_counter()
                 marker = torch.profiler.record_function("yjx_case_" + case["id"]) if candidate else nullcontext()
@@ -163,17 +248,29 @@ def run(request):
                     evidence["first_forward_wall_seconds_including_compile"] = time.perf_counter() - first_forward_started
                 if type(output) is not torch.Tensor or output.device.type != "cuda":
                     raise EvidenceError("Expected a plain CUDA tensor output")
-                if output.dtype != torch.float32:
+                expected_dtype = getattr(torch, contract.get("output_dtype", "float32"))
+                if output.dtype != expected_dtype:
                     raise EvidenceError("Candidate changed output precision")
-                if not torch.equal(gpu_input.cpu(), cpu_input):
-                    raise EvidenceError("Model mutated its input")
-                output_cpu = output.cpu()
-                if not torch.isfinite(output_cpu).all().item():
+                if not _check_all_finite(output):
                     raise EvidenceError("Nonfinite output")
-                output_path = directory / (case["id"] + ".pt")
-                torch.save(output_cpu, output_path)
-                evidence["cases"].append({**case, "output_sha256": sha256(output_path)})
-                del cpu_input, output, output_cpu
+                artifact = save_output_artifact(output, directory, case["id"])
+                if artifact["sha256"] is None:
+                    raw_hash_futures.append((len(evidence["cases"]), raw_hash_pool.submit(sha256, directory / artifact["file"])))
+                del output
+                expected_input = generate_input(case, contract)
+                observed_input = gpu_input if expected_input.is_cuda else gpu_input.cpu()
+                if not torch.equal(observed_input, expected_input):
+                    raise EvidenceError("Model mutated its input")
+                del expected_input, observed_input, gpu_input
+                evidence["cases"].append({
+                    **case,
+                    "output_sha256": artifact["sha256"],
+                    "output_file": artifact["file"],
+                    "output_shape": artifact["shape"],
+                    "output_dtype": artifact["dtype"],
+                    "output_mode": artifact["mode"],
+                })
+                gpu_input = None
         if candidate:
             full_trace_path = directory / "full.trace.json"
             profiler.export_chrome_trace(str(full_trace_path))
@@ -190,16 +287,37 @@ def run(request):
                 evidence["audit"].append({"case": case["id"], **audit, "trace_sha256": sha256(trace_path)})
         del gpu_input
         # Original benchmark shape only; boundary sizes are correctness probes.
-        cpu_input = generate_input(request["timing_case"])
-        gpu_input = cpu_input.to("cuda:0")
+        gpu_input = generate_input(request["timing_case"], contract).to("cuda:0")
         evidence["timing"] = timing(model, [gpu_input], contract, candidate)
-        if not torch.equal(gpu_input.cpu(), cpu_input):
+        expected_input = generate_input(request["timing_case"], contract)
+        observed_input = gpu_input if expected_input.is_cuda else gpu_input.cpu()
+        if not torch.equal(observed_input, expected_input):
             raise EvidenceError("Model mutated timed input")
+        del expected_input, observed_input
         # Check correctness again AFTER timing (catches many call-count cheats).
         with dispatch_guard() if candidate else nullcontext():
             output = model(gpu_input)
         torch.cuda.synchronize()
-        torch.save(output.cpu(), directory / "post_timing.pt")
+        expected_dtype = getattr(torch, contract.get("output_dtype", "float32"))
+        if output.dtype != expected_dtype:
+            raise EvidenceError("Candidate changed output precision after timing")
+        if not _check_all_finite(output):
+            raise EvidenceError("Nonfinite output after timing")
+        post_artifact = save_output_artifact(output, directory, "post_timing")
+        if post_artifact["sha256"] is None:
+            post_future = raw_hash_pool.submit(sha256, directory / post_artifact["file"])
+        else:
+            post_future = None
+        evidence["post_timing_file"] = post_artifact["file"]
+        evidence["post_timing_sha256"] = post_artifact["sha256"]
+        evidence["post_timing_mode"] = post_artifact["mode"]
+        evidence["post_timing_shape"] = post_artifact["shape"]
+        evidence["post_timing_dtype"] = post_artifact["dtype"]
+        del output
+    for case_idx, fut in raw_hash_futures:
+        evidence["cases"][case_idx]["output_sha256"] = fut.result()
+    if post_future is not None:
+        evidence["post_timing_sha256"] = post_future.result()
     return evidence
 
 

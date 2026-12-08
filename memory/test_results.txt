@@ -53,6 +53,6 @@ test_unknown_query_does_not_match_null_fields (memory.tests.test_memory.MemoryTe
 test_unknown_sources_lineage_and_evidence_are_quarantined (memory.tests.test_memory.MemoryTests.test_unknown_sources_lineage_and_evidence_are_quarantined) ... ok
 
 ----------------------------------------------------------------------
-Ran 53 tests in 1.202s
+Ran 53 tests in 0.454s
 
 OK

@@ -1,0 +1,316 @@
+{
+  "scope": "Descriptive partial matrix; no causal claim or significance test",
+  "source": "/data/weiruiyang2024/yjx_kernel/results/experiments.csv",
+  "source_sha256": "a9b9b0179ee00182df268e97918b22e33096c1e6902fbd4612f3ccb12a721f78",
+  "planned_total": 72,
+  "completed_total": 50,
+  "warnings": [
+    "C0 reused across orders is not independent replication.",
+    "Small/adapted task set; P49 has development exposure.",
+    "Correct-only geomeans omit unsuccessful candidates and are explicitly conditional.",
+    "Infrastructure/transport interruptions are missing evidence, never speedup=1 or free.",
+    "Unknown subscription USD remains null; known tokens are only a subtotal."
+  ],
+  "groups": [
+    {
+      "phase": "training",
+      "condition": "C0",
+      "top_k": 3,
+      "planned_tasks": 4,
+      "observed_terminal_rows": 4,
+      "completed_tasks": 4,
+      "verified_correct_candidates": 4,
+      "interrupted_tasks": 0,
+      "not_terminal_or_not_started": 0,
+      "complete": true,
+      "all_selected_candidates_verified": true,
+      "all_observed_usage_known": true,
+      "known_token_subtotal": 410418,
+      "usd_cost": null,
+      "metrics": {
+        "eager": {
+          "observed_faster_candidates": 2,
+          "observed_correct_candidate_geomean": 0.6978428088199274,
+          "full_planned_success_rate": 0.5,
+          "tokens_per_success": 205209.0
+        },
+        "compile": {
+          "observed_faster_candidates": 3,
+          "observed_correct_candidate_geomean": 3.2958230444970504,
+          "full_planned_success_rate": 0.75,
+          "tokens_per_success": 136806.0
+        }
+      }
+    },
+    {
+      "phase": "training",
+      "condition": "C1",
+      "top_k": 3,
+      "planned_tasks": 12,
+      "observed_terminal_rows": 12,
+      "completed_tasks": 12,
+      "verified_correct_candidates": 12,
+      "interrupted_tasks": 0,
+      "not_terminal_or_not_started": 0,
+      "complete": true,
+      "all_selected_candidates_verified": true,
+      "all_observed_usage_known": true,
+      "known_token_subtotal": 1253363,
+      "usd_cost": null,
+      "metrics": {
+        "eager": {
+          "observed_faster_candidates": 6,
+          "observed_correct_candidate_geomean": 0.7050148118051761,
+          "full_planned_success_rate": 0.5,
+          "tokens_per_success": 208893.83333333334
+        },
+        "compile": {
+          "observed_faster_candidates": 9,
+          "observed_correct_candidate_geomean": 3.2428145760209723,
+          "full_planned_success_rate": 0.75,
+          "tokens_per_success": 139262.55555555556
+        }
+      }
+    },
+    {
+      "phase": "training",
+      "condition": "C2",
+      "top_k": 3,
+      "planned_tasks": 12,
+      "observed_terminal_rows": 12,
+      "completed_tasks": 12,
+      "verified_correct_candidates": 12,
+      "interrupted_tasks": 0,
+      "not_terminal_or_not_started": 0,
+      "complete": true,
+      "all_selected_candidates_verified": true,
+      "all_observed_usage_known": true,
+      "known_token_subtotal": 1248740,
+      "usd_cost": null,
+      "metrics": {
+        "eager": {
+          "observed_faster_candidates": 6,
+          "observed_correct_candidate_geomean": 0.7019924054047921,
+          "full_planned_success_rate": 0.5,
+          "tokens_per_success": 208123.33333333334
+        },
+        "compile": {
+          "observed_faster_candidates": 9,
+          "observed_correct_candidate_geomean": 3.2186371089066075,
+          "full_planned_success_rate": 0.75,
+          "tokens_per_success": 138748.88888888888
+        }
+      }
+    },
+    {
+      "phase": "training",
+      "condition": "C3",
+      "top_k": 3,
+      "planned_tasks": 12,
+      "observed_terminal_rows": 12,
+      "completed_tasks": 12,
+      "verified_correct_candidates": 12,
+      "interrupted_tasks": 0,
+      "not_terminal_or_not_started": 0,
+      "complete": true,
+      "all_selected_candidates_verified": true,
+      "all_observed_usage_known": true,
+      "known_token_subtotal": 1246472,
+      "usd_cost": null,
+      "metrics": {
+        "eager": {
+          "observed_faster_candidates": 6,
+          "observed_correct_candidate_geomean": 0.696347122432929,
+          "full_planned_success_rate": 0.5,
+          "tokens_per_success": 207745.33333333334
+        },
+        "compile": {
+          "observed_faster_candidates": 9,
+          "observed_correct_candidate_geomean": 3.1889731339340317,
+          "full_planned_success_rate": 0.75,
+          "tokens_per_success": 138496.88888888888
+        }
+      }
+    },
+    {
+      "phase": "heldout",
+      "condition": "C0",
+      "top_k": 3,
+      "planned_tasks": 2,
+      "observed_terminal_rows": 2,
+      "completed_tasks": 2,
+      "verified_correct_candidates": 2,
+      "interrupted_tasks": 0,
+      "not_terminal_or_not_started": 0,
+      "complete": true,
+      "all_selected_candidates_verified": true,
+      "all_observed_usage_known": true,
+      "known_token_subtotal": 211788,
+      "usd_cost": null,
+      "metrics": {
+        "eager": {
+          "observed_faster_candidates": 1,
+          "observed_correct_candidate_geomean": 0.7097821716303243,
+          "full_planned_success_rate": 0.5,
+          "tokens_per_success": 211788.0
+        },
+        "compile": {
+          "observed_faster_candidates": 2,
+          "observed_correct_candidate_geomean": 4.560089628658896,
+          "full_planned_success_rate": 1.0,
+          "tokens_per_success": 105894.0
+        }
+      }
+    },
+    {
+      "phase": "heldout",
+      "condition": "C1",
+      "top_k": 3,
+      "planned_tasks": 6,
+      "observed_terminal_rows": 5,
+      "completed_tasks": 2,
+      "verified_correct_candidates": 2,
+      "interrupted_tasks": 3,
+      "not_terminal_or_not_started": 1,
+      "complete": false,
+      "all_selected_candidates_verified": false,
+      "all_observed_usage_known": false,
+      "known_token_subtotal": 263059,
+      "usd_cost": null,
+      "metrics": {
+        "eager": {
+          "observed_faster_candidates": 0,
+          "observed_correct_candidate_geomean": 0.42222448210778224,
+          "full_planned_success_rate": null,
+          "tokens_per_success": null
+        },
+        "compile": {
+          "observed_faster_candidates": 2,
+          "observed_correct_candidate_geomean": 2.947338337914631,
+          "full_planned_success_rate": null,
+          "tokens_per_success": null
+        }
+      }
+    },
+    {
+      "phase": "heldout",
+      "condition": "C2",
+      "top_k": 3,
+      "planned_tasks": 6,
+      "observed_terminal_rows": 3,
+      "completed_tasks": 3,
+      "verified_correct_candidates": 3,
+      "interrupted_tasks": 0,
+      "not_terminal_or_not_started": 3,
+      "complete": false,
+      "all_selected_candidates_verified": false,
+      "all_observed_usage_known": true,
+      "known_token_subtotal": 338242,
+      "usd_cost": null,
+      "metrics": {
+        "eager": {
+          "observed_faster_candidates": 3,
+          "observed_correct_candidate_geomean": 1.1873592578152385,
+          "full_planned_success_rate": null,
+          "tokens_per_success": null
+        },
+        "compile": {
+          "observed_faster_candidates": 3,
+          "observed_correct_candidate_geomean": 6.408465705734749,
+          "full_planned_success_rate": null,
+          "tokens_per_success": null
+        }
+      }
+    },
+    {
+      "phase": "heldout",
+      "condition": "C3",
+      "top_k": 3,
+      "planned_tasks": 6,
+      "observed_terminal_rows": 3,
+      "completed_tasks": 3,
+      "verified_correct_candidates": 3,
+      "interrupted_tasks": 0,
+      "not_terminal_or_not_started": 3,
+      "complete": false,
+      "all_selected_candidates_verified": false,
+      "all_observed_usage_known": true,
+      "known_token_subtotal": 342585,
+      "usd_cost": null,
+      "metrics": {
+        "eager": {
+          "observed_faster_candidates": 3,
+          "observed_correct_candidate_geomean": 1.1857769120667114,
+          "full_planned_success_rate": null,
+          "tokens_per_success": null
+        },
+        "compile": {
+          "observed_faster_candidates": 3,
+          "observed_correct_candidate_geomean": 6.405774831665581,
+          "full_planned_success_rate": null,
+          "tokens_per_success": null
+        }
+      }
+    },
+    {
+      "phase": "capacity_ablation",
+      "condition": "C2",
+      "top_k": 1,
+      "planned_tasks": 6,
+      "observed_terminal_rows": 0,
+      "completed_tasks": 0,
+      "verified_correct_candidates": 0,
+      "interrupted_tasks": 0,
+      "not_terminal_or_not_started": 6,
+      "complete": false,
+      "all_selected_candidates_verified": false,
+      "all_observed_usage_known": null,
+      "known_token_subtotal": 0,
+      "usd_cost": null,
+      "metrics": {
+        "eager": {
+          "observed_faster_candidates": 0,
+          "observed_correct_candidate_geomean": null,
+          "full_planned_success_rate": null,
+          "tokens_per_success": null
+        },
+        "compile": {
+          "observed_faster_candidates": 0,
+          "observed_correct_candidate_geomean": null,
+          "full_planned_success_rate": null,
+          "tokens_per_success": null
+        }
+      }
+    },
+    {
+      "phase": "capacity_ablation",
+      "condition": "C2",
+      "top_k": 6,
+      "planned_tasks": 6,
+      "observed_terminal_rows": 0,
+      "completed_tasks": 0,
+      "verified_correct_candidates": 0,
+      "interrupted_tasks": 0,
+      "not_terminal_or_not_started": 6,
+      "complete": false,
+      "all_selected_candidates_verified": false,
+      "all_observed_usage_known": null,
+      "known_token_subtotal": 0,
+      "usd_cost": null,
+      "metrics": {
+        "eager": {
+          "observed_faster_candidates": 0,
+          "observed_correct_candidate_geomean": null,
+          "full_planned_success_rate": null,
+          "tokens_per_success": null
+        },
+        "compile": {
+          "observed_faster_candidates": 0,
+          "observed_correct_candidate_geomean": null,
+          "full_planned_success_rate": null,
+          "tokens_per_success": null
+        }
+      }
+    }
+  ]
+}

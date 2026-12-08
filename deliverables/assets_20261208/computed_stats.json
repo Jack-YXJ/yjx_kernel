@@ -1,0 +1,24 @@
+{
+  "p48_v21_speedup_mean_std": [
+    1.099,
+    0.0268
+  ],
+  "p48_v21_roof_mean_std": [
+    93.6,
+    2.27
+  ],
+  "p51_v21_speedup_mean_std": [
+    1.3438,
+    0.0151
+  ],
+  "p51_v21_roof_mean_std": [
+    91.67,
+    1.04
+  ],
+  "p48_v22_speedup_mean": 1.0945,
+  "p48_v22_roof_mean": 92.95,
+  "p51_v22_speedup_mean": 1.2388,
+  "p51_v22_roof_mean": 84.55,
+  "p53_1st_prom_drop_pct": 71.4,
+  "w3_1st_prom_r1_to_r3_drop_pct": 68.0
+}

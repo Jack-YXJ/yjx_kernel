@@ -5,10 +5,12 @@ import importlib
 import json
 import os
 from pathlib import Path
+import re
 import sys
 
 MODEL = "gpt-6.1-sol"
 PROVIDER = "yjx-codex"
+DEEPSEEK_UPSTREAM = "https://api.deepseek.com/v1"
 ROOT = Path(__file__).resolve().parents[1]
 TEAM = Path("/data/weiruiyang2024/starmind")
 PYTHON = TEAM / ".venv/bin/python"
@@ -24,9 +26,35 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def model_route():
+    """Select the model transport. The default remains the local Codex bridge."""
+    provider = os.environ.get("YJX_MODEL_PROVIDER", "codex")
+    if provider == "codex":
+        return {"provider": "codex", "model": MODEL,
+                "upstream": "http://127.0.0.1:18723/v1",
+                "credential_env": "YJX_BRIDGE_KEY",
+                "cost_basis": "codex_subscription_jsonl_tokens"}
+    if provider == "deepseek":
+        name = os.environ.get("YJX_DEEPSEEK_MODEL", "deepseek-flash")
+        if not re.fullmatch(r"deepseek-[A-Za-z0-9._-]{1,64}", name):
+            raise ValueError("Unsupported DeepSeek model id")
+        return {"provider": "deepseek", "model": name, "upstream": DEEPSEEK_UPSTREAM,
+                "credential_env": "YJX_DEEPSEEK_API_KEY", "cost_basis": "deepseek_api_tokens"}
+    raise ValueError("YJX_MODEL_PROVIDER must be codex or deepseek")
+
+
+# Episode budget is the real binding constraint on search depth: the token
+# ledger is reset per episode, so 512k tokens buys ~13 episodes at the
+# measured 16-19k tokens/episode. The old (1, 3, 6) allowlist capped search
+# depth far below the budget and made stride-alignment discoveries
+# unreachable. Depth stays bounded so a single task cannot run unbounded.
+EPISODE_CHOICES = (1, 3, 6, 9, 12, 16, 20, 24)
+EPISODE_MAX = 24
+
+
 def episode_count(value):
-    if type(value) is not int or value not in (1, 3):
-        raise ValueError("episodes must be exactly 1 or 3")
+    if type(value) is not int or value not in EPISODE_CHOICES:
+        raise ValueError("episodes must be one of " + ", ".join(str(item) for item in EPISODE_CHOICES))
     return value
 
 

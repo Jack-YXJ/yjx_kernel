@@ -1,0 +1,3020 @@
+{
+  "campaign": "waveA_3arm_ablation_20261208",
+  "batch_prefix": "waveA_20261208",
+  "total_planned": 18,
+  "jobs": {
+    "waveA_v22_loto_L1_P47_rep1": {
+      "id": "waveA_v22_loto_L1_P47_rep1",
+      "priority": 10,
+      "task_id": "L1_P47",
+      "arm": "V22_LOTO",
+      "rep": 1,
+      "exp_mode": "on",
+      "routing": "v22_adaptive",
+      "guardrail": "advisory",
+      "loto": true,
+      "effective_exp_mode": "on",
+      "batch_name": "waveA_20261208_waveA_v22_loto_L1_P47_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_v22_loto_L1_P47_rep1",
+      "worker_id": "waveA_w1_g0",
+      "gpu_index": 0,
+      "gpu_uuid": "GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837",
+      "returncode": 0,
+      "elapsed_s": 5772.8,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 6,
+        "load_notes_calls": 12,
+        "active_inject_calls": 2,
+        "loaded_cards": [
+          "chunk-reduced-axis-occupancy@2",
+          "multi-row-window-rotation-reduction@2",
+          "reduce-axis-inside-thread@1",
+          "sm80-streaming-cache-hints@4",
+          "streaming-read-mlp-over-occupancy@3",
+          "streaming-reduce-dram-ceiling@2"
+        ],
+        "injected_cards": [
+          "int32-key-atomic-min-epilogue@1",
+          "masked-load-scalarization-signature@1",
+          "multi-row-window-rotation-reduction@2"
+        ],
+        "v22_dynamic_inject_calls": 2,
+        "v22_dynamic_triggers": [
+          "noncontig_or_ood_failure",
+          "ncu_profile_bottleneck"
+        ],
+        "v22_dynamic_cards": [
+          "aligned-group-inregister-fold@1",
+          "v22-rescue-noncontig-ood@1",
+          "v22-rescue-perf-plateau@1"
+        ]
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 7553125,
+        "first_promotion_episode": 2,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "invalid_handoff",
+            "accepted": false,
+            "episode_tokens": 273011,
+            "cumulative_tokens": 273011
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 7280114,
+            "cumulative_tokens": 7553125
+          },
+          {
+            "episode": 3,
+            "status": "pivot",
+            "accepted": false,
+            "episode_tokens": 1332773,
+            "cumulative_tokens": 8885898
+          }
+        ]
+      },
+      "active_inject_cards": [
+        "multi-row-window-rotation-reduction",
+        "masked-load-scalarization-signature",
+        "int32-key-atomic-min-epilogue"
+      ],
+      "route_receipt": {
+        "v22": true,
+        "task_id": "L1_P47",
+        "hw_scope": "nvidia/ampere/a30",
+        "loto": true,
+        "router_path": "ev2_base_ast",
+        "base_receipt": {
+          "task_id": "L1_P47",
+          "hw_scope": "nvidia/ampere/a30",
+          "loto": true,
+          "decision": "INJECT",
+          "reason": "selected_3_hardware_parametric_cards",
+          "elapsed_ms": 1.228,
+          "task_signature": {
+            "task_id": "L1_P47",
+            "ref_path": "/data/weiruiyang2024/starmind_hardgate_v3_probe/third_party/KernelBench/KernelBench/level1/47_Sum_reduction_over_a_dimension.py",
+            "op_name": "sum",
+            "op_family": "strided_value_reduction",
+            "is_reduction": true,
+            "is_index_reduction": false,
+            "is_value_reduction": true,
+            "is_middle_dim_reduction": true,
+            "shape": [
+              128,
+              4096,
+              4095
+            ],
+            "reduce_dim": 1,
+            "outer_extent": 128,
+            "reduce_extent": 4096,
+            "inner_dim": 4095,
+            "elem_bytes": 4,
+            "vec_elems": 4,
+            "unaligned_inner": true,
+            "bytes_in": 8587837440,
+            "bytes_out": 2096640,
+            "fits_l2_output": true,
+            "output_l2_ratio": 0.0833,
+            "read_dominated": true,
+            "rw_balanced": false,
+            "roofline_ms": 9.2068,
+            "hw_arch_scope": "nvidia/ampere/a30",
+            "hw_gpu_name": "NVIDIA A30",
+            "hw_hbm_bw_gbps": 933.0,
+            "hw_l2_mib": 24.0
+          },
+          "filter_stats": {
+            "total_pool": 67,
+            "rejected_arch_scope": 0,
+            "rejected_loto_self": 6,
+            "rejected_op_family": 47,
+            "rejected_stop_when": 0,
+            "rejected_trigger_false": 0
+          },
+          "selected_cards": [
+            {
+              "id": "multi-row-window-rotation-reduction",
+              "score": 19.0,
+              "role": "technique",
+              "arch_scope": "nvidia/generic",
+              "source_tasks": [
+                "L1_P51",
+                "L1_P53"
+              ],
+              "trigger": "is_middle_dim_reduction AND unaligned_inner",
+              "stop_when": "NOT unaligned_inner",
+              "title": "Cover an unaligned middle-dim reduction with multi-row windows and a constant rotation"
+            },
+            {
+              "id": "masked-load-scalarization-signature",
+              "score": 17.0,
+              "role": "symptom",
+              "arch_scope": "nvidia/generic",
+              "source_tasks": [
+                "L1_P48"
+              ],
+              "trigger": "is_reduction AND read_dominated",
+              "stop_when": "never",
+              "title": "Spot and fix lane-varying load masks that scalarize Triton vector loads"
+            },
+            {
+              "id": "int32-key-atomic-min-epilogue",
+              "score": 17.0,
+              "role": "technique",
+              "arch_scope": "nvidia/generic",
+              "source_tasks": [
+                "L1_P53"
+              ],
+              "trigger": "is_reduction AND fits_l2_output AND reduce_extent > 512",
+              "stop_when": "bytes_out > L2_BYTES",
+              "title": "Use an order-preserving int32 key to fuse a min/max reduction epilogue"
+            }
+          ]
+        },
+        "abstain_ep1": false,
+        "effective_exp_mode": "on",
+        "routing_mode": "v22_adaptive",
+        "inject_ids": [
+          "multi-row-window-rotation-reduction",
+          "masked-load-scalarization-signature",
+          "int32-key-atomic-min-epilogue"
+        ],
+        "available_cards_for_ep23": 58,
+        "playbook_bytes": 6008,
+        "lib_path": "/data/weiruiyang2024/starmind_hardgate_v3_probe/audits/experience_v2_20261125/task2_libraries/experience_v22_bank_fp32_clean.json"
+      },
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 1,
+          "by_stage": {
+            "layer2_runtime_boundary": 1
+          },
+          "by_code": {
+            "noncontig_layout_failed": 1
+          }
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 1,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 8885898,
+        "final_promotion_commit": "957abd0566c9990458f6ca0b4b756d8eb01cab14",
+        "final_candidate_sha256": "ddaf924fdfd601f93fba9828d5ced335e58f239702cc4fa7989389284f761376",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P47",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_v22_loto_L1_P47_rep1/L1_P47/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 10.279936,
+          "reference_ms": 10.844672,
+          "speedup_eager": 1.054936,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 9.2068,
+          "roofline_min_bytes_gb": 8.5899,
+          "roofline_flops_g": 2.147,
+          "cand_roofline_pct": 89.56,
+          "ref_roofline_pct": 84.9,
+          "stripped_template": false
+        },
+        "hg32_stress": {
+          "task_id": "L1_P47",
+          "all_adv_pass_1e4": false,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 0.0009765625,
+              "mean_abs_diff": 0.0001350503007415682
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 0.0001220703125,
+              "mean_abs_diff": 1.6942442016443238e-05
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 5.7220458984375e-06,
+              "mean_abs_diff": 8.451366966255591e-07
+            },
+            "sharp_5x": {
+              "passed_1e4": false,
+              "passed_1e2": true,
+              "max_abs_diff": 0.0006103515625,
+              "mean_abs_diff": 8.521477138856426e-05
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": false
+        }
+      },
+      "finished_at": "2026-12-08T12:03:15+0800"
+    },
+    "waveA_exp_off_L1_P47_rep1": {
+      "id": "waveA_exp_off_L1_P47_rep1",
+      "priority": 12,
+      "task_id": "L1_P47",
+      "arm": "EXP_OFF",
+      "rep": 1,
+      "exp_mode": "off",
+      "routing": "none",
+      "guardrail": "advisory",
+      "loto": false,
+      "effective_exp_mode": "off",
+      "batch_name": "waveA_20261208_waveA_exp_off_L1_P47_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_exp_off_L1_P47_rep1",
+      "worker_id": "waveA_w3_g3",
+      "gpu_index": 3,
+      "gpu_uuid": "GPU-145f951f-2434-de83-9256-25e8da97622f",
+      "returncode": 0,
+      "elapsed_s": 4655.5,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 0,
+        "load_notes_calls": 0,
+        "active_inject_calls": 0,
+        "loaded_cards": [],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 0,
+        "v22_dynamic_triggers": [],
+        "v22_dynamic_cards": []
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 5711097,
+        "first_promotion_episode": 2,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": false,
+            "episode_tokens": 2949834,
+            "cumulative_tokens": 2949834
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2761263,
+            "cumulative_tokens": 5711097
+          },
+          {
+            "episode": 3,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 1874204,
+            "cumulative_tokens": 7585301
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": null,
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 3,
+          "by_stage": {
+            "layer1_ast": 2,
+            "layer2_runtime_boundary": 1
+          },
+          "by_code": {
+            "static_hard_gate_rejected": 2,
+            "noncontig_layout_failed": 1
+          }
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 2,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 7585301,
+        "final_promotion_commit": "bca9a72ed92ca6498814f9ba2171eb5c4e1fcac2",
+        "final_candidate_sha256": "0d9d244350f0ec70351be0c69771250786d0c91ec3aca90998f12deba057a523",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P47",
+          "mode": "final",
+          "source": "/tmp/cand_stripped_jpgxwjwz.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 10.218496,
+          "reference_ms": 10.875904,
+          "speedup_eager": 1.064335,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 9.2068,
+          "roofline_min_bytes_gb": 8.5899,
+          "roofline_flops_g": 2.147,
+          "cand_roofline_pct": 90.1,
+          "ref_roofline_pct": 84.65,
+          "stripped_template": true
+        },
+        "hg32_stress": {
+          "task_id": "L1_P47",
+          "all_adv_pass_1e4": false,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 0.00048828125,
+              "mean_abs_diff": 8.731418347451836e-05
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 9.1552734375e-05,
+              "mean_abs_diff": 1.170819450635463e-05
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 3.814697265625e-06,
+              "mean_abs_diff": 5.815836630063131e-07
+            },
+            "sharp_5x": {
+              "passed_1e4": false,
+              "passed_1e2": true,
+              "max_abs_diff": 0.00037384033203125,
+              "mean_abs_diff": 5.880520984646864e-05
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": false
+        }
+      },
+      "finished_at": "2026-12-08T12:28:00+0800"
+    },
+    "waveA_flat_loto_L1_P47_rep1": {
+      "id": "waveA_flat_loto_L1_P47_rep1",
+      "priority": 11,
+      "task_id": "L1_P47",
+      "arm": "FLAT_LOTO",
+      "rep": 1,
+      "exp_mode": "on",
+      "routing": "flat",
+      "guardrail": "stop",
+      "loto": true,
+      "effective_exp_mode": "on",
+      "batch_name": "waveA_20261208_waveA_flat_loto_L1_P47_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_flat_loto_L1_P47_rep1",
+      "worker_id": "waveA_w2_g2",
+      "gpu_index": 2,
+      "gpu_uuid": "GPU-9efc55a7-818a-3544-1f7a-a76450caa643",
+      "returncode": 0,
+      "elapsed_s": 5148.2,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 4,
+        "load_notes_calls": 4,
+        "active_inject_calls": 0,
+        "loaded_cards": [
+          "chunk-reduced-axis-occupancy@2",
+          "masked-load-scalarization-signature@1",
+          "reduce-axis-inside-thread@1",
+          "streaming-read-mlp-over-occupancy@3"
+        ],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 0,
+        "v22_dynamic_triggers": [],
+        "v22_dynamic_cards": []
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 4500392,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 4500392,
+            "cumulative_tokens": 4500392
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2468947,
+            "cumulative_tokens": 6969339
+          },
+          {
+            "episode": 3,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 1799437,
+            "cumulative_tokens": 8768776
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": null,
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 4,
+          "by_stage": {
+            "layer1_ast": 2,
+            "layer2_runtime_boundary": 2
+          },
+          "by_code": {
+            "static_hard_gate_rejected": 2,
+            "boundary_shape_failed": 1,
+            "noncontig_layout_failed": 1
+          }
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 3,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 8768776,
+        "final_promotion_commit": "67c4d23780b80274ed87c0165cee0b615de8d014",
+        "final_candidate_sha256": "00bda6141157fe80c28454eac8a2a02a5beeea34bbf360752631db3ac7bab487",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P47",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_flat_loto_L1_P47_rep1/L1_P47/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 10.007552,
+          "reference_ms": 10.729984,
+          "speedup_eager": 1.072189,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 9.2068,
+          "roofline_min_bytes_gb": 8.5899,
+          "roofline_flops_g": 2.147,
+          "cand_roofline_pct": 92.0,
+          "ref_roofline_pct": 85.8,
+          "stripped_template": false
+        },
+        "hg32_stress": {
+          "task_id": "L1_P47",
+          "all_adv_pass_1e4": false,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 0.002197265625,
+              "mean_abs_diff": 0.0003471363161224872
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 0.0001983642578125,
+              "mean_abs_diff": 1.6068255717982538e-05
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.239776611328125e-05,
+              "mean_abs_diff": 8.012006560420559e-07
+            },
+            "sharp_5x": {
+              "passed_1e4": false,
+              "passed_1e2": true,
+              "max_abs_diff": 0.0010986328125,
+              "mean_abs_diff": 8.033330959733576e-05
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": false
+        }
+      },
+      "finished_at": "2026-12-08T12:29:21+0800"
+    },
+    "waveA_flat_loto_L1_P48_rep1": {
+      "id": "waveA_flat_loto_L1_P48_rep1",
+      "priority": 14,
+      "task_id": "L1_P48",
+      "arm": "FLAT_LOTO",
+      "rep": 1,
+      "exp_mode": "on",
+      "routing": "flat",
+      "guardrail": "stop",
+      "loto": true,
+      "effective_exp_mode": "on",
+      "batch_name": "waveA_20261208_waveA_flat_loto_L1_P48_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_flat_loto_L1_P48_rep1",
+      "worker_id": "waveA_w1_g0",
+      "gpu_index": 0,
+      "gpu_uuid": "GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837",
+      "returncode": 0,
+      "elapsed_s": 3830.0,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 5,
+        "load_notes_calls": 1,
+        "active_inject_calls": 0,
+        "loaded_cards": [
+          "streaming-reduce-dram-ceiling@2"
+        ],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 0,
+        "v22_dynamic_triggers": [],
+        "v22_dynamic_cards": []
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 3704775,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 3704775,
+            "cumulative_tokens": 3704775
+          },
+          {
+            "episode": 2,
+            "status": "pivot",
+            "accepted": false,
+            "episode_tokens": 1100829,
+            "cumulative_tokens": 4805604
+          },
+          {
+            "episode": 3,
+            "status": "pivot",
+            "accepted": false,
+            "episode_tokens": 1348810,
+            "cumulative_tokens": 6154414
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": null,
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 0,
+          "by_stage": {},
+          "by_code": {}
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 1,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 6154414,
+        "final_promotion_commit": "66e681f2ca0709a7002a014727206cf7ba53cd58",
+        "final_candidate_sha256": "0d6590329a5cb0089fe9164dd6221e2ef8f1d19a7f9d711e13be9969a227d6ba",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P48",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_flat_loto_L1_P48_rep1/L1_P48/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 10.222592,
+          "reference_ms": 10.845696,
+          "speedup_eager": 1.060954,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 9.2068,
+          "roofline_min_bytes_gb": 8.5899,
+          "roofline_flops_g": 2.147,
+          "cand_roofline_pct": 90.06,
+          "ref_roofline_pct": 84.89,
+          "stripped_template": false
+        },
+        "hg32_stress": {
+          "task_id": "L1_P48",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.7881393432617188e-07,
+              "mean_abs_diff": 2.782886454610889e-08
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 2.60770320892334e-08,
+              "mean_abs_diff": 4.090117133870308e-09
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.3969838619232178e-09,
+              "mean_abs_diff": 2.037033458579529e-10
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.341104507446289e-07,
+              "mean_abs_diff": 2.0500833031178445e-08
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        }
+      },
+      "finished_at": "2026-12-08T13:10:35+0800"
+    },
+    "waveA_v22_loto_L1_P48_rep1": {
+      "id": "waveA_v22_loto_L1_P48_rep1",
+      "priority": 13,
+      "task_id": "L1_P48",
+      "arm": "V22_LOTO",
+      "rep": 1,
+      "exp_mode": "on",
+      "routing": "v22_adaptive",
+      "guardrail": "advisory",
+      "loto": true,
+      "effective_exp_mode": "on",
+      "batch_name": "waveA_20261208_waveA_v22_loto_L1_P48_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_v22_loto_L1_P48_rep1",
+      "worker_id": "waveA_w4_g1",
+      "gpu_index": 1,
+      "gpu_uuid": "GPU-afb049b5-c629-286e-b2bf-ffb431b50d3a",
+      "returncode": 0,
+      "elapsed_s": 7391.2,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 4,
+        "load_notes_calls": 10,
+        "active_inject_calls": 2,
+        "loaded_cards": [
+          "chunk-reduced-axis-occupancy@2",
+          "multi-row-window-rotation-reduction@2",
+          "reduce-axis-inside-thread@1",
+          "split-and-row-tile-for-strided-column-sum@1",
+          "streaming-reduce-dram-ceiling@2",
+          "strided-reduce-wide-inner-tile@1"
+        ],
+        "injected_cards": [
+          "multi-row-window-rotation-reduction@2",
+          "overread-removal-breakeven@2",
+          "split-and-row-tile-for-strided-column-sum@1"
+        ],
+        "v22_dynamic_inject_calls": 1,
+        "v22_dynamic_triggers": [
+          "ncu_profile_bottleneck"
+        ],
+        "v22_dynamic_cards": [
+          "aligned-group-inregister-fold@1",
+          "v22-rescue-perf-plateau@1"
+        ]
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 2421064,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2421064,
+            "cumulative_tokens": 2421064
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2358824,
+            "cumulative_tokens": 4779888
+          },
+          {
+            "episode": 3,
+            "status": "pivot",
+            "accepted": false,
+            "episode_tokens": 1820761,
+            "cumulative_tokens": 6600649
+          }
+        ]
+      },
+      "active_inject_cards": [
+        "multi-row-window-rotation-reduction",
+        "overread-removal-breakeven",
+        "split-and-row-tile-for-strided-column-sum"
+      ],
+      "route_receipt": {
+        "v22": true,
+        "task_id": "L1_P48",
+        "hw_scope": "nvidia/ampere/a30",
+        "loto": true,
+        "router_path": "ev2_base_ast",
+        "base_receipt": {
+          "task_id": "L1_P48",
+          "hw_scope": "nvidia/ampere/a30",
+          "loto": true,
+          "decision": "INJECT",
+          "reason": "selected_3_hardware_parametric_cards",
+          "elapsed_ms": 1.399,
+          "task_signature": {
+            "task_id": "L1_P48",
+            "ref_path": "/data/weiruiyang2024/starmind_hardgate_v3_probe/third_party/KernelBench/KernelBench/level1/48_Mean_reduction_over_a_dimension.py",
+            "op_name": "mean",
+            "op_family": "strided_value_reduction",
+            "is_reduction": true,
+            "is_index_reduction": false,
+            "is_value_reduction": true,
+            "is_middle_dim_reduction": true,
+            "shape": [
+              128,
+              4096,
+              4095
+            ],
+            "reduce_dim": 1,
+            "outer_extent": 128,
+            "reduce_extent": 4096,
+            "inner_dim": 4095,
+            "elem_bytes": 4,
+            "vec_elems": 4,
+            "unaligned_inner": true,
+            "bytes_in": 8587837440,
+            "bytes_out": 2096640,
+            "fits_l2_output": true,
+            "output_l2_ratio": 0.0833,
+            "read_dominated": true,
+            "rw_balanced": false,
+            "roofline_ms": 9.2068,
+            "hw_arch_scope": "nvidia/ampere/a30",
+            "hw_gpu_name": "NVIDIA A30",
+            "hw_hbm_bw_gbps": 933.0,
+            "hw_l2_mib": 24.0
+          },
+          "filter_stats": {
+            "total_pool": 67,
+            "rejected_arch_scope": 0,
+            "rejected_loto_self": 9,
+            "rejected_op_family": 48,
+            "rejected_stop_when": 0,
+            "rejected_trigger_false": 0
+          },
+          "selected_cards": [
+            {
+              "id": "multi-row-window-rotation-reduction",
+              "score": 19.0,
+              "role": "technique",
+              "arch_scope": "nvidia/generic",
+              "source_tasks": [
+                "L1_P51",
+                "L1_P53"
+              ],
+              "trigger": "is_middle_dim_reduction AND unaligned_inner",
+              "stop_when": "NOT unaligned_inner",
+              "title": "Cover an unaligned middle-dim reduction with multi-row windows and a constant rotation"
+            },
+            {
+              "id": "overread-removal-breakeven",
+              "score": 15.0,
+              "role": "anti-strategy",
+              "arch_scope": "nvidia/generic",
+              "source_tasks": [
+                "L1_P49",
+                "L1_P53"
+              ],
+              "trigger": "is_middle_dim_reduction AND unaligned_inner",
+              "stop_when": "NOT unaligned_inner",
+              "title": "Check the over-read breakeven before chasing sub-2 pct sector waste"
+            },
+            {
+              "id": "split-and-row-tile-for-strided-column-sum",
+              "score": 18.0,
+              "role": "technique",
+              "arch_scope": "nvidia/generic",
+              "source_tasks": [
+                "L1_P47"
+              ],
+              "trigger": "is_middle_dim_reduction AND reduce_extent > 512",
+              "stop_when": "reduce_extent <= 512",
+              "title": "Split the reduce dim and deepen row tiles for strided column sums"
+            }
+          ]
+        },
+        "abstain_ep1": false,
+        "effective_exp_mode": "on",
+        "routing_mode": "v22_adaptive",
+        "inject_ids": [
+          "multi-row-window-rotation-reduction",
+          "overread-removal-breakeven",
+          "split-and-row-tile-for-strided-column-sum"
+        ],
+        "available_cards_for_ep23": 55,
+        "playbook_bytes": 6008,
+        "lib_path": "/data/weiruiyang2024/starmind_hardgate_v3_probe/audits/experience_v2_20261125/task2_libraries/experience_v22_bank_fp32_clean.json"
+      },
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 1,
+          "by_stage": {
+            "layer2_runtime_boundary": 1
+          },
+          "by_code": {
+            "boundary_shape_failed": 1
+          }
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 2,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 6600649,
+        "final_promotion_commit": "cecae21a791aabcb07696f7e9adb958718990a95",
+        "final_candidate_sha256": "b578c65532c61af1d4ddf104a0e666803b360ba6fedcb81edbff64c1d6fae1b0",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P48",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_v22_loto_L1_P48_rep1/L1_P48/strict_waveA_audit/promoted_kernel.py",
+          "all_pass": false,
+          "valid": false,
+          "correct": false,
+          "failure": {
+            "type": "CompilationError",
+            "reason": "at 12:9:\ndef _mean_combine_kernel(\n    part_ptr,\n    out_ptr,\n    N,\n    inv_r,\n    NCHUNK: tl.constexpr,\n    BLOCK: tl.constexpr,\n):\n    pid = tl.program_id(0)\n    idx = pid.to(tl.int64) * BLOCK + tl.arange(0, BLOCK)\n    m = idx < N\n    nl = N.to(tl.int64)\n         ^\nAttributeError(\"'int' object has no attribute 'to'\")",
+            "traceback": "iruiyang2024/starmind/.venv/lib/python3.12/site-packages/triton/runtime/jit.py\", line 733, in run\n    kernel = self._do_compile(key, signature, device, constexprs, options, attrs, warmup)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data/weiruiyang2024/starmind/.venv/lib/python3.12/site-packages/triton/runtime/jit.py\", line 861, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data/weiruiyang2024/starmind/.venv/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 300, in compile\n    module = src.make_ir(target, options, codegen_fns, module_map, context)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data/weiruiyang2024/starmind/.venv/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 80, in make_ir\n    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntriton.compiler.errors.CompilationError: at 12:9:\ndef _mean_combine_kernel(\n    part_ptr,\n    out_ptr,\n    N,\n    inv_r,\n    NCHUNK: tl.constexpr,\n    BLOCK: tl.constexpr,\n):\n    pid = tl.program_id(0)\n    idx = pid.to(tl.int64) * BLOCK + tl.arange(0, BLOCK)\n    m = idx < N\n    nl = N.to(tl.int64)\n         ^\nAttributeError(\"'int' object has no attribute 'to'\")\n"
+          }
+        },
+        "hg32_stress": {
+          "task_id": "L1_P48",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 2.384185791015625e-07,
+              "mean_abs_diff": 3.303392404063743e-08
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 2.6542693376541138e-08,
+              "mean_abs_diff": 4.137860720732078e-09
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.4551915228366852e-09,
+              "mean_abs_diff": 2.0637261344269575e-10
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.4901161193847656e-07,
+              "mean_abs_diff": 2.0763067709594907e-08
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        }
+      },
+      "finished_at": "2026-12-08T13:39:57+0800"
+    },
+    "waveA_exp_off_L1_P48_rep1": {
+      "id": "waveA_exp_off_L1_P48_rep1",
+      "priority": 15,
+      "task_id": "L1_P48",
+      "arm": "EXP_OFF",
+      "rep": 1,
+      "exp_mode": "off",
+      "routing": "none",
+      "guardrail": "advisory",
+      "loto": false,
+      "effective_exp_mode": "off",
+      "batch_name": "waveA_20261208_waveA_exp_off_L1_P48_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_exp_off_L1_P48_rep1",
+      "worker_id": "waveA_w3_g3",
+      "gpu_index": 3,
+      "gpu_uuid": "GPU-145f951f-2434-de83-9256-25e8da97622f",
+      "returncode": 0,
+      "elapsed_s": 4916.3,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 0,
+        "load_notes_calls": 0,
+        "active_inject_calls": 0,
+        "loaded_cards": [],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 0,
+        "v22_dynamic_triggers": [],
+        "v22_dynamic_cards": []
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 3715794,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 3715794,
+            "cumulative_tokens": 3715794
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2594972,
+            "cumulative_tokens": 6310766
+          },
+          {
+            "episode": 3,
+            "status": "pivot",
+            "accepted": false,
+            "episode_tokens": 1604087,
+            "cumulative_tokens": 7914853
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": null,
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 3,
+          "by_stage": {
+            "layer2_runtime_boundary": 1,
+            "layer1_ast": 2
+          },
+          "by_code": {
+            "noncontig_layout_failed": 1,
+            "static_hard_gate_rejected": 2
+          }
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 2,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 7914853,
+        "final_promotion_commit": "db6e186d112d28ff422dabb1d219a0cb40d29bdd",
+        "final_candidate_sha256": "ced9a20965d794b178273eeaddfd3d0b44b2e953c48dbabd0b03cee06c83f464",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P48",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_exp_off_L1_P48_rep1/L1_P48/strict_waveA_audit/promoted_kernel.py",
+          "all_pass": false,
+          "valid": false,
+          "correct": false,
+          "failure": {
+            "type": "CompilationError",
+            "reason": "at 47:23:\n        v = tl.load(xb[:, None] + koff[None, :], mask=m[:, None], other=0.0,\n                    eviction_policy=\"evict_first\")\n        acc += v\n    tot = tl.sum(acc, axis=1)\n    tail = K - nfull\n    if tail > 0:\n        acc1 = tl.zeros((BLOCK,), dtype=tl.float32)\n        for kt in tl.range(nfull, K):\n            acc1 += tl.load(xb + kt.to(tl.int64) * s_k, mask=m, other=0.0,\n                            eviction_policy=\"evict_first\")\n        tot += acc1\n    res = tot * (1.0 / K.to(tl.float32))\n                       ^\nAttributeError(\"'int' object has no attribute 'to'\")",
+            "traceback": "^^^^^^^^^^^^^\n  File \"/data/weiruiyang2024/starmind/.venv/lib/python3.12/site-packages/triton/runtime/jit.py\", line 861, in _do_compile\n    kernel = self.compile(src, target=target, options=options.__dict__)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data/weiruiyang2024/starmind/.venv/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 300, in compile\n    module = src.make_ir(target, options, codegen_fns, module_map, context)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/data/weiruiyang2024/starmind/.venv/lib/python3.12/site-packages/triton/compiler/compiler.py\", line 80, in make_ir\n    return ast_to_ttir(self.fn, self, context=context, options=options, codegen_fns=codegen_fns,\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntriton.compiler.errors.CompilationError: at 47:23:\n        v = tl.load(xb[:, None] + koff[None, :], mask=m[:, None], other=0.0,\n                    eviction_policy=\"evict_first\")\n        acc += v\n    tot = tl.sum(acc, axis=1)\n    tail = K - nfull\n    if tail > 0:\n        acc1 = tl.zeros((BLOCK,), dtype=tl.float32)\n        for kt in tl.range(nfull, K):\n            acc1 += tl.load(xb + kt.to(tl.int64) * s_k, mask=m, other=0.0,\n                            eviction_policy=\"evict_first\")\n        tot += acc1\n    res = tot * (1.0 / K.to(tl.float32))\n                       ^\nAttributeError(\"'int' object has no attribute 'to'\")\n"
+          }
+        },
+        "hg32_stress": {
+          "task_id": "L1_P48",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.1920928955078125e-07,
+              "mean_abs_diff": 2.036759383372555e-08
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.862645149230957e-08,
+              "mean_abs_diff": 2.9038080828769353e-09
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 9.313225746154785e-10,
+              "mean_abs_diff": 1.4461107311625199e-10
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.1920928955078125e-07,
+              "mean_abs_diff": 1.4535254777570117e-08
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        }
+      },
+      "finished_at": "2026-12-08T13:52:51+0800"
+    },
+    "waveA_v22_loto_L2_P99_rep1": {
+      "id": "waveA_v22_loto_L2_P99_rep1",
+      "priority": 16,
+      "task_id": "L2_P99",
+      "arm": "V22_LOTO",
+      "rep": 1,
+      "exp_mode": "on",
+      "routing": "v22_adaptive",
+      "guardrail": "advisory",
+      "loto": true,
+      "effective_exp_mode": "on",
+      "batch_name": "waveA_20261208_waveA_v22_loto_L2_P99_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_v22_loto_L2_P99_rep1",
+      "worker_id": "waveA_w2_g2",
+      "gpu_index": 2,
+      "gpu_uuid": "GPU-9efc55a7-818a-3544-1f7a-a76450caa643",
+      "returncode": 0,
+      "elapsed_s": 5228.0,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 3,
+        "load_notes_calls": 9,
+        "active_inject_calls": 1,
+        "loaded_cards": [
+          "epilogue-alu-swap-register-ceiling@1",
+          "fused-scale-clamp-gelu-epilogue@1",
+          "hardgate-ast-compliance@1",
+          "ieee-fp32-gemm-epilogue-fusion@1",
+          "log-softmax-exp2-numerics-and-constexpr@1",
+          "nt-group-n-swizzle@1",
+          "nt-linear-gelu-layout@1",
+          "timing-samples-cold-first-sample@2",
+          "transpose-smaller-operand-for-vectorized-dot@1"
+        ],
+        "injected_cards": [
+          "fused-gemm-row-lse-partials@1",
+          "fused-scale-clamp-gelu-epilogue@1",
+          "hardgate-ast-compliance@1"
+        ],
+        "v22_dynamic_inject_calls": 5,
+        "v22_dynamic_triggers": [
+          "static_hard_gate_rejected",
+          "consecutive_eval_failures",
+          "static_hard_gate_rejected",
+          "static_hard_gate_rejected",
+          "ncu_profile_bottleneck"
+        ],
+        "v22_dynamic_cards": [
+          "fused-gemm-row-lse-partials@1",
+          "v22-rescue-perf-plateau@1",
+          "v22-rescue-static-hardgate@1"
+        ]
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": null,
+        "first_promotion_episode": null,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": false,
+            "episode_tokens": 2950151,
+            "cumulative_tokens": 2950151
+          },
+          {
+            "episode": 2,
+            "status": "pivot",
+            "accepted": false,
+            "episode_tokens": 3173864,
+            "cumulative_tokens": 6124015
+          },
+          {
+            "episode": 3,
+            "status": "pivot",
+            "accepted": false,
+            "episode_tokens": 3264208,
+            "cumulative_tokens": 9388223
+          }
+        ]
+      },
+      "active_inject_cards": [
+        "fused-gemm-row-lse-partials",
+        "fused-scale-clamp-gelu-epilogue",
+        "hardgate-ast-compliance"
+      ],
+      "route_receipt": {
+        "v22": true,
+        "task_id": "L2_P99",
+        "hw_scope": "nvidia/ampere/a30",
+        "loto": true,
+        "router_path": "v22_family_gated",
+        "abstain_ep1": false,
+        "effective_exp_mode": "on",
+        "routing_mode": "v22_adaptive",
+        "inject_ids": [
+          "fused-gemm-row-lse-partials",
+          "fused-scale-clamp-gelu-epilogue",
+          "hardgate-ast-compliance"
+        ],
+        "available_cards_for_ep23": 64,
+        "playbook_bytes": 6557,
+        "lib_path": "/data/weiruiyang2024/starmind_hardgate_v3_probe/audits/experience_v2_20261125/task2_libraries/experience_v22_bank_fp32_clean.json"
+      },
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 4,
+          "by_stage": {
+            "layer1_ast": 4
+          },
+          "by_code": {
+            "static_hard_gate_rejected": 4
+          }
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 0,
+          "episodes": 3,
+          "optimization_outcome": "no_promotion"
+        },
+        "starmind_tokens": 9388223
+      },
+      "finished_at": "2026-12-08T13:56:29+0800"
+    },
+    "waveA_flat_loto_L2_P99_rep1": {
+      "id": "waveA_flat_loto_L2_P99_rep1",
+      "priority": 17,
+      "task_id": "L2_P99",
+      "arm": "FLAT_LOTO",
+      "rep": 1,
+      "exp_mode": "on",
+      "routing": "flat",
+      "guardrail": "stop",
+      "loto": true,
+      "effective_exp_mode": "on",
+      "batch_name": "waveA_20261208_waveA_flat_loto_L2_P99_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_flat_loto_L2_P99_rep1",
+      "worker_id": "waveA_w1_g0",
+      "gpu_index": 0,
+      "gpu_uuid": "GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837",
+      "returncode": 0,
+      "elapsed_s": 5308.8,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 5,
+        "load_notes_calls": 2,
+        "active_inject_calls": 0,
+        "loaded_cards": [
+          "fused-gemm-row-lse-partials@1",
+          "ieee-fp32-gemm-epilogue-fusion@1"
+        ],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 0,
+        "v22_dynamic_triggers": [],
+        "v22_dynamic_cards": []
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 4284495,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 4284495,
+            "cumulative_tokens": 4284495
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2723125,
+            "cumulative_tokens": 7007620
+          },
+          {
+            "episode": 3,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2177406,
+            "cumulative_tokens": 9185026
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": null,
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 2,
+          "by_stage": {
+            "layer1_ast": 2
+          },
+          "by_code": {
+            "static_hard_gate_rejected": 2
+          }
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 3,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 9185026,
+        "final_promotion_commit": "1237f10ed5f858d8c6fb855eb5d3c65729ece17f",
+        "final_candidate_sha256": "3f9d763882e2e79c9b311c0edcdf04da93ffe1b1717ba72fb90521c2c2f4bdfb",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L2_P99",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_flat_loto_L2_P99_rep1/L2_P99/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 22.249472,
+          "reference_ms": 22.943233,
+          "speedup_eager": 1.031181,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "COMPUTE",
+          "roofline_ms": 13.3177,
+          "roofline_min_bytes_gb": 0.3355,
+          "roofline_flops_g": 137.44,
+          "cand_roofline_pct": 59.86,
+          "ref_roofline_pct": 58.05,
+          "stripped_template": false
+        },
+        "hg32_stress": {
+          "task_id": "L2_P99",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 7.152557373046875e-07,
+              "mean_abs_diff": 1.93700038647604e-11
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 6.984919309616089e-10,
+              "mean_abs_diff": 1.1555987070033247e-11
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 6.984919309616089e-10,
+              "mean_abs_diff": 1.38163950766379e-11
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 2.384185791015625e-07,
+              "mean_abs_diff": 1.3122015626865213e-11
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        }
+      },
+      "finished_at": "2026-12-08T14:39:26+0800"
+    },
+    "waveA_exp_off_L2_P99_rep1": {
+      "id": "waveA_exp_off_L2_P99_rep1",
+      "priority": 18,
+      "task_id": "L2_P99",
+      "arm": "EXP_OFF",
+      "rep": 1,
+      "exp_mode": "off",
+      "routing": "none",
+      "guardrail": "advisory",
+      "loto": false,
+      "effective_exp_mode": "off",
+      "batch_name": "waveA_20261208_waveA_exp_off_L2_P99_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_exp_off_L2_P99_rep1",
+      "worker_id": "waveA_w4_g1",
+      "gpu_index": 1,
+      "gpu_uuid": "GPU-afb049b5-c629-286e-b2bf-ffb431b50d3a",
+      "returncode": 0,
+      "elapsed_s": 4081.2,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 0,
+        "load_notes_calls": 0,
+        "active_inject_calls": 0,
+        "loaded_cards": [],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 0,
+        "v22_dynamic_triggers": [],
+        "v22_dynamic_cards": []
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": null,
+        "first_promotion_episode": null,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": false,
+            "episode_tokens": 4912720,
+            "cumulative_tokens": 4912720
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": false,
+            "episode_tokens": 1464242,
+            "cumulative_tokens": 6376962
+          },
+          {
+            "episode": 3,
+            "status": "candidate_ready",
+            "accepted": false,
+            "episode_tokens": 780653,
+            "cumulative_tokens": 7157615
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": null,
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 8,
+          "by_stage": {
+            "layer1_ast": 8
+          },
+          "by_code": {
+            "static_hard_gate_rejected": 8
+          }
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 0,
+          "episodes": 3,
+          "optimization_outcome": "no_promotion"
+        },
+        "starmind_tokens": 7157615
+      },
+      "finished_at": "2026-12-08T14:47:59+0800"
+    },
+    "waveA_flat_loto_L1_P44_rep1": {
+      "id": "waveA_flat_loto_L1_P44_rep1",
+      "priority": 20,
+      "task_id": "L1_P44",
+      "arm": "FLAT_LOTO",
+      "rep": 1,
+      "exp_mode": "on",
+      "routing": "flat",
+      "guardrail": "stop",
+      "loto": true,
+      "effective_exp_mode": "on",
+      "batch_name": "waveA_20261208_waveA_flat_loto_L1_P44_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_flat_loto_L1_P44_rep1",
+      "worker_id": "waveA_w2_g2",
+      "gpu_index": 2,
+      "gpu_uuid": "GPU-9efc55a7-818a-3544-1f7a-a76450caa643",
+      "returncode": 0,
+      "elapsed_s": 9471.9,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 4,
+        "load_notes_calls": 8,
+        "active_inject_calls": 0,
+        "loaded_cards": [
+          "aligned-group-inregister-fold@1",
+          "fused-1r1w-block-shape-pinned@1",
+          "mixed-stream-bandwidth-ceiling-a30@2",
+          "store-evict-last-mixed-stream@1",
+          "streaming-read-mlp-over-occupancy@3",
+          "streaming-reduce-dram-ceiling@2",
+          "vector-width-over-dram-run-length@1"
+        ],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 0,
+        "v22_dynamic_triggers": [],
+        "v22_dynamic_cards": []
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 3519737,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 3519737,
+            "cumulative_tokens": 3519737
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2521105,
+            "cumulative_tokens": 6040842
+          },
+          {
+            "episode": 3,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 1338903,
+            "cumulative_tokens": 7379745
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": null,
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 1,
+          "by_stage": {
+            "layer1_ast": 1
+          },
+          "by_code": {
+            "static_hard_gate_rejected": 1
+          }
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 3,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 7379745,
+        "final_promotion_commit": "d401a464670a2ef42995290be87fbd0ffde2a4ed",
+        "final_candidate_sha256": "40a247ce94ecd7ced38b546caaeaf77f6d37516891b92d31c62b615cfe51f942",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P44",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_flat_loto_L1_P44_rep1/L1_P44/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 9,
+          "cases_total": 9,
+          "candidate_ms": 5.157888,
+          "reference_ms": 37.155842,
+          "speedup_eager": 7.203693,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 4.6034,
+          "roofline_min_bytes_gb": 4.295,
+          "roofline_flops_g": 4.295,
+          "cand_roofline_pct": 89.25,
+          "ref_roofline_pct": 12.39,
+          "stripped_template": false,
+          "clean_reeval_gpu": "GPU-afb049b5-c629-286e-b2bf-ffb431b50d3a",
+          "clean_reeval_at": "2026-12-08T17:53:44+0800"
+        },
+        "hg32_stress": {
+          "task_id": "L1_P44",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 2.384185791015625e-07,
+              "mean_abs_diff": 1.7718912559416822e-08
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 3.5762786865234375e-07,
+              "mean_abs_diff": 1.4813588578022063e-08
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.862645149230957e-08,
+              "mean_abs_diff": 7.486253839061874e-10
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.9073486328125e-06,
+              "mean_abs_diff": 7.290400816373221e-08
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        },
+        "universal_final_stripped_original": {
+          "task_id": "L1_P44",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_flat_loto_L1_P44_rep1/L1_P44/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 9,
+          "cases_total": 9,
+          "candidate_ms": 5.435904,
+          "reference_ms": 25.191423,
+          "speedup_eager": 4.634266,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 4.6034,
+          "roofline_min_bytes_gb": 4.295,
+          "roofline_flops_g": 4.295,
+          "cand_roofline_pct": 84.69,
+          "ref_roofline_pct": 18.27,
+          "stripped_template": false
+        }
+      },
+      "finished_at": "2026-12-08T16:36:31+0800"
+    },
+    "waveA_v22_loto_L1_P44_rep1": {
+      "id": "waveA_v22_loto_L1_P44_rep1",
+      "priority": 19,
+      "task_id": "L1_P44",
+      "arm": "V22_LOTO",
+      "rep": 1,
+      "exp_mode": "on",
+      "routing": "v22_adaptive",
+      "guardrail": "advisory",
+      "loto": true,
+      "effective_exp_mode": "on",
+      "batch_name": "waveA_20261208_waveA_v22_loto_L1_P44_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_v22_loto_L1_P44_rep1",
+      "worker_id": "waveA_w3_g3",
+      "gpu_index": 3,
+      "gpu_uuid": "GPU-145f951f-2434-de83-9256-25e8da97622f",
+      "returncode": 0,
+      "elapsed_s": 11352.9,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 4,
+        "load_notes_calls": 0,
+        "active_inject_calls": 0,
+        "loaded_cards": [],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 2,
+        "v22_dynamic_triggers": [
+          "ncu_profile_bottleneck",
+          "noncontig_or_ood_failure"
+        ],
+        "v22_dynamic_cards": [
+          "v22-rescue-noncontig-ood@1",
+          "v22-rescue-perf-plateau@1"
+        ]
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 4167996,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 4167996,
+            "cumulative_tokens": 4167996
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": false,
+            "episode_tokens": 4674139,
+            "cumulative_tokens": 8842135
+          },
+          {
+            "episode": 3,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 1087883,
+            "cumulative_tokens": 9930018
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": {
+        "v22": true,
+        "task_id": "L1_P44",
+        "hw_scope": "nvidia/ampere/a30",
+        "loto": true,
+        "router_path": "v22_family_gated",
+        "abstain_ep1": true,
+        "effective_exp_mode": "on",
+        "routing_mode": "v22_adaptive",
+        "inject_ids": [],
+        "available_cards_for_ep23": 64,
+        "playbook_bytes": 4910,
+        "lib_path": "/data/weiruiyang2024/starmind_hardgate_v3_probe/audits/experience_v2_20261125/task2_libraries/experience_v22_bank_fp32_clean.json"
+      },
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 0,
+          "by_stage": {},
+          "by_code": {}
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 2,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 9930018,
+        "final_promotion_commit": "1d51e628e9afbfe24cfb8638b2af228bc29f5d86",
+        "final_candidate_sha256": "f7d063c2a9c71f0b54e944bb454c9904437d84f0fa722e230fa1dfa78cee4daf",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P44",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_v22_loto_L1_P44_rep1/L1_P44/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 9,
+          "cases_total": 9,
+          "candidate_ms": 5.218304,
+          "reference_ms": 37.156864,
+          "speedup_eager": 7.120487,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 4.6034,
+          "roofline_min_bytes_gb": 4.295,
+          "roofline_flops_g": 4.295,
+          "cand_roofline_pct": 88.22,
+          "ref_roofline_pct": 12.39,
+          "stripped_template": false,
+          "clean_reeval_gpu": "GPU-afb049b5-c629-286e-b2bf-ffb431b50d3a",
+          "clean_reeval_at": "2026-12-08T17:52:37+0800"
+        },
+        "hg32_stress": {
+          "task_id": "L1_P44",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.1920928955078125e-07,
+              "mean_abs_diff": 1.5178093448753316e-08
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 2.384185791015625e-07,
+              "mean_abs_diff": 1.1459426296767106e-08
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.4901161193847656e-08,
+              "mean_abs_diff": 5.782624934447256e-10
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.9073486328125e-06,
+              "mean_abs_diff": 5.6464571684955445e-08
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        },
+        "universal_final_stripped_original": {
+          "task_id": "L1_P44",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_v22_loto_L1_P44_rep1/L1_P44/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 9,
+          "cases_total": 9,
+          "candidate_ms": 5.44768,
+          "reference_ms": 37.237759,
+          "speedup_eager": 6.835526,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 4.6034,
+          "roofline_min_bytes_gb": 4.295,
+          "roofline_flops_g": 4.295,
+          "cand_roofline_pct": 84.5,
+          "ref_roofline_pct": 12.36,
+          "stripped_template": false
+        }
+      },
+      "finished_at": "2026-12-08T17:03:55+0800"
+    },
+    "waveA_v22_loto_L1_P40_rep1": {
+      "id": "waveA_v22_loto_L1_P40_rep1",
+      "priority": 22,
+      "task_id": "L1_P40",
+      "arm": "V22_LOTO",
+      "rep": 1,
+      "exp_mode": "on",
+      "routing": "v22_adaptive",
+      "guardrail": "advisory",
+      "loto": true,
+      "effective_exp_mode": "on",
+      "batch_name": "waveA_20261208_waveA_v22_loto_L1_P40_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_v22_loto_L1_P40_rep1",
+      "worker_id": "waveA_w4_g1",
+      "gpu_index": 1,
+      "gpu_uuid": "GPU-afb049b5-c629-286e-b2bf-ffb431b50d3a",
+      "returncode": 1,
+      "elapsed_s": 9071.9,
+      "status": "failed",
+      "attempts_exhausted": 1,
+      "experience_usage": {
+        "list_notes_calls": 6,
+        "load_notes_calls": 4,
+        "active_inject_calls": 0,
+        "loaded_cards": [
+          "fused-tile-normalize-read-once@1",
+          "l2-reuse-window-is-interleaving-distance@1",
+          "mixed-stream-bandwidth-ceiling-a30@2",
+          "register-file-smaller-than-l2-a30@1"
+        ],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 3,
+        "v22_dynamic_triggers": [
+          "ncu_profile_bottleneck",
+          "noncontig_or_ood_failure",
+          "ncu_profile_bottleneck"
+        ],
+        "v22_dynamic_cards": [
+          "v22-rescue-noncontig-ood@1",
+          "v22-rescue-perf-plateau@1"
+        ]
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 2785839,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2785839,
+            "cumulative_tokens": 2785839
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 3778848,
+            "cumulative_tokens": 6564687
+          },
+          {
+            "episode": 3,
+            "status": "invalid_handoff",
+            "accepted": false,
+            "episode_tokens": 2376693,
+            "cumulative_tokens": 8941380
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": {
+        "v22": true,
+        "task_id": "L1_P40",
+        "hw_scope": "nvidia/ampere/a30",
+        "loto": true,
+        "router_path": "ev2_base_ast",
+        "base_receipt": {
+          "task_id": "L1_P40",
+          "hw_scope": "nvidia/ampere/a30",
+          "loto": true,
+          "decision": "ABSTAIN",
+          "reason": "no_card_passed_op_family_and_parametric_trigger_gate",
+          "elapsed_ms": 0.941,
+          "task_signature": {
+            "task_id": "L1_P40",
+            "ref_path": "/data/weiruiyang2024/starmind_hardgate_v3_probe/third_party/KernelBench/KernelBench/level1/40_LayerNorm.py",
+            "op_name": "layernorm",
+            "op_family": "layernorm",
+            "is_reduction": false,
+            "is_index_reduction": false,
+            "is_value_reduction": false,
+            "is_middle_dim_reduction": false,
+            "shape": [
+              16,
+              64,
+              256,
+              256
+            ],
+            "reduce_dim": null,
+            "outer_extent": 1,
+            "reduce_extent": 1,
+            "inner_dim": 256,
+            "elem_bytes": 4,
+            "vec_elems": 4,
+            "unaligned_inner": false,
+            "bytes_in": 268435456,
+            "bytes_out": 268435456,
+            "fits_l2_output": false,
+            "output_l2_ratio": 10.6667,
+            "read_dominated": false,
+            "rw_balanced": true,
+            "roofline_ms": 0.5754,
+            "hw_arch_scope": "nvidia/ampere/a30",
+            "hw_gpu_name": "NVIDIA A30",
+            "hw_hbm_bw_gbps": 933.0,
+            "hw_l2_mib": 24.0
+          },
+          "filter_stats": {
+            "total_pool": 67,
+            "rejected_arch_scope": 0,
+            "rejected_loto_self": 5,
+            "rejected_op_family": 62,
+            "rejected_stop_when": 0,
+            "rejected_trigger_false": 0
+          },
+          "selected_cards": []
+        },
+        "abstain_ep1": true,
+        "effective_exp_mode": "on",
+        "routing_mode": "v22_adaptive",
+        "inject_ids": [],
+        "available_cards_for_ep23": 59,
+        "playbook_bytes": 4910,
+        "lib_path": "/data/weiruiyang2024/starmind_hardgate_v3_probe/audits/experience_v2_20261125/task2_libraries/experience_v22_bank_fp32_clean.json"
+      },
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 0,
+          "by_stage": {},
+          "by_code": {}
+        },
+        "starmind_result": {
+          "status": "failed",
+          "stop_reason": "model_usage_retry_exhausted",
+          "promotions": 2,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 8941380,
+        "final_promotion_commit": "c8cf5b54ed4aa938eb7e9a132d5ba2f079096c90",
+        "final_candidate_sha256": "20dee14a2dad69cfe20069a5e66a3b5fa3ba68e43f787aa69b898675f0c5fa1b",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P40",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_v22_loto_L1_P40_rep1/L1_P40/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 1.01376,
+          "reference_ms": 14.285312,
+          "speedup_eager": 14.091414,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 0.5754,
+          "roofline_min_bytes_gb": 0.5369,
+          "roofline_flops_g": 0.671,
+          "cand_roofline_pct": 56.76,
+          "ref_roofline_pct": 4.03,
+          "stripped_template": false,
+          "clean_reeval_gpu": "GPU-afb049b5-c629-286e-b2bf-ffb431b50d3a",
+          "clean_reeval_at": "2026-12-08T17:53:55+0800"
+        },
+        "hg32_stress": {
+          "task_id": "L1_P40",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 4.0531158447265625e-06,
+              "mean_abs_diff": 1.0928595202130964e-06
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 8.106231689453125e-06,
+              "mean_abs_diff": 1.0016900660048123e-06
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 0.00019359588623046875,
+              "mean_abs_diff": 1.4901258964528097e-06
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 9.059906005859375e-06,
+              "mean_abs_diff": 1.2260993571544532e-06
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        },
+        "universal_final_stripped_original": {
+          "task_id": "L1_P40",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_v22_loto_L1_P40_rep1/L1_P40/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 1.019904,
+          "reference_ms": 14.30528,
+          "speedup_eager": 14.026104,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 0.5754,
+          "roofline_min_bytes_gb": 0.5369,
+          "roofline_flops_g": 0.671,
+          "cand_roofline_pct": 56.42,
+          "ref_roofline_pct": 4.02,
+          "stripped_template": false
+        }
+      },
+      "finished_at": "2026-12-08T17:19:30+0800"
+    },
+    "waveA_v22_loto_L1_P88_rep1": {
+      "id": "waveA_v22_loto_L1_P88_rep1",
+      "priority": 25,
+      "task_id": "L1_P88",
+      "arm": "V22_LOTO",
+      "rep": 1,
+      "exp_mode": "on",
+      "routing": "v22_adaptive",
+      "guardrail": "advisory",
+      "loto": true,
+      "effective_exp_mode": "on",
+      "batch_name": "waveA_20261208_waveA_v22_loto_L1_P88_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_v22_loto_L1_P88_rep1",
+      "worker_id": "waveA_w1_g0",
+      "gpu_index": 0,
+      "gpu_uuid": "GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837",
+      "returncode": 1,
+      "elapsed_s": 2070.0,
+      "status": "failed",
+      "attempts_exhausted": 1,
+      "experience_usage": {
+        "list_notes_calls": 3,
+        "load_notes_calls": 3,
+        "active_inject_calls": 0,
+        "loaded_cards": [
+          "fused-1r1w-block-shape-pinned@1",
+          "mixed-stream-bandwidth-ceiling-a30@2",
+          "store-evict-last-mixed-stream@1"
+        ],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 3,
+        "v22_dynamic_triggers": [
+          "static_hard_gate_rejected",
+          "noncontig_or_ood_failure",
+          "ncu_profile_bottleneck"
+        ],
+        "v22_dynamic_cards": [
+          "v22-rescue-noncontig-ood@1",
+          "v22-rescue-perf-plateau@1",
+          "v22-rescue-static-hardgate@1"
+        ]
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 1935078,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 1935078,
+            "cumulative_tokens": 1935078
+          },
+          {
+            "episode": 2,
+            "status": "pivot",
+            "accepted": false,
+            "episode_tokens": 944977,
+            "cumulative_tokens": 2880055
+          },
+          {
+            "episode": 3,
+            "status": "invalid_handoff",
+            "accepted": false,
+            "episode_tokens": 127012,
+            "cumulative_tokens": 3007067
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": {
+        "v22": true,
+        "task_id": "L1_P88",
+        "hw_scope": "nvidia/ampere/a30",
+        "loto": true,
+        "router_path": "ev2_base_ast",
+        "base_receipt": {
+          "task_id": "L1_P88",
+          "hw_scope": "nvidia/ampere/a30",
+          "loto": true,
+          "decision": "ABSTAIN",
+          "reason": "no_card_passed_op_family_and_parametric_trigger_gate",
+          "elapsed_ms": 0.413,
+          "task_signature": {
+            "task_id": "L1_P88",
+            "ref_path": "/data/weiruiyang2024/starmind_hardgate_v3_probe/third_party/KernelBench/KernelBench/level1/88_MinGPTNewGelu.py",
+            "op_name": "gelu",
+            "op_family": "elementwise_activation",
+            "is_reduction": false,
+            "is_index_reduction": false,
+            "is_value_reduction": false,
+            "is_middle_dim_reduction": false,
+            "shape": [
+              8192,
+              8192
+            ],
+            "reduce_dim": null,
+            "outer_extent": 1,
+            "reduce_extent": 1,
+            "inner_dim": 8192,
+            "elem_bytes": 4,
+            "vec_elems": 4,
+            "unaligned_inner": false,
+            "bytes_in": 268435456,
+            "bytes_out": 268435456,
+            "fits_l2_output": false,
+            "output_l2_ratio": 10.6667,
+            "read_dominated": false,
+            "rw_balanced": true,
+            "roofline_ms": 0.5754,
+            "hw_arch_scope": "nvidia/ampere/a30",
+            "hw_gpu_name": "NVIDIA A30",
+            "hw_hbm_bw_gbps": 933.0,
+            "hw_l2_mib": 24.0
+          },
+          "filter_stats": {
+            "total_pool": 67,
+            "rejected_arch_scope": 0,
+            "rejected_loto_self": 0,
+            "rejected_op_family": 67,
+            "rejected_stop_when": 0,
+            "rejected_trigger_false": 0
+          },
+          "selected_cards": []
+        },
+        "abstain_ep1": true,
+        "effective_exp_mode": "on",
+        "routing_mode": "v22_adaptive",
+        "inject_ids": [],
+        "available_cards_for_ep23": 64,
+        "playbook_bytes": 4910,
+        "lib_path": "/data/weiruiyang2024/starmind_hardgate_v3_probe/audits/experience_v2_20261125/task2_libraries/experience_v22_bank_fp32_clean.json"
+      },
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 2,
+          "by_stage": {
+            "layer1_ast": 1,
+            "layer2_runtime_boundary": 1
+          },
+          "by_code": {
+            "static_hard_gate_rejected": 1,
+            "noncontig_layout_failed": 1
+          }
+        },
+        "starmind_result": {
+          "status": "failed",
+          "stop_reason": "model_usage_retry_exhausted",
+          "promotions": 1,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 3007067,
+        "final_promotion_commit": "6111e2b16d99e07dd10bf5bd3f2498c68962536c",
+        "final_candidate_sha256": "fe4a1da6183242f69a3f147e3d61cd5a7a0910a0af29fc86aa31512f22cd2da7",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P88",
+          "mode": "final",
+          "source": "/tmp/cand_stripped_fx5m06t1.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 0.641024,
+          "reference_ms": 5.769216,
+          "speedup_eager": 9.0,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 0.5754,
+          "roofline_min_bytes_gb": 0.5369,
+          "roofline_flops_g": 1.074,
+          "cand_roofline_pct": 89.76,
+          "ref_roofline_pct": 9.97,
+          "stripped_template": true,
+          "clean_reeval_gpu": "GPU-afb049b5-c629-286e-b2bf-ffb431b50d3a",
+          "clean_reeval_at": "2026-12-08T17:54:05+0800"
+        },
+        "hg32_stress": {
+          "task_id": "L1_P88",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.1920928955078125e-07,
+              "mean_abs_diff": 8.094551695592145e-09
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 4.76837158203125e-07,
+              "mean_abs_diff": 1.2942861005171835e-08
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.4901161193847656e-08,
+              "mean_abs_diff": 2.9954905222950856e-10
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 4.76837158203125e-07,
+              "mean_abs_diff": 2.669294296708813e-08
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        },
+        "universal_final_stripped_original": {
+          "task_id": "L1_P88",
+          "mode": "final",
+          "source": "/tmp/cand_stripped_q6zpbc2v.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 0.642048,
+          "reference_ms": 5.775872,
+          "speedup_eager": 8.996013,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 0.5754,
+          "roofline_min_bytes_gb": 0.5369,
+          "roofline_flops_g": 1.074,
+          "cand_roofline_pct": 89.62,
+          "ref_roofline_pct": 9.96,
+          "stripped_template": true
+        }
+      },
+      "finished_at": "2026-12-08T17:30:27+0800"
+    },
+    "waveA_flat_loto_L1_P88_rep1": {
+      "id": "waveA_flat_loto_L1_P88_rep1",
+      "priority": 26,
+      "task_id": "L1_P88",
+      "arm": "FLAT_LOTO",
+      "rep": 1,
+      "exp_mode": "on",
+      "routing": "flat",
+      "guardrail": "stop",
+      "loto": true,
+      "effective_exp_mode": "on",
+      "batch_name": "waveA_20261208_waveA_flat_loto_L1_P88_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_flat_loto_L1_P88_rep1",
+      "worker_id": "waveA_w3_g3",
+      "gpu_index": 3,
+      "gpu_uuid": "GPU-145f951f-2434-de83-9256-25e8da97622f",
+      "returncode": 0,
+      "elapsed_s": 2338.2,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 3,
+        "load_notes_calls": 4,
+        "active_inject_calls": 0,
+        "loaded_cards": [
+          "fused-1r1w-block-shape-pinned@1",
+          "mixed-stream-bandwidth-ceiling-a30@2"
+        ],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 0,
+        "v22_dynamic_triggers": [],
+        "v22_dynamic_cards": []
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 1673150,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 1673150,
+            "cumulative_tokens": 1673150
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2268446,
+            "cumulative_tokens": 3941596
+          },
+          {
+            "episode": 3,
+            "status": "pivot",
+            "accepted": false,
+            "episode_tokens": 1708080,
+            "cumulative_tokens": 5649676
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": null,
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 0,
+          "by_stage": {},
+          "by_code": {}
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 2,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 5649676,
+        "final_promotion_commit": "9f600cfad3ad9ad87b9b8b2557445878a5cf52d9",
+        "final_candidate_sha256": "e930bf7a9e7847f1c48230fb4ca720eec356b0feab48c5e6efce87778dfb6a24",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P88",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_flat_loto_L1_P88_rep1/L1_P88/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 0.651264,
+          "reference_ms": 5.774848,
+          "speedup_eager": 8.867138,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 0.5754,
+          "roofline_min_bytes_gb": 0.5369,
+          "roofline_flops_g": 1.074,
+          "cand_roofline_pct": 88.35,
+          "ref_roofline_pct": 9.96,
+          "stripped_template": false
+        },
+        "hg32_stress": {
+          "task_id": "L1_P88",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.1920928955078125e-07,
+              "mean_abs_diff": 1.1905155972158354e-08
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 4.76837158203125e-07,
+              "mean_abs_diff": 1.5803378161649562e-08
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 2.9802322387695312e-08,
+              "mean_abs_diff": 6.511722272506404e-10
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 4.76837158203125e-07,
+              "mean_abs_diff": 2.701557200168736e-08
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        }
+      },
+      "finished_at": "2026-12-08T17:43:12+0800"
+    },
+    "waveA_exp_off_L1_P88_rep1": {
+      "id": "waveA_exp_off_L1_P88_rep1",
+      "priority": 27,
+      "task_id": "L1_P88",
+      "arm": "EXP_OFF",
+      "rep": 1,
+      "exp_mode": "off",
+      "routing": "none",
+      "guardrail": "advisory",
+      "loto": false,
+      "effective_exp_mode": "off",
+      "batch_name": "waveA_20261208_waveA_exp_off_L1_P88_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_exp_off_L1_P88_rep1",
+      "worker_id": "waveA_w2_g2",
+      "gpu_index": 2,
+      "gpu_uuid": "GPU-9efc55a7-818a-3544-1f7a-a76450caa643",
+      "returncode": 0,
+      "elapsed_s": 1935.4,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 0,
+        "load_notes_calls": 0,
+        "active_inject_calls": 0,
+        "loaded_cards": [],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 0,
+        "v22_dynamic_triggers": [],
+        "v22_dynamic_cards": []
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 2392315,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2392315,
+            "cumulative_tokens": 2392315
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": false,
+            "episode_tokens": 2309163,
+            "cumulative_tokens": 4701478
+          },
+          {
+            "episode": 3,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 1212022,
+            "cumulative_tokens": 5913500
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": null,
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 2,
+          "by_stage": {
+            "layer1_ast": 2
+          },
+          "by_code": {
+            "static_hard_gate_rejected": 2
+          }
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 2,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 5913500,
+        "final_promotion_commit": "cf8f40536b60d0513993db049d20e0cb004e10f1",
+        "final_candidate_sha256": "30deaad31478794db0c0369800cdf165bde7021c99c9783c7de91461d0511c5f",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P88",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_exp_off_L1_P88_rep1/L1_P88/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 0.677888,
+          "reference_ms": 5.880832,
+          "speedup_eager": 8.675227,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 0.5754,
+          "roofline_min_bytes_gb": 0.5369,
+          "roofline_flops_g": 1.074,
+          "cand_roofline_pct": 84.88,
+          "ref_roofline_pct": 9.78,
+          "stripped_template": false
+        },
+        "hg32_stress": {
+          "task_id": "L1_P88",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.1920928955078125e-07,
+              "mean_abs_diff": 1.190561427222292e-08
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 4.76837158203125e-07,
+              "mean_abs_diff": 1.5805362352239172e-08
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 2.9802322387695312e-08,
+              "mean_abs_diff": 6.511727268510015e-10
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 4.76837158203125e-07,
+              "mean_abs_diff": 2.701762014112319e-08
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        }
+      },
+      "finished_at": "2026-12-08T17:51:49+0800"
+    },
+    "waveA_flat_loto_L1_P40_rep1": {
+      "id": "waveA_flat_loto_L1_P40_rep1",
+      "priority": 23,
+      "task_id": "L1_P40",
+      "arm": "FLAT_LOTO",
+      "rep": 1,
+      "exp_mode": "on",
+      "routing": "flat",
+      "guardrail": "stop",
+      "loto": true,
+      "effective_exp_mode": "on",
+      "batch_name": "waveA_20261208_waveA_flat_loto_L1_P40_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_flat_loto_L1_P40_rep1",
+      "worker_id": "waveA_w2_g2",
+      "gpu_index": 2,
+      "gpu_uuid": "GPU-9efc55a7-818a-3544-1f7a-a76450caa643",
+      "returncode": 0,
+      "elapsed_s": 3087.5,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 3,
+        "load_notes_calls": 8,
+        "active_inject_calls": 0,
+        "loaded_cards": [
+          "cache-hint-role-l2-reused-read-set@2",
+          "chunk-fastest-grid-order@1",
+          "fused-1r1w-block-shape-pinned@1",
+          "l2-reuse-window-is-interleaving-distance@1",
+          "mixed-stream-bandwidth-ceiling-a30@2",
+          "streaming-grid-shape-one-item-per-cta@2",
+          "streaming-read-mlp-over-occupancy@3"
+        ],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 0,
+        "v22_dynamic_triggers": [],
+        "v22_dynamic_cards": []
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 1709209,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 1709209,
+            "cumulative_tokens": 1709209
+          },
+          {
+            "episode": 2,
+            "status": "pivot",
+            "accepted": false,
+            "episode_tokens": 3026897,
+            "cumulative_tokens": 4736106
+          },
+          {
+            "episode": 3,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2278522,
+            "cumulative_tokens": 7014628
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": null,
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 2,
+          "by_stage": {
+            "layer2_runtime_boundary": 1,
+            "layer1_ast": 1
+          },
+          "by_code": {
+            "noncontig_layout_failed": 1,
+            "static_hard_gate_rejected": 1
+          }
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 2,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 7014628,
+        "final_promotion_commit": "f31b8d080e4420e0520025863c244554480e0f3a",
+        "final_candidate_sha256": "ad04d2c1b34a9c0e7a224332d2ab0d5b6a8a2715e0050e2285bf2893399023c0",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P40",
+          "mode": "final",
+          "source": "/tmp/cand_stripped_flj5_0bj.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 1.016832,
+          "reference_ms": 10.440704,
+          "speedup_eager": 10.267875,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 0.5754,
+          "roofline_min_bytes_gb": 0.5369,
+          "roofline_flops_g": 0.671,
+          "cand_roofline_pct": 56.59,
+          "ref_roofline_pct": 5.51,
+          "stripped_template": true
+        },
+        "hg32_stress": {
+          "task_id": "L1_P40",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 4.172325134277344e-06,
+              "mean_abs_diff": 1.0559654128883267e-06
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 8.106231689453125e-06,
+              "mean_abs_diff": 9.987156772695016e-07
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 0.00019168853759765625,
+              "mean_abs_diff": 1.4800206145082484e-06
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 9.059906005859375e-06,
+              "mean_abs_diff": 1.1963824135818868e-06
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        }
+      },
+      "finished_at": "2026-12-08T18:46:32+0800"
+    },
+    "waveA_exp_off_L1_P40_rep1": {
+      "id": "waveA_exp_off_L1_P40_rep1",
+      "priority": 24,
+      "task_id": "L1_P40",
+      "arm": "EXP_OFF",
+      "rep": 1,
+      "exp_mode": "off",
+      "routing": "none",
+      "guardrail": "advisory",
+      "loto": false,
+      "effective_exp_mode": "off",
+      "batch_name": "waveA_20261208_waveA_exp_off_L1_P40_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_exp_off_L1_P40_rep1",
+      "worker_id": "waveA_w3_g0",
+      "gpu_index": 0,
+      "gpu_uuid": "GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837",
+      "returncode": 0,
+      "elapsed_s": 3190.3,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 0,
+        "load_notes_calls": 0,
+        "active_inject_calls": 0,
+        "loaded_cards": [],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 0,
+        "v22_dynamic_triggers": [],
+        "v22_dynamic_cards": []
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 2410010,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2410010,
+            "cumulative_tokens": 2410010
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 3120185,
+            "cumulative_tokens": 5530195
+          },
+          {
+            "episode": 3,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 1029267,
+            "cumulative_tokens": 6559462
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": null,
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 1,
+          "by_stage": {
+            "layer1_ast": 1
+          },
+          "by_code": {
+            "static_hard_gate_rejected": 1
+          }
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 3,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 6559462,
+        "final_promotion_commit": "938b011ee9ccb19c06aee4b63f8bc04b39c67c4f",
+        "final_candidate_sha256": "26ae82dba6b5d8bb617ed94078209a150235285c932c537f899f63224af33f0e",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P40",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_exp_off_L1_P40_rep1/L1_P40/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 10,
+          "cases_total": 10,
+          "candidate_ms": 1.01888,
+          "reference_ms": 14.239232,
+          "speedup_eager": 13.975377,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 0.5754,
+          "roofline_min_bytes_gb": 0.5369,
+          "roofline_flops_g": 0.671,
+          "cand_roofline_pct": 56.47,
+          "ref_roofline_pct": 4.04,
+          "stripped_template": false
+        },
+        "hg32_stress": {
+          "task_id": "L1_P40",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 3.933906555175781e-06,
+              "mean_abs_diff": 1.0920946351689054e-06
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 8.106231689453125e-06,
+              "mean_abs_diff": 9.92769855656661e-07
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 0.00019168853759765625,
+              "mean_abs_diff": 1.4809725144004915e-06
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 9.059906005859375e-06,
+              "mean_abs_diff": 1.1926698562092497e-06
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        }
+      },
+      "finished_at": "2026-12-08T18:50:30+0800"
+    },
+    "waveA_exp_off_L1_P44_rep1": {
+      "id": "waveA_exp_off_L1_P44_rep1",
+      "priority": 21,
+      "task_id": "L1_P44",
+      "arm": "EXP_OFF",
+      "rep": 1,
+      "exp_mode": "off",
+      "routing": "none",
+      "guardrail": "advisory",
+      "loto": false,
+      "effective_exp_mode": "off",
+      "batch_name": "waveA_20261208_waveA_exp_off_L1_P44_rep1",
+      "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_exp_off_L1_P44_rep1",
+      "worker_id": "waveA_w1_g1",
+      "gpu_index": 1,
+      "gpu_uuid": "GPU-afb049b5-c629-286e-b2bf-ffb431b50d3a",
+      "returncode": 0,
+      "elapsed_s": 5034.6,
+      "status": "completed",
+      "attempts_exhausted": 0,
+      "experience_usage": {
+        "list_notes_calls": 0,
+        "load_notes_calls": 0,
+        "active_inject_calls": 0,
+        "loaded_cards": [],
+        "injected_cards": [],
+        "v22_dynamic_inject_calls": 0,
+        "v22_dynamic_triggers": [],
+        "v22_dynamic_cards": []
+      },
+      "promotion_trajectory": {
+        "tokens_to_first_promotion": 2770277,
+        "first_promotion_episode": 1,
+        "episode_breakdown": [
+          {
+            "episode": 1,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 2770277,
+            "cumulative_tokens": 2770277
+          },
+          {
+            "episode": 2,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 1661392,
+            "cumulative_tokens": 4431669
+          },
+          {
+            "episode": 3,
+            "status": "candidate_ready",
+            "accepted": true,
+            "episode_tokens": 1529180,
+            "cumulative_tokens": 5960849
+          }
+        ]
+      },
+      "active_inject_cards": [],
+      "route_receipt": null,
+      "audit": {
+        "gate_telemetry": {
+          "total_rejects": 0,
+          "by_stage": {},
+          "by_code": {}
+        },
+        "starmind_result": {
+          "status": "completed",
+          "stop_reason": "budget: max-iters",
+          "promotions": 3,
+          "episodes": 3,
+          "optimization_outcome": "promoted"
+        },
+        "starmind_tokens": 5960849,
+        "final_promotion_commit": "6634be78297905c5c7d147dd537b2b3f962555a7",
+        "final_candidate_sha256": "4c16de72973c586d74edc3e037894f69b235cdfe99f10ea145e7fc349ade46a5",
+        "hg_v32_static_pass": true,
+        "hg_v32_static_rejects": [],
+        "universal_final_stripped": {
+          "task_id": "L1_P44",
+          "mode": "final",
+          "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/waveA_20261208_waveA_exp_off_L1_P44_rep1/L1_P44/strict_waveA_audit/promoted_kernel.py",
+          "contract_id": "strict-universal-final-v2",
+          "all_pass": true,
+          "valid": true,
+          "correct": true,
+          "cases_passed": 9,
+          "cases_total": 9,
+          "candidate_ms": 5.118976,
+          "reference_ms": 37.158913,
+          "speedup_eager": 7.259052,
+          "gpu_name": "NVIDIA A30",
+          "roofline_bound": "MEM",
+          "roofline_ms": 4.6034,
+          "roofline_min_bytes_gb": 4.295,
+          "roofline_flops_g": 4.295,
+          "cand_roofline_pct": 89.93,
+          "ref_roofline_pct": 12.39,
+          "stripped_template": false
+        },
+        "hg32_stress": {
+          "task_id": "L1_P44",
+          "all_adv_pass_1e4": true,
+          "all_adv_pass_1e2": true,
+          "cases": {
+            "canon_rand": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 2.384185791015625e-07,
+              "mean_abs_diff": 2.2800843879622334e-08
+            },
+            "randn": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 4.76837158203125e-07,
+              "mean_abs_diff": 1.765502943840147e-08
+            },
+            "outlier_500": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 7.62939453125e-06,
+              "mean_abs_diff": 1.0038704312265168e-09
+            },
+            "sharp_5x": {
+              "passed_1e4": true,
+              "passed_1e2": true,
+              "max_abs_diff": 1.9073486328125e-06,
+              "mean_abs_diff": 8.728687106440702e-08
+            }
+          },
+          "ast_v32_rejects": [],
+          "hg32_compliant": true
+        }
+      },
+      "finished_at": "2026-12-08T19:20:04+0800"
+    }
+  },
+  "in_progress": {},
+  "failed_attempts": [
+    {
+      "job_id": "waveA_flat_loto_L1_P40_rep1",
+      "worker_id": "waveA_w2_g2",
+      "attempt": 1,
+      "rc": 1,
+      "used_tokens": 698556,
+      "ts": "2026-12-08T16:52:17+0800"
+    },
+    {
+      "job_id": "waveA_exp_off_L1_P44_rep1",
+      "worker_id": "waveA_w1_g0",
+      "attempt": 1,
+      "rc": 1,
+      "used_tokens": 1132866,
+      "ts": "2026-12-08T16:55:42+0800"
+    },
+    {
+      "job_id": "waveA_v22_loto_L1_P40_rep1",
+      "worker_id": "waveA_w4_g1",
+      "attempt": 1,
+      "rc": 1,
+      "used_tokens": 8941380,
+      "ts": "2026-12-08T17:19:11+0800"
+    },
+    {
+      "job_id": "waveA_exp_off_L1_P40_rep1",
+      "worker_id": "waveA_w2_g2",
+      "attempt": 1,
+      "rc": 1,
+      "used_tokens": 1410098,
+      "ts": "2026-12-08T17:19:17+0800"
+    },
+    {
+      "job_id": "waveA_v22_loto_L1_P88_rep1",
+      "worker_id": "waveA_w1_g0",
+      "attempt": 1,
+      "rc": 1,
+      "used_tokens": 3007067,
+      "ts": "2026-12-08T17:30:12+0800"
+    }
+  ],
+  "updated_at": "2026-12-08T19:20:14+0800",
+  "requeued_gpu_busy_history": [
+    {
+      "job_id": "waveA_exp_off_L1_P44_rep1",
+      "reason": "gpu_busy_aborted_early_0prom",
+      "old_tokens": 1132866,
+      "requeued_at": "2026-12-08T17:54:05+0800"
+    },
+    {
+      "job_id": "waveA_flat_loto_L1_P40_rep1",
+      "reason": "gpu_busy_aborted_early_0prom",
+      "old_tokens": 698556,
+      "requeued_at": "2026-12-08T17:54:05+0800"
+    },
+    {
+      "job_id": "waveA_exp_off_L1_P40_rep1",
+      "reason": "gpu_busy_aborted_early_0prom",
+      "old_tokens": 1410098,
+      "requeued_at": "2026-12-08T17:54:05+0800"
+    }
+  ]
+}

@@ -19,13 +19,20 @@ def bind_reviewer(proxy, task_root, config):
         numerical_contract = {key: value for key, value in contract.items()
                               if key not in {"input_rule", "freeze_status"}}
         numerical_contract["harness_contract_sha256"] = canonical_hash(contract)
+        grouped = {}
+        for finding in findings:
+            identity = (finding["line"], finding["code"])
+            if identity in grouped:
+                grouped[identity]["detail"] += "; " + finding["detail"]
+            else:
+                grouped[identity] = dict(finding)
         result = review_static(
             task_id=config["task_id"] + ":" + task_root.name,
             source=source, source_id=digest(source), reference=reference.decode("utf-8"),
             reference_id=digest(reference), contract_id=canonical_hash(contract),
             supported_domain=json.dumps(supported_domain, sort_keys=True),
-            numerical_contract=json.dumps(numerical_contract, sort_keys=True), findings=findings,
-            call_model=proxy.call_model, audit_dir=task_root / "runtime-review")
+            numerical_contract=json.dumps(numerical_contract, sort_keys=True), findings=list(grouped.values()),
+            call_model=proxy.call_model, audit_dir=task_root / "runtime-review", model=proxy.model)
         # The helper keeps every rationale privately. The optimizer only gets a
         # gate decision; harness receives its exact minimal hash-bound review.
         return result["review"]

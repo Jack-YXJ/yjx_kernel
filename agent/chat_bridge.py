@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import threading
 import time
 
@@ -50,7 +51,7 @@ def make_server(backend, secret, port):
 
         def setup(self):
             super().setup()
-            self.connection.settimeout(20)
+            self.connection.settimeout(1200)
 
         def send_json(self, status, payload):
             body = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode('utf-8')
@@ -100,9 +101,14 @@ def make_server(backend, secret, port):
             except (ValueError, UnicodeDecodeError, TimeoutError, OSError):
                 self.send_json(400, {'error': {'message': 'Invalid request body', 'type': 'invalid_request_error'}})
                 return
-            if not active.acquire(blocking=False):
-                self.send_json(429, BridgeError('busy', 'Only one request can run at a time.', 429).as_dict())
+            queue_timeout = 900.0
+            wait_start = time.monotonic()
+            if not active.acquire(timeout=queue_timeout):
+                self.send_json(429, BridgeError('busy', f'Model bridge queue wait timed out ({queue_timeout:.0f}s); only one model request can run at a time.', 429).as_dict())
                 return
+            queue_wait_seconds = time.monotonic() - wait_start
+            if queue_wait_seconds > 1.0:
+                print(f'[chat_bridge] request waited in queue for {queue_wait_seconds:.1f}s before acquiring model slot', file=sys.stderr, flush=True)
             try:
                 if not request.get('stream', False):
                     self.send_json(200, backend.complete(request, wire_sha256=hashlib.sha256(wire).hexdigest()).response())

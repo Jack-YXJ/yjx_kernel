@@ -1,108 +1,45 @@
-# yjx_kernel
+# yjx_kernel — 大模型进化式 GPU Triton Kernel 优化研究仓库
 
-个人 GPU Kernel 研究工作区。建立于 2026-10-22。
-
-这个目录的用途：**在 FlowUs 打不开的情况下，用本地文档替代它**，把「目录状态、实验脚本、启动方式、负载检查、版本推进」全部落成可复查的文字。所有结论都标注是「实测」还是「推断」，不把没验证的东西写成事实。
-
----
-
-## 1. 文档索引
-
-| 文档 | 内容 | 什么时候看 |
-| --- | --- | --- |
-| [docs/00-目录检查与写入.md](docs/00-目录检查与写入.md) | 本目录的权限、写入探针、磁盘、工具链实测结果；可复用的检查脚本 | 换机器、换账号、怀疑写不进去时 |
-| [docs/01-实验脚本与启动.md](docs/01-实验脚本与启动.md) | 入口层级、全部子命令、`run` 参数默认值与合法范围、三种启动方式、产物目录 | 要跑实验时 |
-| [docs/02-负载监测与预算.md](docs/02-负载监测与预算.md) | GPU 空闲判定、租约、监测网页、预算账本、暂停标记、排障顺序 | 启动前 / 跑着的时候 / 卡住时 |
-| [docs/03-版本控制.md](docs/03-版本控制.md) | git 初始化、分支与提交规范、实验版本记录法、每次实验的 checklist | 每次推进前后 |
-| [docs/04-背景与术语.md](docs/04-背景与术语.md) | 课题目标、Atrex / Pi / 经验卡 / 快照 / 配对评测，替代 FlowUs 的速查 | 忘了某个词是什么意思时 |
+> **同步与核查口径**：`2026-12-08 21:00 CST`（远端 SSH 清理对齐 → 本地 → GitHub `main` 一致）  
+> **评测核心纪律**：纯 IEEE FP32（`allow_tf32=False`）· `64 MiB` L2 Flush（16M × int32）· 严格 LOTO（Leave-One-Task-Out）· 零选择性报喜（同步公开全部失败边界与集群锁频排查）
 
 ---
 
-## 2. 目录检查与写入（2026-10-22 实测）
+## 一、核心成果速览（截至 2026-12-08）
 
-完整过程见 [docs/00-目录检查与写入.md](docs/00-目录检查与写入.md)。结论：
-
-| 检查项 | 结果 |
-| --- | --- |
-| 目录创建 | `mkdir -p /data/weiruiyang2024/yjx_kernel` 成功 |
-| 属主 | `weiruiyang2024:weiruiyang2024` |
-| 写入探针 | 创建 → 读回 → 删除，全部成功（`WRITE_OK`） |
-| 权限位探针 | `chmod 600` 生效，`-rw-------`（`PERM_OK`） |
-| 磁盘 | `/dev/sdb1` 28T，已用 13T，**可用 14T（48%）** |
-| git | 2.34.1 |
-| python3 | 3.10.12（`/usr/bin/python3`） |
-
-一句话：**这个目录可读可写可执行，空间充足，可以直接开工。**
+| 阶段 / 维度 | 核心指标与结论 | 原始证据入口 |
+|---|---|---|
+| **HardGate v3 + v3.2 反作弊体系** | 回扫 **51** 个历史优胜核：**41/51** 严格合规，**5/5** 精准捕获 INT8 IMMA 走私（表面 `2.84×–15.11×`，`outlier_500` 误差高达 `6.24e+4`），良性误伤 **0/6**；经验库清洗提纯为 **64 张纯 FP32 净卡** | [`starmind_v22_hg32/HARDGATE_V3_V32_SPEC.md`](starmind_v22_hg32/HARDGATE_V3_V32_SPEC.md) · [`fig1_hardgate_backscan.png`](deliverables/assets_20261208/fig1_hardgate_backscan.png) |
+| **Experience v2.2 & 0 经验自举** | A30 同家族访存归约稳居 **`90%–96.2%` HBM Roofline**；`L2_P99` 纯 FP32（禁 `aten.mm` / 禁 INT8）正面超越 cuBLAS（`1.0492×`）；Wave 3 零先验冷启动 **6/6** 全通，净卡自生长 `0 → 14` 张，首次晋升 Token **`-68.0%`** | [`starmind_v22_hg32/EXPERIENCE_MECHANISM_DESIGN.md`](starmind_v22_hg32/EXPERIENCE_MECHANISM_DESIGN.md) · [`fig3_l2p99_and_bootstrapping.png`](deliverables/assets_20261208/fig3_l2p99_and_bootstrapping.png) |
+| **四代 GPU 2×2 架构解耦** | 覆盖 **Volta V100S (`1134 GB/s`, SM 7.0) / Turing T4 (`320 GB/s`, SM 7.5) / Ampere A30 (`933 GB/s`, SM 8.0) / Ada L4 (`300 GB/s`, SM 8.9)**：访存 L1 跨 4 代零样本稳居 `73%–96%` Roofline；L2 计算融合在无 `cp.async` 的 V100S 全员退化 (`0.775×–0.883×`)，证实退化根因是微架构流水线而非带宽；**Ada L4 `v2.2 [ada/l4]` 闭环将 `L2_P99` 从 `0.9782×` 翻转回 `1.0043×`** | [`results/cross_gpu_20261208/`](results/cross_gpu_20261208/) · [`fig5_4gpu_2x2_decoupling.png`](deliverables/assets_20261208/fig5_4gpu_2x2_decoupling.png) |
+| **Wave A 18/18 正式三臂消融** | 同底座严格对照 `EXP_OFF / FLAT_LOTO / V22_LOTO × 6 题`：`FLAT_LOTO` **6/6** PureTriton（5/6 双门禁）综合通过率最高；`V22_LOTO` 拿下 `L1_P40` 最快单核（`1.045 ms`）与 `L1_P88` 最低成本（`3.01M` Token / `9.00×`），同时坦诚暴露 `L2_P99` 5 次动态注入上下文过载与 `L1_P48` OOD 分支缺陷 | [`results/waveA_3arm_ablation_20261208/`](results/waveA_3arm_ablation_20261208/) · [`fig6_waveA_3arm_ablation.png`](deliverables/assets_20261208/fig6_waveA_3arm_ablation.png) |
+| **同卡对标 `torch.compile (Inductor)`** | 100% 空闲 A30 GPU 0（40 轮中位数 + `p10/p90`）**6/6 全胜 `torch.compile (default)`**：`L1_P44 1.671×`、`L1_P40 1.544×`、`L1_P47 1.167×`、`L1_P48 1.140×`、`L1_P88 1.018×`、`L2_P99 1.004×`（纯 Triton 零 cuBLAS，达实频算力上限 **`92.79%`**） | [`waveA_gpu0_unified_with_compile_20261208.json`](results/waveA_3arm_ablation_20261208/waveA_gpu0_unified_with_compile_20261208.json) · [`fig7_vs_torch_compile.png`](deliverables/assets_20261208/fig7_vs_torch_compile.png) |
+| **锁频破案 × 独立对抗审计** | 实锤集群 A30 `G0/1/3` 满载锁频 **`930 MHz`** vs `G2` 睿频 **`1440 MHz`**（`1.548×` 频差，四卡 HBM 同为 `1215 MHz`），校准满频口径 `L1_P40≈10.3×`、`L1_P44≈4.9×`、`L1_P88 9.00×` 跨频不变；GPT-6.2-Sol 独立对抗审计 6 核 **0 作弊 / 0 违物理**，沉淀 4 项极端边界进入 HardGate v3.3 | [`fig8_clock_lock_diag.png`](deliverables/assets_20261208/fig8_clock_lock_diag.png) |
 
 ---
 
-## 3. 快速开始（最短路径）
+## 二、仓库目录导航
 
-```bash
-# 0. 看有哪些题
-cd /data/weiruiyang2024/starmind && ./experiment tasks
-
-# 1. 看 GPU 是否真空闲（关键：utilization 必须 0，显存 <= 8 MiB，无计算进程）
-nvidia-smi --query-gpu=index,uuid,utilization.gpu,memory.used --format=csv
-nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name --format=csv
-
-# 2. 只准备，不烧钱（不调模型、不占 GPU）
-./experiment run --name my-exp --config configs/my-exp.json --prepare-only
-
-# 3. 正式跑
-./experiment run --name my-exp --resume
-
-# 4. 看进度（另开一个终端）
-./experiment show my-exp --watch
-./experiment monitor          # 然后浏览器开 http://127.0.0.1:8765/
-
-# 5. 停
-./experiment stop my-exp
-```
-
-⚠️ 注意：**实验框架在 `starmind/`，不在本目录。** 本目录是文档与个人工作区，不复制那套代码。
+* **`deliverables/`** — 最终汇报成品（可直接用于答辩/组会）：
+  * [15 页完整汇报 PPTX（终版）](deliverables/GPU_Kernel进化优化_完整实验历程与全量成果汇报_20261208.pptx)
+  * [15 页 PPT 逐页完整口播讲稿（含高频 Q&A）](deliverables/GPU_Kernel进化优化_15页PPT逐页完整讲稿_20261208.md)
+  * [科研探索与实验成果总汇报（Markdown）](deliverables/科研探索与实验成果总汇报_20261208.md)
+  * [交互式实验汇报看板（HTML）](deliverables/科研探索与实验汇报看板_20261208.html)
+  * [`deliverables/assets_20261208/`](deliverables/assets_20261208/) — 全部 8 张 300-DPI 论文/汇报级高清图表与同步汇总数据
+* **`starmind_v22_hg32/`** — 冻结版核心实现制品（HardGate v3/v3.2、Experience v2.1/v2.2、64 张纯 FP32 净卡库、跨卡 Colab 脚本、单测与补丁）
+* **`results/`** — 全部结构化实测结果与审计归档：
+  * [`results/waveA_3arm_ablation_20261208/`](results/waveA_3arm_ablation_20261208/) — Wave A `18/18` 汇总、manifest、同卡 `vs torch.compile` 基准及全部 **14 个通过严格门禁的 Wave A 优胜 Triton 内核源码**（`promoted_kernels/`）
+  * [`results/cross_gpu_20261208/`](results/cross_gpu_20261208/) — Ada L4 扩展 9 核与华为云 Volta V100S 19 核全量结果
+  * [`results/stageA_ryan50_audit_20261208/`](results/stageA_ryan50_audit_20261208/) — Stage A 50-Run 只读严格回扫总结
+  * 历史 2026-11 矩阵汇总 CSV / JSON 保留在 `results/` 根目录（超大原始运行日志目录由 `.gitignore` 排除）
+* **`scripts/`** — 实验编排、严格评测、跨卡同步与图表/PPT 构建脚本：
+  * [`scripts/starmind_v22_20261208/`](scripts/starmind_v22_20261208/) — 统一单卡 `torch.compile` 基准、Stage A/B 编排器、L4/V100S 跨卡评测、HardGate v3.2 与 Experience v2.2 源码
+  * [`scripts/deliverables_20261208/`](scripts/deliverables_20261208/) — 4 张新 300-DPI 图表与 15 页 PPTX 全自动复现脚本
+* **`docs/` · `experiments/` · `agent/` · `harness/` · `integration/` · `memory/`** — 早期（2026-10 至 2026-11）基线架构、文档与试点代码完整留档（敏感凭据与原始大日志已由 `.gitignore` 严格隔离）。
 
 ---
 
-## 4. 与相邻目录的关系
+## 三、安全与同步规范
 
-| 目录 | 是什么 | 能不能改 |
-| --- | --- | --- |
-| `starmind/` | **主实验仓库**（git，分支 `ai_try1`）。跨任务经验迁移框架，`./experiment` 在这里 | 可以，但改动要 commit |
-| `starmind-deepseek-profiles/` 等 4 个 | `starmind` 的 **git worktree**（不同分支的历史快照） | 只读参考 |
-| `ljx_kernel/` | **别人的** GPU Kernel 工作区，README 明确写 "Please do not modify" | ❌ 不要改 |
-| `yjx_kernel/` | **本目录**，你的工作区 | ✅ 随便改 |
-| `tools/downloads/` | 下载缓存（Nsight Compute、CUDA redistrib） | 只读 |
-| `docs/` | 服务器公共说明（禁止泄露密钥、不改服务器环境） | 只读 |
-
----
-
-## 5. 当前实验状态（2026-10-22 快照）
-
-- 最新批次：`starmind/runs/continual20_route_20261020_a2/`，状态 **stopped**
-- 进度：**3 / 20 题完成**（L1_P25 → L1_P26 → L1_P19），其余 17 题 pending
-- 停止原因：`prefix_checkpoint`（只验证链路闭环，**不做对比**，`run-scope.json` 里 `comparison: false`）
-- 经验库：4 张卡（Swish / GELU / ReLU / 一张「评测前核对候选身份」的元经验）
-- 预算：1000 万总账，已计 5,609,096，**剩 4,390,904**
-- 无实验进程在跑；4 张卡全部空闲（`0%` / `4 MiB` / 无计算进程，2026-10-22 实测），可直接启动
-
----
-
-## 6. 待确认（FlowUs 打不开导致的缺口）
-
-以下内容目前只能从代码和文档反推，**没有原始设计页可对照**，需要你确认：
-
-1. `docs/stage/科研方向建议.md` 在 `starmind` 里已被删除（git status 显示 `D`），但多处文档还在链接它 → 原始科研方向要求已丢失
-2. 新题单（5 组：激活/归约/Softmax/矩阵乘/GEMM+epilogue）只写在 `docs/stage/题目清单1.md`，**还没落成 `configs/` 里的配置**
-3. `configs/continual20_route_20261020_a2.json` 用的仍是旧题序（含 L2_P9/P12，缺 L1_P23/P24）
-4. 结算竞态修复（`batch.py` / `plan.py` / `model_session.py`）**还没 commit**
-5. 无经验对照组（baseline）从未跑过，所以目前**没有任何迁移收益结论**
-
----
-
-## 7. 约定
-
-- 本目录所有文档用中文，路径用绝对路径或相对本目录的路径
-- 每条结论标注来源：`实测` / `代码推断` / `文档记载` / `待确认`
-- 不写「应该」「大概」；不确定就写「待确认」
-- 实验产物不放在本目录，统一在 `starmind/runs/<实验名>/`
+* `.gitignore` 强制排除所有密钥与敏感凭据（`docs/Key.txt`、`.secrets/`、`auth.json`、`*.key`、`.env*` 等）以及大体积运行缓存（`runs/`、`logs/`、`backups/`、`vendor/`、`*.zip`、`*.tar.gz`、`*.ncu-rep`）。
+* 任何涉及共享服务器上的只读外部目录（如 `/data/weiruiyang2024/starmind/`、队友目录及冻结评测基准）均未做修改或纳入本仓库覆盖。

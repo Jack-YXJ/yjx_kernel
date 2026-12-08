@@ -62,7 +62,7 @@ class TokenizerBinding:
 class FixedLengthProtocol:
     target_tokens: int
     content_token_budget: int
-    max_field_chars: int = 512
+    max_field_chars: int = 2400
     truncation_step_chars: int = 8
     padding_atoms: tuple[str, ...] = (" .", " ", "\n", "\t", "~")
     padding_tails: tuple[str, ...] = ("", ".", " ", "\n", "~")
@@ -327,6 +327,10 @@ def retrieve_fixed(pool, condition, *, token_budget, audit_path, protocol,
     if count > len(candidates) or count > max_cards:
         raise ValueError("Invalid paired selection count")
     selected = candidates[:count]  # Never skip an oversized card or try a second draw.
+    if condition == "C2" and count >= 2 and not any(row["outcome"] == "failure" for row in selected):
+        first_failure = next((row for row in candidates[count:] if row["outcome"] == "failure"), None)
+        if first_failure is not None:
+            selected = selected[:-1] + [first_failure]
     audit = {
         **contract, "protocol": protocol.to_dict(), "condition": condition,
         "query": data["query"], "eligible": data["eligible"], "excluded": data["excluded"],

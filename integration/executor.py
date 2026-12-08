@@ -24,7 +24,7 @@ def executor_class(native, *, review_source=None):
 
         def invoke(self, source, *, operation="evaluate", deadline=None, live=lambda: True,
                    anchor=False, collect_source=False, incumbent=None, gates=None,
-                   schedule=None, per_run_timeout=None, **unused):
+                   schedule=None, per_run_timeout=None, seed=None, config_path=None, **unused):
             import fcntl
             if operation not in {"evaluate", "profile", "abba"}:
                 raise ValueError("Only fixed evaluation and full-forward NCU profiling are supported")
@@ -39,16 +39,62 @@ def executor_class(native, *, review_source=None):
             from .static_review import check_source, StaticGateRejected
             reference_anchor = anchor or (operation == "profile" and source == (
                 self.problem["source"] + "\nModelNew = Model\n").encode())
+            effective_config = {**self.config, "harness_config": str(config_path)} if config_path else self.config
             try:
-                review = check_source(source, self.problem, self.config, directory,
+                review = check_source(source, self.problem, effective_config, directory,
                                       reviewer=self.review_source, anchor=reference_anchor)
             except StaticGateRejected as error:
                 from aka.light.runtime.request_errors import AgentRequestError
-                raise AgentRequestError("Candidate static gate did not approve execution",
-                    code=error.code, candidate_sha256=digest(source), gate_decision="not_approved") from None
+                findings_file = directory / "static-findings.json"
+                reject_details = []
+                if findings_file.is_file():
+                    all_findings = json.loads(findings_file.read_text(encoding="utf-8"))
+                    for item in all_findings:
+                        if item.get("severity") in ("reject", "review"):
+                            reject_details.append({
+                                "line": item.get("line"),
+                                "code": item.get("code"),
+                                "detail": item.get("detail"),
+                            })
+                            if len(reject_details) >= 20:
+                                break
+                review_file = directory / "static-review.json"
+                if review_file.is_file():
+                    try:
+                        review_payload = json.loads(review_file.read_text(encoding="utf-8"))
+                        verdicts = {item.get("finding"): item for item in review_payload.get("findings", [])}
+                        for item in reject_details:
+                            verdict = verdicts.get(f"{item['line']}:{item['code']}")
+                            if verdict:
+                                item["reviewer_decision"] = verdict.get("decision")
+                                item["reviewer_rationale"] = str(verdict.get("rationale"))[:400]
+                    except (OSError, ValueError, TypeError):
+                        pass
+                if error.code == "hard_static_reject":
+                    msg = (
+                        "Candidate static gate hard-rejected execution. "
+                        "Notice: The entire kernel.py file is scanned, including unused reference Model, "
+                        "get_inputs(), and helper functions. Please submit ONLY ModelNew with native Triton code "
+                        "and clean allocation (torch.empty/new_empty/view/reshape); remove PyTorch computational fallbacks."
+                    )
+                else:
+                    msg = (
+                        "Candidate static gate did not approve execution: an ambiguous construct "
+                        "could not be resolved by the reviewer. The rejection is about the specific "
+                        "findings below, not about retaining the reference Model or get_inputs(). "
+                        "Rewrite those lines so their semantics are locally provable, then resubmit."
+                    )
+                raise AgentRequestError(
+                    msg,
+                    code=error.code,
+                    candidate_sha256=digest(source),
+                    gate_decision="not_approved",
+                    findings=reject_details,
+                ) from None
             kind = "reference-anchor" if anchor else "candidate"
+            effective_seed = self.config["seed"] if seed is None else int(seed)
             request = {"directory": str(directory), "kind": kind, "device": self.gpu["index"],
-                       "seed": self.config["seed"], "config": self.config["harness_config"],
+                       "seed": effective_seed, "config": effective_config["harness_config"],
                        "metadata": self.config["metadata"], "review": review}
             write_json(directory / "request.json", request)
             command = [sys.executable, "-B", "-m", "integration.worker", "--request", str(directory / "request.json")]
@@ -83,18 +129,30 @@ def executor_class(native, *, review_source=None):
                             break
                         except BlockingIOError:
                             time.sleep(0.2)
-                    while compute_processes(self.gpu["uuid"]):
-                        if not live() or time.monotonic() >= queue_deadline:
-                            raise TimeoutError("Selected GPU has an external compute process")
-                        time.sleep(0.5)
                     last_poll = 0.0
 
                     def monitor(pgid):
                         nonlocal last_poll
+                        if os.environ.get("YJX_ALLOW_GPU_SHARING") == "1":
+                            return False
                         if time.monotonic() - last_poll < 1:
                             return False
                         last_poll = time.monotonic()
-                        return bool(compute_processes(self.gpu["uuid"]) - group_members(pgid))
+                        observed = compute_processes(self.gpu["uuid"])
+                        members = group_members(pgid)
+                        unexpected = {pid for pid in observed - members if Path(f"/proc/{pid}").exists()}
+                        if not unexpected:
+                            return False
+                        time.sleep(0.1)
+                        confirmed = unexpected & compute_processes(self.gpu["uuid"]) - group_members(pgid)
+                        confirmed = {pid for pid in confirmed if Path(f"/proc/{pid}").exists()}
+                        if confirmed:
+                            write_json(directory / "interference.json", {"controller_pid": pgid,
+                                "observed_pids": sorted(observed), "known_members": sorted(members),
+                                "confirmed_external": sorted(confirmed),
+                                "proc_status": {str(pid): Path(f"/proc/{pid}/status").read_text()
+                                                for pid in confirmed if Path(f"/proc/{pid}/status").exists()}})
+                        return bool(confirmed)
 
                     process, failure = run_process(command, directory, environment,
                         deadline=deadline, live=live, monitor=monitor)
@@ -147,6 +205,18 @@ def executor_class(native, *, review_source=None):
                 finally:
                     control.release_slot()
             args = parse_gateway(command[2:])
+            if args is None:
+                help_text = (
+                    "Available evaluation tools (fixed policy; arbitrary arguments rejected):\n"
+                    "  --kind run --mode full --no-sync\n"
+                    "      Run full isolated GPU correctness (18 cases across 2 fresh processes) and latency evaluation.\n"
+                    "  --kind profile --sync profiles/NAME [--profile-source]\n"
+                    "      Run full-forward NCU hardware profiling for all kernels after 10 warmups.\n"
+                    "  --baseline-path PATH --comparison-repeats 2 --comparison-run-timeout 7800\n"
+                    "      Run single-process shared-input ABBA timing comparison between incumbent and candidate.\n"
+                    "Notes: Candidate file must be kernel.py defining Triton ModelNew only; PyTorch computational fallbacks are rejected.\n"
+                )
+                return subprocess.CompletedProcess(command, 0, help_text, "")
             plan = Evaluation(self.problem, self.config).prepare(args, Path(cwd), environment,
                 identity_key=b"", mode="leaderboard", repetitions=1)
             control.acquire_slot()

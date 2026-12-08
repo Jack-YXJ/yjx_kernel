@@ -10,13 +10,15 @@ from unittest.mock import Mock, patch
 
 from harness.contract import EvidenceError, load_contract
 from harness.static_check import scan, require_clear
-from .budget_proxy import AccountingError, BudgetProxy, Ledger
+from .budget_proxy import AccountingError, BudgetProxy, Ledger, MAX_UNRESOLVED_USAGE
 from .common import MODEL, ROOT, digest, read_json, write_json
 from .profiling import prepare as prepare_profile
 from .static_review import StaticGateRejected, bind_reviewer, check_source
 
 
-SOURCE = b"import triton.language as tl\ndef indices(x):\n    return x.to(tl.int64)\n"
+# `to(tl.int64)` is now a recognised index widening, so it no longer reaches the
+# reviewer. Use a genuine precision cast, which still requires a model decision.
+SOURCE = b"import triton.language as tl\ndef narrow(x):\n    return x.half()\n"
 REFERENCE = "def reference(x):\n    return x\n"
 
 
@@ -107,16 +109,44 @@ class ReviewIntegrationTests(unittest.TestCase):
                 self.assertEqual(len(proxy.requests), 1)
                 self.assertEqual(ledger.read()["total"], 18)
 
-    def test_missing_usage_blocks_followups_without_free_retry(self):
+    def test_missing_usage_is_charged_and_only_closes_at_the_bound(self):
+        """A lost completion is billed and counted, never silently retried."""
         ledger = Ledger(self.root / "budget.json")
         with FixtureProxy(ledger, missing_usage=True) as proxy:
             reviewer = bind_reviewer(proxy, self.root, self.config)
-            for attempt, source in enumerate((SOURCE, SOURCE, SOURCE + b"\n")):
+            for attempt in range(2):
                 with self.assertRaises(RuntimeError):
-                    check_source(source, self.problem, self.config, self.directory(str(attempt)), reviewer=reviewer)
+                    check_source(SOURCE, self.problem, self.config,
+                                 self.directory("same" + str(attempt)), reviewer=reviewer)
+            # Identical source is a cached context: the loss is not re-dispensed.
             self.assertEqual(len(proxy.requests), 1)
-            self.assertTrue(ledger.read()["unknown"])
-            self.assertIsNone(ledger.read()["receipts"][0]["usage"])
+            state = ledger.read()
+            self.assertFalse(state["unknown"])
+            self.assertEqual(state["unresolved_count"], 1)
+            self.assertIsNone(state["receipts"][0]["usage"])
+            self.assertEqual(state["total"], state["receipts"][0]["charged_prompt_tokens"])
+            self.assertGreater(state["total"], 0)
+            # A genuinely new context is a new decision and is allowed to dispatch.
+            with self.assertRaises(RuntimeError):
+                check_source(SOURCE + b"\n", self.problem, self.config,
+                             self.directory("changed"), reviewer=reviewer)
+            self.assertEqual(len(proxy.requests), 2)
+            self.assertEqual(ledger.read()["unresolved_count"], 2)
+
+    def test_unresolved_losses_stop_the_campaign_at_the_bound(self):
+        ledger = Ledger(self.root / "budget.json")
+        with FixtureProxy(ledger, missing_usage=True) as proxy:
+            reviewer = bind_reviewer(proxy, self.root, self.config)
+            for index in range(MAX_UNRESOLVED_USAGE):
+                with self.assertRaises(RuntimeError):
+                    check_source(SOURCE + b"\n" * index, self.problem, self.config,
+                                 self.directory("loss" + str(index)), reviewer=reviewer)
+            self.assertEqual(ledger.read()["unresolved_count"], MAX_UNRESOLVED_USAGE)
+            self.assertEqual(len(proxy.requests), MAX_UNRESOLVED_USAGE)
+            with self.assertRaises(RuntimeError):
+                check_source(SOURCE + b"\n" * 99, self.problem, self.config,
+                             self.directory("after-bound"), reviewer=reviewer)
+            self.assertEqual(len(proxy.requests), MAX_UNRESOLVED_USAGE)
 
     def test_partial_decision_is_billed_but_never_approved_or_retried(self):
         ledger = Ledger(self.root / "budget.json")

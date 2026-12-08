@@ -23,9 +23,12 @@ def adapt_result(raw, *, source_sha256, evidence_file, contract_sha256):
     passed = (not anchor and raw.get("valid") is True and raw.get("all_pass") is True
               and raw.get("correct") is True and raw.get("eligible_for_success") is True
               and raw.get("fresh_process_verified") is True)
+    inner_ok = (not anchor and raw.get("eval_tier") == "inner" and raw.get("status") == "inner_passed"
+                and raw.get("valid") is True and raw.get("all_pass") is True and raw.get("correct") is True)
     reference_ok = anchor and raw.get("reference_valid") is True and raw.get("status") == "reference_anchor"
     failure = raw.get("failure") or {}
-    result = {"all_pass": passed, "correct": passed or reference_ok, "valid": passed,
+    result = {"all_pass": passed, "inner_pass": inner_ok, "eval_tier": raw.get("eval_tier", "final"),
+              "correct": passed or inner_ok or reference_ok, "valid": passed or inner_ok,
               "eligible_for_success": passed, "reference_valid": raw.get("reference_valid") is True,
               "kind": raw.get("kind"),
               "candidate_sha256": source_sha256, "reference_sha256": raw.get("reference_sha256"),
@@ -37,7 +40,7 @@ def adapt_result(raw, *, source_sha256, evidence_file, contract_sha256):
               "reason": failure.get("reason"), "failures": [failure] if failure else [],
               "timing_statistic": "median", "speedup": raw.get("speedup"),
               "review_status": raw.get("review_status"), "harness_status": raw.get("status")}
-    if not (passed or reference_ok):
+    if not (passed or inner_ok or reference_ok):
         result["reason"] = result["reason"] or "incomplete_harness_evidence"
         if not result["failures"]:
             result["failures"] = [result["reason"]]

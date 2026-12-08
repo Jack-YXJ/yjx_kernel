@@ -1,76 +1,188 @@
 # 当前进展
 
-## 2026-11-08 05:28 Perth｜收尾用于团队框架调整，暂不启动pilot
+## 当前P24批次运行期间｜成本明细已核账，下一批C3与容量消融准备完成
 
-- 当前完成：v5完整GPU验收退出0，18/18规定case通过、两个候选新进程；主候选10.66654ms，eager10.69210ms，compile64.37171ms。原JSON、样本中位数、比值及输出/trace映射的有限独立核对已完成。仅接线样本，与eager几乎持平，无迁移结论。
-- 真实NCU profiling已完成且原报告/CSV一致性已独立核查：两个launch，各1701项metrics；它不替代无profiling计时。
-- 正式科研：两题pilot、C0–C3三顺序、冻结留出、消融均未运行。已明确向用户报告，未用组件/测试数冒充完成度。
-- 当前动作：冻结已有产物、整理阶段交接、关闭子智能体；等待用户调整团队框架，不新增实验或功能。
-- 交接入口：docs/阶段交接_20261108.md；详细下一步、进程和证据位置见HANDOFF。
+- scripts/summarize_usage.py逐条核对receipt ID跨任务唯一、输入+输出=总token、账本总和，生成results/task-usage.csv与usage-summary.json。训练C0=4任务/24调用/410418token；C1/C2/C3各12任务72调用，token分别1253363/1248740/1246472。美元仍null，3次旧中断未知独立列出，不归零。
+- 下一批scripts/p24-c3-and-capacity-20261108.json已准备未启动：三组P24-C3及A/P49/k1容量消融；须当前批次终态、配对receipt和不存在目标目录核验后执行。当前桥33304/session64320仍活跃，四job已实时验证，不并发新桥。
 
-## 2026-11-08 05:08 Perth｜v5完整GPU验收在跑，正式结果仍为零
+## 2026-11-08 12:11 Perth｜50任务完成，剩余P24条件已启动
 
-- 已完成：两种GPU参考执行及真实NCU profiling；原生Atrex/Pi检查、经验库、同任务预算内静态审核已形成可用代码。它们不是正式对照结论。
-- 当前：v5在GPU0运行，wrapper2835836，25分钟上限；commit e46a6a37acb94b4a5611f8c1e3b0bc0323a9a340。新采集采用单session及每case独立correlation/线程/时间边界，controller从原trace重建核验。独立复核已允许工程实跑，完整结果尚待。
-- 真实科研完成度：两题pilot未完成；C0–C3三顺序、留出、消融未运行；没有经验迁移有效性的结论。不能用测试数或文件数替代这些交付。
-- 下一步只做两件事：完整候选验收；两题同模型/high/512k、显式1 episode的成本pilot。该pilot预算层不与不同episode正式对照混算。暂不扩框架。
-- 前期在新增隔离和逐case观测上投入过多，拖慢了端到端结果；已收敛优先级，保留故障和修复证据。
-- 需要用户做什么：无。额外付费API未启用；订阅实际美元分摊未知。
+- A/B/C P49-C3与B P24-C1均completed，eager比分别1.187140/1.177407/1.192835/0.417638；实耗113413/115339/113833/106579 token。正式完成数50，另3条未知用量中断不算完成。
+- scripts/recheck_saved_outputs.py在服务器CPU重读49个当时已完成任务的原始张量：1960组candidate/compile与eager比较全部通过，含18case合同覆盖和计时后输出。报告reviews/matrix-saved-output-recheck.json；不称新GPU复测或独立审计，第50个任务需后续纳入。
+- 上一批桥session57594已终止；检查新目标目录不存在、GPU0–3空闲和18723无监听后，启动A/B/C P24-C2及C P24-C1，manifest scripts/heldout-p24-remaining-20261108.json，截止15:00。新桥PID33304，隧道53004，session64320；远端wrapper3299372/3299458/3299548/3299637已运行。
+- 后续待这四题结束再运行对应P24-C3及12项容量消融。当前不重复执行已完成训练，原3条P49-C1未知账本保持隔离；六库仍按原冻结协议使用。
 
-## 2026-11-08｜按用户要求暂停，核查Fast统计口径
+## 当前留出批次运行期间｜训练配对统计与可复现图表已落盘
 
-- 模型子任务已停止，不再启动或重试GPU作业。
-- 实机进展：eager和compile已完成参考执行；P47候选首case数值通过，但第二次活动trace不完整，完整候选验收尚未通过，不能发布speedup。
-- Integration报告NCU full-forward profiling退出0，45.79秒，采集2次kernel launch及每次1701项metrics；已退出且GPU0空闲。原始目录见HANDOFF，独立证据复核待恢复。
-- 暂停前已保留各次失败、真实GPU数据、源码复核及下一步。正式两题pilot、C0–C3比较尚未完成。
+- scripts/compare_matrix_pairs.py对已完成同任务/同合同进行配对：训练C1/C0、C2/C0、C3/C2各12对；12个训练C2/C3注入文本全部相同，不能识别相关检索优势。3个非空C2/C0配对的eager比值约0.997826/0.989969/0.992498，不作显著负迁移断言。
+- 已生成results/condition-pairs.json、CSV及figs/training-c2-vs-c0.png/SVG/provenance；图已目视检查无裁切，包含全部12对、空/非空区分和方法限制。绘图库仅装在项目.cache/plot-deps，不修改队友或全局环境。
+- 下一批scripts/heldout-p24-remaining-20261108.json已准备未启动（A/B/C P24-C2与C P24-C1）；当前四job仍remote_job确认存活，46任务完成。不要为催进度启动第二模型桥。
 
-## 2026-11-08 03:42 Perth｜目标已恢复，单卡工程验收进入实机调试
+## 当前批次等待期间｜46任务原始工件复核完成，剩余任务身份清单已生成
 
-- 做到哪了：标准速度已按用户确认启用；原生接线和独立复核按高思考强度并行。内层模型仍固定gpt-6.1-sol/high。
-- 最新发现：P47 v1在启动worker前因驱动不支持minor_number查询字段终止，属于设施失败。XML实际给出相同UUID与minor=0；已修复识别方式，41项标准库测试通过，测量合同未改变。
-- 当前作业：preflight-sum-a1-v2，wrapper PID2781936，远端runs/jobs/preflight-sum-a1-v2/state.json；结果目标runs/preflight-sum-20261108-a1/harness-result-v2.json。只使用启动前空闲的GPU0，25分钟上限。是否仍运行须查真实进程与state，不由本条静态记录推定。
-- 并行问题：固定Triton静态参考含Git子模块，资源导出正在核实其精确pins和原目录可用范围；不会修改starmind或跳过静态Wiki。
-- 下一步：修通GPU执行边界、复核真实测量；完成原生Atrex检查后跑C0两题pilot。C3真实tokenizer计数依据继续保留为未解决项。
-- 需要用户做什么：无。额外付费API尚未启用，订阅账单金额未披露；正式pilot尚未产生结果。
+- scripts/audit_matrix_artifacts.py已在服务器实际审计46个completed任务：候选源码及harness证据hash、contract hash、输出.pt与trace文件hash、18case记录、两个独立launcher、100样本中位数、速度比重算、结算token总和均未发现不一致。报告reviews/matrix-artifact-audit.json，明确是主控机械验证而非独立审查/数值重跑。
+- scripts/plan_remaining_matrix.py根据实际目录与result生成results/remaining-matrix-plan.json：30个留出/容量任务中4完成、4运行、3原中断、19未发起；其中16个当前无未完成配对依赖。该工具只生成清单，不启动任务，也不会把失败项当已完成跳过。
+- A/B/C P49-C3与B P24-C1四job仍已核实process_live，未重复启动，stderr无新增。下批优先C P24-C1和A/B/C P24-C2，再消费C3配对与容量消融；原3条未知P49-C1继续隔离。
 
-## 2026-11-08 03:26 Perth｜按用户要求收尾暂停，准备切换标准速度
+## 本轮经验覆盖审计｜关键机制缺口已证实，当前配对批次仍运行
 
-- 当前收束点：模型桥真实调用和SSH隧道检查完成；P47真实Triton候选已生成并通过独立源码歧义复核。GPU评测尚未启动，正式两题pilot尚未运行。
-- 已验证：模型桥10项本地协议测试通过；经验库53项测试及10项独立用例重跑通过；Harness角色报告37项标准库、7项CPU张量测试通过；原生接入7项CPU测试通过。Lead对当前47个Python文件语法检查通过。Verifier对已测版本的合同15项、C3的10项检查通过，但后续contract.py版本尚待独立复测。测试不代表GPU、性能或经验有效性结论。
-- 速度：实验内层CLI已显式设为service_tier=default，Fast与Ultrafast均关闭。官方子智能体文档说明service tier跟随根会话；当前子智能体收束关闭，恢复时遵循用户关闭Fast后的根会话设置。
-- 待恢复：评测合同最终复核与单卡GPU验收；Atrex原生build/Pi/隔离/密钥捕获审计；两题pilot；真实tokenizer依据；正式C0–C3三顺序及留出/消融/报告。完整目标保留，未宣布完成。
-- 后台：没有正式GPU或模型任务；仅保留已授权的每300秒SSH连接监视器（PID57868），不执行推理，不重启实验。
-- 用户动作：关闭主会话Fast，准备好后恢复目标。其余普通工程问题已写入各模块交接，不需要现在回复。
+- scripts/audit_memory_coverage.py已在服务器实际运行：47份非C0任务现有收据的来源闭包、本地token、快照与配对检查未报不匹配（机械验证，非独立审计）；报告results/memory-coverage-audit.json已下载。
+- 六个冻结库各仅2张成功卡，失败卡总数0，实际失败卡注入0；15份已准备C3配对中14份与C2同卡、9份零注入。样本含运行中任务，不能当完成效果比较数。matrix-v1不能支持失败经验增益，且大多数相关/随机对照没有形成不同处理。
+- REPORT已显式披露局限；新增docs/supplemental-experience-preregistration.md为第二正交消融与机制补充的草案，尚未执行，不改变matrix-v1冻结库或检索规则，不把草案算完成。
+- 当前A/B/C P49-C3与B P24-C1均已通过remote_job实时process_live核验，正式completed仍46；维持唯一模型桥57988/session57594，不重复启动。
 
-速度来源：[官方Subagents说明，Custom agent file schema](https://learn.chatgpt.com/docs/agent-configuration/subagents)。
+## 2026-11-08 11:52 Perth｜46任务完成，下一批真实配对对照已启动
 
-## 2026-11-08 03:13 Perth｜模型桥已实测，进入 Atrex 接线与评测验收
+- 恢复批次四题全部completed且候选证据校验通过：A/B/C P49-C2 eager比1.178796/1.196027/1.187317，用量112395/113390/112457；A P24-C1 eager比0.426862，用量106302，正确但更慢。正式completed为46，另3条中断仍缺失/未知，不能称49任务完成。
+- 三个P49-C2配对receipt已从远端核对条件、order、完成预算、snapshot哈希和来源排除，均1536本地token。确认下一批目录不存在、GPU空闲和旧桥退出后，已启动A/B/C P49-C3及B P24-C1；没有重放原未知P49-C1请求。
+- 当前桥PID57988、隧道26504、exec session57594；新wrapper3268591/3268679/3268801/3268890，job为held-pair-[abc]-c3-p49与held-new-b-c1-p24。manifest scripts/heldout-paired-next-20261108.json，截止15:00。
+- 分层汇总scripts/summarize_matrix.py已同步且生成results/matrix-summary.json；训练/留出/容量分开，缺项组完整指标保持null。后续完成其余P24对照和容量消融，旧3条未知账本仍需单独解决。
 
-- 做到哪了：固定 gpt-6.1-sol/high 的结构化桥返回 YJX_BRIDGE_READY；8 项桥接协议测试通过。经验库已有34项测试，正在补齐可实际运行的C3等长注入。
-- 最新发现（已独立源码复核）：队友三份最终候选均含当前合同禁止的 fallback；Max 通用归约路径另有缺少归约轴mask的越界地址证据。尚未GPU复现这些历史问题，不报告新合同成功率。
-- 下一步：使用队友原生 Atrex ManagedCampaign 接上新harness、固定模型和静态Wiki，完成C0两题pilot。候选与基线的单边max聚合问题正在冻结前修正。
-- 卡住了 / 需要用户做什么：当前无需用户操作。gpt-6.1-sol真实tokenizer映射未公开给本机tiktoken，C3长度控制的来源核实在继续；C0pilot不受此项影响。
-- 重连：Windows本地PID57868已在有权限的进程查询中确认存活；SSH探测已成功3次，间隔300秒。它只重连SSH，不把状态文件冒充实验健康证明。
-- 花费：内层付费API未启动；结构化桥本次订阅调用 input=14767、output=24、10.109秒。真实美元费用未由订阅回执披露，分账保留未知，不拿API标价冒充实付。没有正式GPU实验结果。
-- 证据：runs/model-requests/req_539a36770ef84fb791b9323eb30952d9/；logs/codex-pinned-model-check.jsonl；logs/reconnect.jsonl；reviews/fallback-review.md；reviews/freeze-review.md。
+## 新目标恢复后的执行检查点
 
-## 2026-11-08 02:43 Perth｜环境实测通过，正式 pilot 尚未开始
+- 新长期目标已active，旧的paused说明仅属历史；遵循新目标继续补齐交付，不重跑已完成训练。上一轮重写目标形成了持久约束，本轮已核实实际进程并推进分析产物。
+- 新增scripts/summarize_matrix.py，按训练/留出/容量消融分层核对72任务，缺失组不发布完整成功率或单位成功成本，未知美元保持null。生成results/matrix-summary.json并验证计划数和缺失门禁。
+- 恢复后P49/C2的Order_A与B已确认完成，eager速度比分别1.178796/1.196027，实耗112395/113390 token；最新汇总44条completed（其余新任务随后终态以原始结果为准）。旧3条未知用量中断仍保留，不能因有局部正确候选而计为任务完成。
+- 下一批配对manifest已准备scripts/heldout-paired-next-20261108.json，尚未启动：A/B/C P49/C3和B P24/C1。必须先等当前4任务终态及桥退出、核对配对receipt与目标目录不存在；不并发开第二模型桥。
 
-- 做到哪了：固定上游及队友 35 个源码文件已复制到 yjx_kernel/vendor，并记录版本与文件哈希。四个工程/核查角色及一个模型桥接角色正在并行工作。
-- 最新发现：A30 上 PyTorch 2.9.1+cu128、Triton 3.5.1、CUDA runtime 12.8 的 torch.compile 环境检查通过；首次编译与核对约 8.67 秒。该测试不是 KernelBench，也不是 pilot；暂无迁移有效性结论。
-- 模型：官方登录通道经本机系统代理已返回真实 usage；日期版 GPT-5.4 被 ChatGPT 通道拒绝，正在验证固定别名。cpa-gui 由用户确认可能混合计费，不接入当前正式实验。
-- 下一步：接上固定模型、Atrex 原生控制流程和独立评测，运行 C0 两题 pilot。
-- 卡住了 / 需要用户做什么：无；模型桥接与评测集成在处理。
-- 花费：本轮付费 API 调用尚未启动；订阅通道一次成功就绪检查记录 input=17799、cached_input=12800、output=9，失败请求用量未提供；订阅剩余额度未知。GPU 环境检查已结束，正式 GPU 实验未启动，完整 GPU 占用时长尚未测量。
-- 证据：logs/codex-channel-proxy-check.jsonl、logs/codex-fixed-model-check.jsonl、logs/torch-environment.json、vendor/sources.json；上述环境实测待 Verifier 独立复核。
+## 2026-11-08 11:29 heartbeat恢复检查｜仅推进从未发起的独立留出任务
 
-## 2026-11-08｜已重新连接服务器，开始独立工作区摸底
+- 旧matrix-v1三队列已退出、GPU0–3空闲、旧桥已结束且端口无监听，均已核实。三条P49/C1未知用量账本保持原样，未清unknown、未换ID重跑这些失败条件。
+- 在确认四个目标任务目录此前不存在后，启动原矩阵中尚未发起的A/B/C三组P49/C2和A组P24/C1；保留原run_id、原模型/3轮预算/冻结库，独立新wrapper id为held-new-a-c2-p49、held-new-b-c2-p49、held-new-c-c2-p49、held-new-a-c1-p24。入口scripts/heldout-unattempted-20261108.json，截止15:00。
+- 新本地桥PID32128、隧道53708、exec session64464；四远端wrapper3237364/3237454/3237546/3237637已确认running。不要重启旧matrix队列，旧队列的缺失结果不能被新任务完成数覆盖。
+- 六库当前frozen=true，快照标识全部与results/pre-freeze-Order_*-state.json一致；检查副本results/recovery-Order_*-state.json。已完成仍42任务，原3条中断待核账，新4条仅运行中。
 
-- 做到哪了：已读完整要求、starmind 当前状态和 yjx_kernel 旧项目说明。正在建立续跑记录和多角色分工。
-- 最新发现：服务器有 4 张 NVIDIA A30，每张 24576 MiB；本次 nvidia-smi 快照均为 0% 利用率、14 MiB 显存占用。只是瞬时状态，运行前会重查。未经过独立 Verifier 复核。
-- 队友进展：当前文档记载基线三题 Sum/Mean/Max 已有首题真实 GPU 结果，经验实验正式端到端验收待完成；具体结果仍需逐文件核对。
-- 下一步：确认模型通道、复用评测代码，建立预算预留和经验检索，启动两题 pilot。
-- 卡住了 / 需要用户做什么：无。
-- 花费：本轮尚未调用内层付费 API；累计账本尚待建立，不能据此断言历史花费为零。订阅额度用量无法从本会话可靠读取；本轮 GPU 实验尚未启动。
+## 2026-11-08 本次续跑核查｜42任务完成，三条冻结评测因连接/调用故障中断
 
-以上均为摸底记录，不是经验有效性结论。
+- 已重新SSH连通并查询远端真实终态：A/B/C队列分别在09:36左右失败退出，不再运行；旧bridge connection_wait中的running为历史快照，不能当实时健康。C0六题与C1/C2/C3各12条训练均完成，共42条completed；另3条P49/C1留出任务为中断，不计完成，消融尚未执行。
+- 三个中断账本均usage_unknown=true、inflight=false：A请求30a4b1215e944b7285bf5a826aa93061(ConnectionResetError)，B请求aefb3ee2272743728d9696f204a8b32a(TimeoutError)，C请求9dc9493868714a43863ad410ed15d32a(RemoteDisconnected)。账本已下载results/interrupted-[ABC]-budget.json，原账本未修改。
+- 按wire_sha256只读查本地全部模型回执：B匹配req_15e52d27c64e425eba2a8421697d0b07，codex_timeout，600.281秒且usage=null；A/C无匹配回执。不能推定未计费、不能清unknown或重复发出这三请求。
+- 本地重连PID57868与桥PID58132在核查时仍存活，后续桥刷新已读到远端终态；网络已恢复不等于实验自动恢复。需先隔离并保留未结算尝试，再制订可审计的新任务恢复方案。自动续跑保持启用，后续可先统计已完成42条数据与核验冻结快照。
+
+## 2026-11-08 09:18 Perth｜40/72正式终态，Order_A首个冻结评测已核验
+
+- Order_A已进入P49/C1冻结评测；B/C末题C3仍在运行。三队列及模型桥健康，无新增stderr或未知用量；最新CSV已下载。
+- Order_A/C1库frozen=true，active_snapshot_id与训练结束前保存值、P49任务前receipt完全一致；receipt合格来源均不含P49/P24，选中2卡、1536本地token。已保存held-Order_A_C1-state.json与order-a-p49-held-c1-paired.json。
+- 该检查证明当前库冻结与来源排除，不消除P49此前开发暴露局限；完整留出结果和评测结束后的快照不变性仍待核对。未更改运行库或协议。
+
+## 2026-11-08 09:13 Perth｜39/72正式终态，六库冻结前标识已保存
+
+- C0=6、C1=12、C2=12、C3=9；全部经验生成训练已结束，A/B/C运行末题C3。模型桥与三队列正常，stderr无新增，未知用量0。
+- 六个Order_A/B/C×C1/C2库state.json已只读下载到results/pre-freeze-Order_*-state.json，均frozen=false，保留训练结束时active_snapshot_id作为后续冻结/留出不变性检查基准。未主动冻结或改写运行库。
+- 后续留出阶段应仅将frozen标记变为true，快照内容标识不变；若不一致须先查原因，不能直接宣布防泄漏完成。最新CSV已保存。
+
+## 2026-11-08 09:03 Perth｜36/72正式终态，三顺序进入末题C2
+
+- 正式终态C0=6、C1=12、C2=9、C3=9；A/P23、B/P25、C/P48均在各自最后一道训练题C2。模型桥及三队列正常，stderr无新增，未知用量0。
+- 最新CSV与run_progress已下载。72任务尚未完成一半后的冻结/消融部分；此处36条是任务终态数，不代表36个性能成功或项目完成50%。
+- 继续现有队列，后续末题C3结束时核实经验库冻结前后快照一致及留出来源排除；未修改运行协议或重启任务。
+
+## 2026-11-08 08:48 Perth｜32/72正式终态，非空C2/C3配对已核实
+
+- 正式终态C0=6、C1=12、C2=8、C3=6；A/C进入第三题C3，B仍第三题C2。模型桥与队列正常，无新增stderr/未知用量；最新CSV已下载。
+- Order_A/P48实际C2与C3收据核验：任务前snapshot_id、pool_id相同，均1卡/1536个o200k_base token，来源仅P47不含当前P48；C3已有1条请求边界injected事件。provider等长仍未证实。
+- 此配对合格池仅1张，因此C2/C3选卡相同，不能据此区分相关检索优于随机检索；须在最终报告披露可区分性不足。收据results/order-a-p48-c[23]-paired.json及injection.jsonl已保留，未更改运行协议。
+
+## 2026-11-08 08:38 Perth｜29/72正式终态，Order_A第三题C2非空注入已核实
+
+- 正式终态C0=6、C1=12、C2=6、C3=5；A/C进入第三题C2，B仍第二题C3。三队列与模型桥健康，stderr无新增，未知用量0。
+- Order_A/C2/P48真实收据显示1张P47来源卡、合格池1张、1536个本地token；请求边界injected事件ff885a32b9df40d29d80de609d0fd7c0已保存。来源不含当前P48；随后C3必须与该任务前快照同池等长，尚未运行完毕。
+- 最新CSV与配对/注入收据已保存results/order-a-p48-c2-*.json*。未改变检索规则、运行代码或重启任务，不由单条非空注入推断迁移收益。
+
+## 2026-11-08 08:28 Perth｜27/72正式终态，第二题C3均无注入
+
+- 正式终态C0=6、C1=12、C2=6、C3=3；三个顺序进入第二题C3，模型桥和队列正常，无新增stderr或未知用量。结果已下载。
+- 已读取三组第二题C3真实收据：Order_A/P47与Order_B/P48合格池均空；Order_C/P25合格池1张但C2未选中相关卡，配对C3亦为0卡/0token。不得把这些任务写成非空经验检索比较，也不为追求效果临时改检索规则。
+- 后续继续核对第三题是否形成同族非空配对；完整实验及冻结/消融仍未完成，未修改运行代码或重启任务。
+
+## 2026-11-08 08:18 Perth｜24/72正式任务终态，C0六题基线完成
+
+- 正式终态C0=6、C1=12、C2=3、C3=3，共24条。baseline队列正常结束，A/B/C继续第二题C2，模型桥健康，无新增stderr或未知用量；GPU3不重复启动基线。
+- C0六题均有通过候选：P47/P48/P49相对eager约1.0272/1.0335/1.2006，P23/P24/P25约0.4509/0.4196/0.4954。以上为单次任务结果，不据此宣称统计显著或迁移增益。
+- 最新CSV与run_progress已下载。三个首题C3均结束，后续重点核验非空C2/C3配对与冻结；不覆盖运行代码。
+
+## 2026-11-08 08:03 Perth｜20/72正式任务终态，三个顺序进入C3首题
+
+- 已结束C1训练12条、C0基线5条、C2首题3条；A/B/C进入对应首题C3，baseline进入最后一道P24。四队列和模型桥正常，无新增stderr或未知用量。
+- 已读取Order_A/P25的真实C2与C3配对收据，snapshot_id、pool_id、卡数与token数均相同；首题空库，两者均0卡/0token，不能冒称1536或已有检索增益。
+- 最新结果及配对收据保存results/order-a-p25-c2-paired.json与order-a-p25-c3-paired.json。后续需继续验证非空池的实际配对，未修改运行源码或重启任务。
+
+## 2026-11-08 07:53 Perth｜16/72正式任务终态，三顺序C1训练均结束
+
+- 正式已结束C1训练12条、C0训练4条，共16条；16个候选证据校验通过，8条eager速度比大于1，未知用量0。C0留出基线仍在运行，不能提前报告完整比较。
+- A/B/C三队列均进入C2首题，baseline运行P49。四队列与模型桥健康，stderr无新增；未重启、未替换运行代码。
+- 最新结果CSV与run_progress已下载；后续继续检查C2→C3同池任务前快照、冻结与失败经验实际覆盖情况，不把当前阶段数据当迁移因果证据。
+
+## 2026-11-08 07:48 Perth｜14/72正式任务终态，Order_A进入C2
+
+- C0四道训练任务与Order_A/C1四道训练任务均已结束；baseline进入P49无经验对照，Order_A进入C2/P25。Order_B/C仍在各自C1末题，四队列及模型桥健康。
+- 全部14条正式终态有正确候选，7条eager速度比大于1；仍是部分结果，不发布经验迁移有效结论。C2首题空库，后续需核对配对C3使用开始前快照。
+- 最新CSV与run_progress已下载，无新增队列错误、未知用量或正式任务越界；没有修改运行代码或重启任务。
+
+## 2026-11-08 07:38 Perth｜12/72正式任务终态，四队列第四题正常运行
+
+- 新完成C0/P48、Order_A/C1/P48、Order_B/C1/P47、Order_C/C1/P23；12条终态均有通过候选，7条eager速度比大于1。部分条件和任务仍未齐全，不据此宣称迁移有效。
+- 四队列、模型桥持续健康，无新增队列stderr、usage_unknown或正式任务预算越界；当前均进入第四题。未重复启动、未修改运行代码。
+- 最新experiments.csv、evaluation_rows.csv与run_progress.json已保存本地，继续等待C1训练结束及C2/C3配对阶段。
+
+## 2026-11-08 07:23 Perth｜8/72正式任务终态，经验已实际注入
+
+- 四队列均进入第三题，模型桥健康、无队列stderr；8条正式任务均有通过候选，4条eager速度比大于1。仍属部分结果，不发布迁移有效结论。
+- Order_A/C1/P48任务前收据确认仅1张P47来源卡，1536个o200k_base token；retrieval.jsonl含真实请求边界injected事件（request_id=cf4b428f6bec49fcb26704f2309d48ed）。来源不含当前P48，未把写库冒充注入。
+- 最新CSV、run_progress及该注入收据已保存本地results/；未修改运行代码、未重启任务，无需用户动作。
+
+## 2026-11-08 07:08 Perth｜例行续跑检查，4/72正式任务终态
+
+- 四队列、模型桥和SSH探测均正常，未重启任何任务、未修改运行代码；baseline/A/B/C均已进入第二题。
+- 新完成Order_B/C1/P23与Order_C/C1/P47：候选证据校验通过，eager速度比分别0.451499与1.029693，用量99075与105835。加此前两条共4个正式任务终态；仅1个速度比大于1，均为各顺序首题空库，不能归因经验迁移。
+- 结果CSV和run_progress.json已取回本地；无新增usage_unknown或超预算终态，无需用户动作。仍待后续迁移、冻结评测、消融和独立复核。
+
+## 2026-11-08 07:05 Perth｜正式矩阵首两条终态已落盘，后台继续
+
+- matrix-v1-baseline-C0-L1_P25-train-k3与matrix-v1-A-C1-L1_P25-train-k3均完成3轮，候选最终验收通过；eager速度比0.495407/0.515630，用量95453/95813，均不算性能成功。首题C1空库，不把差异当经验效果。
+- 四队列仍运行；baseline和Order_A已进入P47，B/C首题后续轮次进行中。results CSV已同步本地，不能声称72任务完成。
+- code-auto批次审计出现错误UUID/产物路径和未核实文件大小，已撤回为reviews/direct-pilot01-audit.json/status=rejected_unreliable_subagent_audit。独立复核仍未完成。
+- 主控确定性脚本从原始工件重新验证pilot源码/证据hash、18case、两个独立launcher、100样本中位数与全部NCU索引hash，全部通过。结果reviews/direct-pilot01-mechanical-audit.json，明确independent_review=false。
+- 本轮没有git提交/改用户旧staged文件。自动续跑gpu仍ACTIVE，每5分钟，模型桥与SSH重连仍正常；后续先看现有进程，禁止重复开同名matrix。
+
+## 2026-11-08 06:54 Perth｜四卡正式矩阵已启动
+
+- 07:00更新：本线程5分钟heartbeat续跑已创建（id=gpu，ACTIVE）；它不替代运行任务状态，也不保证电脑关闭/休眠后仍工作。goal工具仍paused，勿虚报已恢复。SSH探测PID57868最近06:57连接成功。
+
+- 精简引擎pilot已完成4题：P47/P48/P25候选均18/18正确，两新进程复测；eager速度比分别1.02378、1.00458、0.51559；P23静态审核接口重复finding键导致失败，已修复接口合并，同一行同类finding保留全部detail，未改静态门禁。
+- P47/P48/P25均生成NCU原始报告；P25 profile为原题大shape，基准计时为明确标注adapted的小shape，不能混用其性能指标。
+- 06:54启动matrix-v1：GPU0 Order_A、GPU1 Order_B、GPU2 Order_C、GPU3 C0基线；统一direct-measure-revise-v1、gpt-6.1-sol/high、3轮、512k token。计划72任务（6 C0 + 每顺序12训练/6冻结评测/4 Top-k消融）；15:00截止，当前只代表已启动，不代表完成。
+- 本地桥PID58132，反向隧道PID32128；远端wrapper 2914920/2915007/2915097/2915186。观察logs/bridge-supervisor.json与runs/matrix/matrix-v1/*/state.json。SSH断线按300秒重试；桥进程退出不会自动恢复其内存key，不伪报全自动灾难恢复。
+- 核验通过：远端现有integration 24项测试；真实失败经验卡C2/C3各1536个o200k_base token，同池、同任务排除、持久冻结通过，见runs/experience-probe-53b79371e423/summary.json。这仍不是迁移增益证明。
+- 原生Atrex两题pilot04正常终止但0晋升、invalid_handoff，遇GPU进程监测干扰；结果与精简引擎分层。历史pilot02超预算与pilot03启动失败全部保留。
+
+## 2026-11-08 06:32 Perth｜真实pilot失败已落盘，限定修复后重跑
+
+- pilot02两题均失败，P47实耗528567 token，P48实耗532039 token；旧代理仅事后检查导致超512k，不算合格预算层结果。CSV已落盘results/experiments.csv（2条失败终态），results/evaluation_rows.csv区分参考锚点与静态拒收，尚无本轮成功晋升。
+- 根因：保留参考Model/get_inputs触发全文件扫描拒收，但原网关隐藏具体findings；模型请求help又触发NoneType错误，消耗预算仍无法得到有效反馈。未放宽静态规则。
+- 修复：拒收返回当前候选的具体行号/代码；help只返回固定工具用法；prompt明确只提交ModelNew+Triton；新增保守调用前预算预留（CLI非provider硬token上限，仍如实记录）。
+- 06:32已启动pilot03两题，GPU0/1，独立新ID；本地桥PID44384，远端wrapper2889587/2889670。截止07:00避免无限卡死。日志runs/jobs/atrex-c0-p47-e1-pilot03与p48同名目录。
+- C1–C3接线仍在本地实现，尚未验收部署。先前失败批次不覆盖不删除。两题pilot完成线仍未达标。
+
+## 本轮实时更新：GPU输入v2验收通过，准备正式pilot
+
+- 用户指定的五份文件已同步到远端，逐文件SHA256一致。
+- 新合同P47验收在GPU2完成：18/18，两个新候选进程，保留完整输入不变检查、输出比较和runtime audit；四worker墙钟合计37.7297秒（旧v5为765.9878秒）。原始结果：runs/preflight-sum-20261108-a1/harness-result-gpu-v2.json。
+- 此结果仍是工程样本，正式pilot/C0–C3尚未完成。不把约20倍评测流程提速当kernel性能增益。
+- 三个协作子智能体均显式code-auto/medium：流水线、任务注册、多GPU作业桥。新增三题注册发现来源错误，已要求修正，未运行这些题。
+- 当前模型请求仍由本地桥串行；GPU评测可并行。长期目标工具返回paused且无resume接口，本轮执行已恢复，但不声称自动续跑状态已改变。
+- 方法口径与原剧本中的事实纠正见docs/execution-clarifications-20261108.md。
+
+## 2026-11-08 05:45 Perth｜主控执行宪章 `LEADER_PLAYBOOK.md` 已生效，立即启动 Phase 1–5 全速推进
+
+- **当前状态**：已根据用户睡前最终指令建立最高强制约束剧本 `LEADER_PLAYBOOK.md`，解除旧的暂停状态，锁死八条死令（含子智能体强制 `model="code-auto"`, `rreasoning_effort="medium"`）与 4× A30 并行实验路线。
+- **已完成底座**：
+  1. 远端 4× NVIDIA A30、PyTorch 2.9.1+cu128、Triton 3.5.1、NCU 2025.3.1.0 profiling（`runs/profile-preflight-p47/`）与 `bwrap` 隔离评测（`runs/preflight-sum-20261108-a1/harness-result-v5.json`，18/18 cases 通过）已全部跑通验证并原地冻结。
+  2. 队友基线 3 题代码审计与缺陷取证已完成（`reviews/fallback-review.md`：3 题均含 PyTorch fallback，`L1_P49` 另有缺行掩码越界 bug）。
+  3. 经验库 `memory/`（53/53 测试通过）已完成固定长度协议，并由用户最终裁决使用 `o200k_base` 作为本地 C2/C3 精确等长分词基准 + API `usage.input_tokens` 双口径审计。
+- **下一步立即执行（零等待）**：
+  1. **Phase 1（0–45 min）**：完成 `harness` Reference 缓存与 GPU 端随机输入提速（单次评测压至 <25s / <75s）、解锁 Tier-1 (6 题) + Tier-2 (6 题) 任务表、打通 `integration/run_task.py` 与 `memory/` 的 C0–C3 接线及备份引擎。
+  2. **Phase 2–4（45–330 min）**：在 GPU 0–3 四卡并行跑满 Tier-1 的 `C0`、`C1/C2/C3 × 3 Orders (Order_A, Order_B, Order_C)`、冻结留出集评测与 2 组消融实验。
+  3. **Phase 5（330–390 min）**：批量数据复核、绘制 `results/figs/*.png` 并完成终版 `REPORT.md`。
+
+

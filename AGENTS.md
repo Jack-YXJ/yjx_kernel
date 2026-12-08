@@ -1,4 +1,20 @@
-# 项目执行规则
+# 项目执行规则（最高优先级：先读 `LEADER_PLAYBOOK.md`）
+
+## 0. 2026-11-08 05:45 Perth 用户最新最高强制宪章（覆盖一切旧暂停/收尾指令）
+
+**用户已于 2026-11-08 05:45 Perth 完成团队框架裁定并正式下达全速推进令（详见根目录 `LEADER_PLAYBOOK.md`）。旧的「暂停等待团队框架调整」指令已彻底废止。**
+
+GPT Leader 及所有子智能体必须严格服从 LEADER_PLAYBOOK.md 中的**八条死令**与**五阶段 4 卡并行时间表**：
+0. **【子智能体模型死令】所有 spawn_agent 调用必须 100% 显式指定 model="code-auto" 且 reasoning_effort="medium"**：严禁省略 model 继承主控模型，严禁给子智能体开启 high/xhigh/max 思考强度！必须使用 ECPA 提供的 code-auto 保证极速落地、杜绝过度思考。
+1. **禁止再改动 `bwrap` 沙箱、Kineto Trace 切片或静态检查逻辑**（`P47 v5` 已跑通验证，基础设施原地冻结）。
+2. **`gpt-6.1-sol` 分词器问题已由用户授权结案**：本地 C3 固定长度注入统一以 `tiktoken.get_encoding("o200k_base")` 做到 C2/C3 100% 精确等长（误差=0），同时记录 API 返回的 `usage.input_tokens` 作为双口径审计。**严禁以分词器映射为由阻塞 C1/C2/C3 实验！**
+3. **强制执行 `harness` 提速手术（Reference 缓存 `runs/ref_cache/` + GPU 端固定 seed 生成随机输入 + `inner/final` 两级评测）**：将单次评测耗时从 769 秒压至内层 ≤25 秒、终审 ≤75 秒。
+4. **强制解锁多算子族任务集（Tier-1 保底 6 题：`L1_P47, L1_P48, L1_P23, L1_P25` 训练 + `L1_P49, L1_P24` 留出；Tier-2 扩展 6 题：`L1_P19, L1_P40, L2_P56` 训练 + `L1_P26, L1_P36, L2_P59` 留出）**：严禁只测 3 道题；必须先 100% 跑完 Tier-1 全矩阵（C0/C1/C2/C3 × 3 Orders + 留出集冻结评测 + 2 组消融），再扩 Tier-2。
+5. **强制启用 4 张 NVIDIA A30（GPU 0, 1, 2, 3）并行执行**：`C0` 各题 4 卡并行；`C1/C2/C3` 按 `Order_A (GPU 0)`、`Order_B (GPU 1)`、`Order_C (GPU 2)`、`C3/留出/消融 (GPU 3)` 并行推进。
+6. **双引擎防卡死保险**：若原生 Atrex + `Pi` Node CLI 单题耗时 >25 分钟或挂起/报错，立即切换到同协议、同模型、同预算、同评测器的纯 Python 3-Episode 进化引擎（`integration/direct_campaign.py`），确保科研实验绝不中断。
+7. **限制子智能体与 Verifier**：同时活跃子智能体不超过 3 个；在完整实验批次落盘到 `results/experiments.csv` 之前，**严禁派生 Verifier、严禁新建 CPU 单元测试或审查长文**。每 60 分钟墙钟时间必须产出新的 GPU 实验结果行。
+
+---
 
 ## 目标与裁决
 
@@ -22,7 +38,7 @@
 
 禁止打开、读取、输出 pass.txt。跳过 .obsidian/、.claudian/、面谈准备/*_files/ 和保存的网页 .html。API key 只从环境变量读取，不写文件、日志或 git；检查可用性只输出变量名及是否设置。
 
-角色写入范围：Lead 写根目录、docs/（除下列专属文件）、scripts/ 和集成入口；Scout 写 docs/papers/ 和 docs/02_队友进展.md；Harness 写 harness/；AgentDev 写 agent/ 和 memory/；Runner 写分配的 runs/<条件>/；Verifier 写 reviews/；Writer 写明确分配的 docs/ 文件及 results/figs/。跨范围改动交 Lead 协调。
+角色写入范围：Lead 写根目录、docs/、scripts/ 和集成入口；Worker-Harness 写 harness/；Worker-Pipeline 写 agent/、memory/、integration/；Worker-ReportAndAudit 写 results/、reviews/ 与 REPORT.md。跨范围改动交 Lead 协调。
 
 ## 防泄漏与防作弊（全部为硬要求）
 
@@ -39,26 +55,18 @@
 2. 不吞异常，不用 try/except: pass。不静默回退 PyTorch；兜底必须显式记录并计失败。缺失数据保持缺失，不填默认结果。
 3. 不伪造数据、不 mock 实验结果、不写预期结果冒充实测、不留 TODO 后报告完成。没跑即写没跑。
 4. 「完成」「有效」必须附命令、日志和结果路径。
-5. harness 定稿后不随意修改正确性阈值、计时方法、输入规模和预算。更改需 Lead 与 Verifier 共同记录原因，重跑全部受影响结果；硬性要求仍由用户裁决。
+5. harness 升级到支持多算子族与 Reference 缓存的 v2 后即冻结，不随意修改正确性阈值、计时方法和预算。
 6. 先最小可运行脚本，再真实数字，再抽象。优先复用队友与上游已有实现。
 7. 论文引用注明章节或页码；未核实即写未核实。
 8. 如实记录负面结果、同家族局限和成本，不包装正面结论。
-9. 共享服务器只占用所需单卡，运行前检查占用。长实验用 nohup/tmux，日志、大文件与缓存留在本项目。
+9. 共享服务器可使用空闲的 GPU 0–3 并行跑实验，运行前用 `nvidia-smi` 检查占用，不抢占他人正在使用的卡。长实验用 nohup/后台作业，日志、大文件与缓存留在本项目。
 
 ## 预算、实验与续跑
 
-API 总支出硬上限 $26；先 1 条件 × 2 任务 pilot，再据实测制定正式规模。每次付费请求预留最大可能费用，在日志记录实际 usage；缺失 usage 不能当作免费并继续无界调用。所有条件固定同一内层模型、参数和单任务预算。
+API 总支出硬上限 $26；模型固定为 `gpt-6.1-sol`（`rreasoning_effort="high"`, `service_tier="default"`, `fast_mode=false`）。所有条件固定同一内层模型、参数和单任务预算（3 Episodes, 512k tokens）。
 
-C0 独立、C1 成功经验、C2 成功与失败经验、C3 使用同一合格经验池的随机检索；C3 不得省略。至少 3 个任务顺序、冻结留出集及一个消融。C0/C2/C3、消融和顺序数不可自行砍掉。尚未满足的硬要求写明，不宣布达标。
+C0 独立、C1 成功经验、C2 成功与失败经验、C3 使用同一合格经验池的等长随机检索（`o200k_base` 精确对齐 token 数）；C3 不得省略。至少 3 个任务顺序（`Order_A`, `Order_B`, `Order_C`）、冻结留出集及 2 组消融。
 
-正确性至少 5 组随机输入及边界 shape，固定 dtype 容差并检查 NaN/Inf；warm-up >=10、计时 >=100 次取中位数、同步或 CUDA events；尽可能清 L2；报告 eager 和 torch.compile；最好候选新进程复测。失败任务按 speedup=1.0 计算项目约定几何均值，另外按 KernelBench 定义报告 fast_p。成功数为零时单位成功成本为未定义。
+新会话先读 `LEADER_PLAYBOOK.md`、本文件、`HANDOFF.md`、`STATUS.md`。每完成一个 Phase 更新 `STATUS.md` 与 `docs/experiments.md`。
 
-新会话先读本文件、HANDOFF.md、STATUS.md。每个里程碑或每 2–3 小时更新 STATUS；记录成本、原始证据、复核状态、PID、日志及下一条命令。每个结果含 git commit、完整命令、seed、模型参数、GPU、时间。Git 每个里程碑只提交本轮明确修改。密钥、原始大日志和运行缓存不进 git。
 
-用户 2026-11-08 补充：质量优先、无需节省推理 token，尽量少提问；用户预计11:00前不回复。已授权必要时使用其两张重置卡，但不得猜测卡密、读取 pass.txt 或虚报已使用。API $26 明确硬上限仍保留，除非用户明确调整金额。SSH 暂时断联由本地 scripts/connection_watch.py 每300秒重试，日志在 logs/reconnect.jsonl；此脚本只检查和重建 SSH 连接，不冒充能唤醒已退出的 Codex 或自动重启未知实验进程。
-
-用户随后要求当前小任务收尾后暂时暂停以关闭fast。恢复时保持标准速度：主会话由用户切换；子智能体遵循根会话service tier，不另请求fast/priority。内层agent/codex_backend.py显式设置service_tier=default、features.fast_mode=false、features.ultrafast_mode=false。不得以用户曾说token充足覆盖这条最新速度偏好。
-
-用户现已关闭Fast并恢复目标，明确授权Lead按子任务难度调整子智能体模型与思考强度，也允许保持继承值。当前原生接线与独立复核使用高思考强度；简单证据整理可用中等强度。此授权仅用于科研协作子智能体，不改变C0–C3必须一致的实验内层模型和参数。
-
-最新收尾指令：用户准备调整团队框架。当前停止新增实验/功能，关闭协作子任务，保留全部现有结果和源代码。两题pilot不得在用户恢复/给出新框架前自行启动。阶段总览见docs/阶段交接_20261108.md；v5与NCU均是工程样本，不能重标为正式C0或默认作为经验库种子。

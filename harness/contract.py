@@ -10,7 +10,8 @@ class EvidenceError(ValueError):
     """Required evidence is absent, inconsistent, or unsupported."""
 
 def sha256(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    with Path(path).open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 def canonical_hash(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
@@ -18,9 +19,18 @@ def canonical_hash(value):
 def load_contract(path=DEFAULT_CONTRACT):
     value = json.loads(Path(path).read_text(encoding='utf-8'))
     frozen = json.loads(DEFAULT_CONTRACT.read_text(encoding='utf-8'))
-    if canonical_hash(frozen) != FROZEN_CONTRACT_SHA256 or value != frozen:
+    if canonical_hash(frozen) != FROZEN_CONTRACT_SHA256:
         raise EvidenceError('Config differs from the installed frozen contract; a reviewed revision is required')
-    if value['warmup'] < 10 or value['measure'] < 100 or value['random_trials'] < 5:
+    if value != frozen:
+        from .task_registry import build_contract
+        try:
+            registered = build_contract(value.get('task_id'), value.get('eval_tier', 'final'))
+        except (ValueError, KeyError) as error:
+            raise EvidenceError('Unknown registered task contract') from error
+        if value != registered:
+            raise EvidenceError('Config differs from the registered task contract')
+    minimum = (5, 25, 2) if value.get('eval_tier') == 'inner' else (10, 100, 5)
+    if any(value[key] < count for key, count in zip(('warmup', 'measure', 'random_trials'), minimum)):
         raise EvidenceError('Contract violates required trial counts')
     return value
 
@@ -35,8 +45,8 @@ def make_plan(contract, reference_hash, seed, repeat):
     shapes = [rule['original_shape']] * contract['random_trials'] + rule['boundary_shapes']
     cases = []
     for case_index, shape in enumerate(shapes):
-        if len(shape) != 3 or any((type(dimension) is not int or dimension < 1 for dimension in shape)):
-            raise EvidenceError('Reduction rule requires positive rank-3 shapes')
+        if len(shape) != len(rule['original_shape']) or any((type(dimension) is not int or dimension < 1 for dimension in shape)):
+            raise EvidenceError('Input rule requires positive shapes with registered rank')
         derived = int.from_bytes(hashlib.sha256(f'{seed}:{repeat}:{case_index}'.encode()).digest()[:8], 'big') % 2 ** 63
         cases.append({'id': f'r{repeat}_case{case_index}', 'seed': derived, 'shape': shape, 'kind': 'random_original' if case_index < contract['random_trials'] else 'boundary', 'dtype': rule['dtype']})
     return cases

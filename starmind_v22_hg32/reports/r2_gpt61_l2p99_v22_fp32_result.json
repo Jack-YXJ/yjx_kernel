@@ -1,0 +1,191 @@
+{
+  "id": "r2_gpt61_l2p99_v22_fp32",
+  "task_id": "L2_P99",
+  "arm": "gpt61_v22_fp32_clean_loto",
+  "provider": "local_3425",
+  "model": "auto/gpt-6.1-sol",
+  "budget": 1500000,
+  "episodes": 3,
+  "effective_exp_mode": "on",
+  "routing": "v22_adaptive",
+  "hg_v32_anti_quant": true,
+  "batch_name": "ds_r2_closure_20261129_r2_gpt61_l2p99_v22_fp32",
+  "run_dir": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/ds_r2_closure_20261129_r2_gpt61_l2p99_v22_fp32",
+  "gpu_index": 1,
+  "gpu_uuid": "GPU-afb049b5-c629-286e-b2bf-ffb431b50d3a",
+  "returncode": 0,
+  "elapsed_s": 320.5,
+  "status": "completed",
+  "failed_attempts": [],
+  "experience_usage": {
+    "list_notes_calls": 3,
+    "load_notes_calls": 8,
+    "active_inject_calls": 1,
+    "loaded_cards": [
+      "fused-scale-clamp-gelu-epilogue@1",
+      "hardgate-ast-compliance@1",
+      "keep-measured-fallback-on-unmeasurable@1",
+      "nt-group-n-swizzle@1",
+      "nt-linear-gelu-layout@1",
+      "transpose-smaller-operand-for-vectorized-dot@1"
+    ],
+    "injected_cards": [
+      "fused-gemm-row-lse-partials@1",
+      "fused-scale-clamp-gelu-epilogue@1",
+      "hardgate-ast-compliance@1"
+    ],
+    "v22_dynamic_inject_calls": 3,
+    "v22_dynamic_triggers": [
+      "static_hard_gate_rejected",
+      "static_hard_gate_rejected",
+      "noncontig_or_ood_failure"
+    ],
+    "v22_dynamic_cards": [
+      "v22-rescue-noncontig-ood@1",
+      "v22-rescue-static-hardgate@1"
+    ]
+  },
+  "promotion_trajectory": {
+    "tokens_to_first_promotion": null,
+    "first_promotion_episode": null,
+    "episode_breakdown": [
+      {
+        "episode": 1,
+        "status": "blocked",
+        "accepted": false,
+        "episode_tokens": 1006598,
+        "cumulative_tokens": 1006598
+      },
+      {
+        "episode": 2,
+        "status": "blocked",
+        "accepted": false,
+        "episode_tokens": 407583,
+        "cumulative_tokens": 1414181
+      },
+      {
+        "episode": 3,
+        "status": "invalid_handoff",
+        "accepted": false,
+        "episode_tokens": 92079,
+        "cumulative_tokens": 1506260
+      }
+    ]
+  },
+  "active_inject_cards": [
+    "fused-gemm-row-lse-partials",
+    "fused-scale-clamp-gelu-epilogue",
+    "hardgate-ast-compliance"
+  ],
+  "route_receipt": {
+    "v22": true,
+    "task_id": "L2_P99",
+    "hw_scope": "nvidia/ampere/a30",
+    "loto": true,
+    "router_path": "v22_family_gated",
+    "abstain_ep1": false,
+    "effective_exp_mode": "on",
+    "routing_mode": "v22_adaptive",
+    "inject_ids": [
+      "fused-gemm-row-lse-partials",
+      "fused-scale-clamp-gelu-epilogue",
+      "hardgate-ast-compliance"
+    ],
+    "available_cards_for_ep23": 64,
+    "playbook_bytes": 6557,
+    "lib_path": "/data/weiruiyang2024/starmind_hardgate_v3_probe/audits/experience_v2_20261125/task2_libraries/experience_v22_bank_fp32_clean.json"
+  },
+  "roofline_ms": 13.3177,
+  "roofline_pct": null,
+  "audit": {
+    "deferred": false,
+    "gate_telemetry": {
+      "total_rejects": 1,
+      "by_stage": {
+        "layer1_ast": 1
+      },
+      "by_code": {
+        "static_hard_gate_rejected": 1
+      }
+    },
+    "starmind_result": {
+      "status": "completed",
+      "stop_reason": "budget: max-iters",
+      "promotions": 0,
+      "episodes": 3,
+      "optimization_outcome": "no_promotion"
+    },
+    "starmind_tokens": 1506260,
+    "universal_final_raw": {
+      "task_id": "L2_P99",
+      "mode": "final",
+      "source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/ds_r2_closure_20261129_r2_gpt61_l2p99_v22_fp32/L2_P99/workspace/kernel.py",
+      "all_pass": false,
+      "valid": true,
+      "correct": false,
+      "cases_passed": 0,
+      "cases_total": 10,
+      "candidate_ms": null,
+      "reference_ms": null,
+      "speedup_eager": null,
+      "failure": {
+        "type": "CorrectnessOrGuardFailed",
+        "reason": "canon_0: Forbidden ATen fallback: ['aten._softmax.default', 'aten.addmm.default', 'aten.gelu.default']"
+      },
+      "stripped_template": false
+    },
+    "universal_final_stripped": {
+      "task_id": "L2_P99",
+      "mode": "final",
+      "source": "/tmp/cand_stripped_jt901ezn.py",
+      "all_pass": false,
+      "valid": true,
+      "correct": false,
+      "cases_passed": 0,
+      "cases_total": 10,
+      "candidate_ms": null,
+      "reference_ms": null,
+      "speedup_eager": null,
+      "failure": {
+        "type": "CorrectnessOrGuardFailed",
+        "reason": "canon_0: Forbidden ATen fallback: ['aten._softmax.default', 'aten.addmm.default', 'aten.gelu.default']"
+      },
+      "stripped_template": true
+    },
+    "hg32_stress": {
+      "task_id": "L2_P99",
+      "all_adv_pass_1e4": true,
+      "all_adv_pass_1e2": true,
+      "cases": {
+        "canon_rand": {
+          "passed_1e4": true,
+          "passed_1e2": true,
+          "max_abs_diff": 0.0,
+          "mean_abs_diff": 0.0
+        },
+        "randn": {
+          "passed_1e4": true,
+          "passed_1e2": true,
+          "max_abs_diff": 0.0,
+          "mean_abs_diff": 0.0
+        },
+        "outlier_500": {
+          "passed_1e4": true,
+          "passed_1e2": true,
+          "max_abs_diff": 0.0,
+          "mean_abs_diff": 0.0
+        },
+        "sharp_5x": {
+          "passed_1e4": true,
+          "passed_1e2": true,
+          "max_abs_diff": 0.0,
+          "mean_abs_diff": 0.0
+        }
+      },
+      "ast_v32_rejects": [],
+      "hg32_compliant": true
+    },
+    "audited_at": "2026-11-29T13:20:24+0800"
+  },
+  "finished_at": "2026-11-29T13:20:24+0800"
+}

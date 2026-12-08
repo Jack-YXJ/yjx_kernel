@@ -1,0 +1,1894 @@
+{
+  "schema": 1,
+  "v2_schema": "2.2-fp32-clean",
+  "round": 5,
+  "source_bank": "/data/weiruiyang2024/starmind_hardgate_v3_probe/audits/experience_v2_20261125/task2_libraries/experience_v22_bank.json",
+  "purged_int8_ids": [
+    "exact-int8-tensor-core-fp32-emulation",
+    "hardgate-ieee-no-fallback-pitfalls",
+    "int8-two-limb-fp32-emulation"
+  ],
+  "cards": {
+    "a30-probe-read-bandwidth-ceiling": {
+      "version": 4,
+      "title": "Use a contiguous-read probe as a bandwidth floor, not a hard ceiling",
+      "summary": "On this A30 a 128-bit contiguous read of 8.59 GB reaches <measured_bw> (93.8 pct of the <measured_bw> spec) while tuned kernels reached 891-<measured_bw> useful (96 pct of spec), so treat the probe as a conservative floor and always compare useful tensor bytes per second.",
+      "body": "Before tuning a streaming kernel further, measure how fast this GPU can read the same payload with an ideal pattern, then use that as a rough roofline. Write a probe that streams the same bytes with 128-bit vector loads, accumulates in registers and writes one small value per block; launch it with a comparable grid and measure with the same profiler metric (achieved GB/s or dram_throughput pct).\nInterpretation: if the real kernel is within ~3 pct of the probe, stop tuning the load pattern and look for non-load overhead (extra passes, combine kernels, redundant traffic). If the gap is large, inspect load width, sectors per request and request count.\nThe probe is a floor, not a ceiling: tuned kernels with 128-bit aligned windows measured above it, and the best one reached <measured_bw> useful (96 pct of the <measured_bw> spec), 2.4 pct above the probe. Use the probe to catch scalarized loads and traffic mistakes, not to declare a kernel finished.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/ampere/a30 | role=symptom]",
+        "TRIGGER: is_reduction AND read_dominated"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT read_dominated"
+      ],
+      "references": "Probe A/B: L1_P47/.atrex-supervisor-runtime/58cb3792173b1204/journals/episodes/e00000002/journal.json (experiment_9e446a4489cd4112b7d02d88adf004b0); records .../measurements/records/gateway-d832a1318abe4764b03611fd851fddfb/record.json (128-bit) and .../gateway-0e483f4c51e848fb8a5a7ff45ef48a01/record.json (32-bit). Eager profile: journal e00000001, gateway-dc536a65bd834fb3af168533332a46f6. L1_P48 roofline profiles: L1_P48/execution/profiles/ed60def62ae2423a84071287ae0460dc/report/profile.json (891.3 GB/s) and 40745f7d5211477e97a9b1bcd2d26bce/report/profile.json (7 pct over-read, 875.6 GB/s raw). Eager-to-phase ABBA: L1_P48/.atrex-supervisor-runtime/a1b1e0420a17cfc6/measurements/records/gateway-a5f20d9e6af14700887394a51314ffaa/record.json. L1_P49: eager gateway-049954efc7f84d64b36147d9c9277abc, ABBA gateway-7e4d4b2bea3f4ce9bcc116a512695fc6, Evaluate gateway-1edb186e48b14b87af32840210774c6b, profile L1_P49/execution/profiles/97cc6f469f6d4a2b94b56aa6e52a410a/report/profile.json, journal L1_P49/.atrex-supervisor-runtime/6ee8f97c440a03b0/journals/episodes/e00000001/journal.json. L1_P53 896 GB/s: code L1_P53/learning/code/ca93bfe4594d9c93db16a8fd78ad151ba29500091ccc92137d5ec53a1a167917.py, Evaluate gateway-7939222e81d044109ead5b7b82bd0f71, ABBA gateway-db98a029a8404dd2bf012835a6901759.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere/a30",
+        "role": "symptom",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P47",
+          "L1_P48",
+          "L1_P49",
+          "L1_P53"
+        ],
+        "trigger": "is_reduction AND read_dominated",
+        "stop_when": "NOT read_dominated",
+        "priority": 4
+      }
+    },
+    "aligned-group-inregister-fold": {
+      "version": 1,
+      "title": "Fold a 4-row aligned window in registers, and hint only the group-aligned base",
+      "summary": "To get 16B-aligned 4-row loads on an odd-inner slab without a phase buffer, read one 4*BLOCK_I window per group and fold the 4 phases with a single in-register tl.gather (exact because <tuned_tile_param> mod inner); unmeasured, and it costs ~16 regs/thread plus a 64 KB gather tile.",
+      "body": "Unmeasured idea with the reasoning and pitfalls worked out; costs one Evaluate to settle.\n\nProblem: a contiguous slab with odd inner (inner=4095, <tuned_tile_param>) where you want 16B-aligned 4-row windows without the extra partial traffic that the padded-phase variant pays (that variant measured 0.66-1.03% slower, mostly because it writes/re-reads a second phase buffer and doubles the tile).\n\nConstruction for inner=4095, <tuned_tile_param>:\n- a 4-row group base is 4*4095 elements, divisible by 4, so the base pointer is 16B aligned; the window is 4*<tuned_tile_param> elements, i.e. one BLOCK_I past the group.\n- 4096 = 1 (mod 4095), so window j maps lane i' to column (phi + j*4096 + i') mod 4095 where phi is the slab's column offset. The fold is one in-register tl.gather over a (4,BLOCK_I) accumulator: idx = (i + 2*inner - phi - (j*BLOCK_I % inner)) % inner, then tl.max(axis=0). No global traffic, no phase buffer.\n- the window can run past the group, so keep TAILR = ceil(4*BLOCK_I/inner) = 5 rows per chunk on the plain masked per-row path. Clean groups satisfy start+TAILR <= R, and the <=4 spilled elements are duplicates of the same column, so the max is unaffected.\n\nCosts/risks: a (4,4096) fp32 accumulator is 16 elements/thread at 1024 threads (~55 registers) and tl.gather needs a shared tile (~64 KB here) - check occupancy before trusting it. Gate the path on host metadata and keep the generic kernel for every other shape.\n\nGuard rail: tl.multiple_of / tl.max_contiguous describe the actual pointer base. Annotating per-row offsets (row*4095) or the output store is unsound and requests misaligned vector accesses; hint only the 4-row-group base.",
+      "observations": [
+        "For inner=4095, BLOCK_I=4096: shift_j = (j*4096)%4095 = j, so the gather index simplifies to idx = (i - phi - j) mod inner; with nc=16 and CHUNK=256 (CHUNK%4==0) groups never straddle a chunk end and TAILR=5 stays inside the chunk.",
+        "The 16B-alignment claim can be established without x.data_ptr(): the torch caching allocator returns >=512B-aligned storage, so (storage_offset * element_size) % 16 == 0 is sufficient; a static gate rejected x.data_ptr() as input_recognition while storage_offset()/element_size()/stride() were accepted.",
+        "Two Triton compile errors seen while building this: 'multiple_of got values of the wrong rank' (hint applied to a 2-D tile) and 'Mask argument cannot be block type if pointer argument is not a block' (block mask on a scalar pointer in the tail loop).",
+        "After both fixes, five full Evaluates returned outcome_unknown (exit 75, empty stdout), so this path has no latency measurement; the workspace was reverted to the measured incumbent. Its value is conditional: on this kernel the plain loop already issued 128-bit loads, so only an occupancy win could make it pay."
+      ],
+      "references": "Unmeasured implementation: L1_P49/learning/code/946d2f02883b9c3836690af84acb25cbd9bced613f44249f083c61ca10541a32.py (_max_flat4_kernel, diff base ec9d6df8...5c6723). Static-gate rejection gateway-01bfcb6f402d46afb37892498cbdd797 and compile error gateway-a3611f6392f4425294712b60df267baf; the five unmeasured receipts are scratch/r{3,4,5,6}.json under L1_P49. Journal L1_P49 e00000003 experiments 1-2.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere/a30",
+        "op_families": [
+          "reduction",
+          "strided_reduction",
+          "value_reduction"
+        ],
+        "source_tasks": [
+          "L1_P49"
+        ],
+        "role": "technique",
+        "online_admitted": true,
+        "admitted_at": "2026-11-29T00:42:07+0800",
+        "from_w3_snowball": true
+      }
+    },
+    "amplified-delta-bit-identity-probe": {
+      "version": 1,
+      "title": "Prove bit identity of a sub-shape with ref + amp*(variant - ref)",
+      "summary": "Return ref + amp*(variant - ref) with amp 1e6-1e12: any nonzero delta, even one ULP, fails the check, so a 5/5 PASS proves the variant is bit-identical, and stepping amp reads off the delta's size when it is not.",
+      "body": "Apply when you need to know whether a cheaper or smaller formulation is bit-identical (not merely close) to a reference program, e.g. before shrinking a bit-exact fallback to a sub-matrix or a different tile shape, and the harness only reports PASS/FAIL plus avg_difference/max_difference.\nProcedure: return ref + amp*(variant - ref), where ref is the reference program's output and variant is the candidate path on the same inputs. Any nonzero difference, even one ULP, is multiplied by amp and the correctness check fails; a 5/5 PASS then proves every element is bit-identical. Step amp up (1e3, 1e6, 1e9, 1e12) in separate probes and read max_difference at each level to bound the delta when it is not zero. Keep the harness contract unchanged (same inputs, same seed); correctness-only mode is enough and is the cheapest way to run many probes.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=anti-strategy]",
+        "TRIGGER: never"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: always"
+      ],
+      "references": "Journal L2_P14/.atrex-supervisor-runtime/790d06a4801c8010/journals/episodes/e00000002/journal.json experiment_01b78808f5214b14864131bc1eea7d14 (\"Bit-identity map of eager sub-shapes (amplified-delta probes)\"). Records: gateway-4109d1af3bb04e7fb3177a8bed55a8ba (M=256 pass), gateway-38e3c0ecdbcf423faf3bb6e7e73a13a0 (M=128/192 fail), gateway-a48b99d28b10471f8699966b663e164d (N=128/256 pass), gateway-a5fa8e9b61894a1597a5578c66717977 (N=64 fail, N=192/320/384 pass). Related existing card: measure-error-margin-known-perturbation (same idea applied to a margin rather than to bit identity).",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "general_infra"
+        ],
+        "source_tasks": [
+          "L2_P14"
+        ],
+        "trigger": "never",
+        "stop_when": "always",
+        "priority": 3
+      }
+    },
+    "atomic-output-vs-partial-buffer-combine": {
+      "version": 5,
+      "title": "Replace a partial buffer plus combine pass with atomics into the output",
+      "summary": "When a reduction's output is a few MB and stays in L2, atomics into it beat a partial buffer plus combine: 10058 -> <measured_time> for sum and +0.30 pct ABBA for min, and even 256 int64 atomics per output column were free for argmax, while unproven coverage kept the deterministic partials.",
+      "body": "Use atomics into the output instead of a partial buffer plus combine kernel when the output is a few MB (so it stays L2-resident) and the per-element contribution count stays in the hundreds.\nTwo measured regimes. (a) fp32 atomic_add: 8-16 contributions per element over a 2 MB output, so the atomics were free; the change removed an 18 MB partial write, an 18 MB combine read and the combine plus tail launches while the main pass time did not move (10058 -> <measured_time>). (b) idempotent min/max: atomics reorder freely and lose no reproducibility, so the round trip paid even when the auxiliary pass was only ~0.5 pct of runtime (9727.5 -> <measured_time>, ABBA +0.30 pct). sm_80 has no float atomic_min, so reduce through an ordered int32 key (see int32-key-atomic-min-epilogue); argmax packs value and index into one int64 key (see strided-argmax-packed-key-atomic-max).\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_reduction AND fits_l2_output AND reduce_extent > 512"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: bytes_out > L2_BYTES"
+      ],
+      "references": "ATOMIC path and _GRPATOM_CFG in L1_P47/learning/code/d06f5e118003c127b5c87f21bbfd1145b63eab9caa0bdeb86b2d5065749ba83f.py. ABBA record: L1_P47/.atrex-supervisor-runtime/58cb3792173b1204/measurements/records/gateway-c166bd6ca0f346f0a2030de96397be52/record.json; evaluate gateway-e8785aac72f043deab567b2521e7f3c8. Journal e00000003 experiment_b6e2e88686e040678deaa94541172f82. L1_P48 atomic final: L1_P48/learning/code/6b7fcfb4536f7cd5f088e074ebb238b5baaebe9618d78db75964503e236f2caf.py and profile L1_P48/execution/profiles/ed60def62ae2423a84071287ae0460dc/report/profile.json. L1_P49: atomic_max candidate L1_P49/learning/code/a955b3b08ea149904cc18387790d85334f1f00f962f1802ed3519264f1156eb5.py with gateway-bbdf83657d6c4270963b82100c0cad6c; kept mask-free-combine source L1_P49/learning/code/01be385e5fae8785c0bd6fb32d44a24616410b04e3f31f9226a32a332726a704.py, ABBA gateway-19bda0f8c84b429d8a6649637ad8cf5b, anchor profile L1_P49/execution/profiles/97cc6f469f6d4a2b94b56aa6e52a410a/report/profile.json. L1_P53 int32-key min: L1_P53/learning/code/ca93bfe4594d9c93db16a8fd78ad151ba29500091ccc92137d5ec53a1a167917.py, ABBA gateway-db98a029a8404dd2bf012835a6901759, journal e00000003 experiment_63af77b12fe44f19930d37d72dff630e. L1_P51 chunk sweep: gateway-112a2014932643bab7e59929f7518937 (2 chunks) through gateway-a0a10d16d09f46a7b6a9f970f8f9ede9 (32 chunks) and gateway-d920d8443d5b4465bf4e312df0360760 (64 chunks), journal e00000001 experiment_16d73350b7f3414f84e56f5663863565.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P47",
+          "L1_P48",
+          "L1_P49",
+          "L1_P51",
+          "L1_P53"
+        ],
+        "trigger": "is_reduction AND fits_l2_output AND reduce_extent > 512",
+        "stop_when": "bytes_out > L2_BYTES",
+        "priority": 8
+      }
+    },
+    "cache-hint-role-l2-reused-read-set": {
+      "version": 2,
+      "title": "With an L2-resident re-read set, the first read takes evict_last and the second read plus the store take evict_first",
+      "summary": "When a later pass re-reads a stream from L2, the re-read set takes evict_last on its first load and both the re-read and the store take evict_first: store evict_last cost 10 pct on a blocked softmax and 17.8 pct on a paired reducer/writer kernel, and dropping evict_last from the first read cost 0.4-0.8 pct - the reverse of pure-streaming advice.",
+      "body": "When one stream must survive in L2 across a barrier so a later pass can re-read it, hint by role, not by habit: the stream that will be re-read gets eviction_policy=\"evict_last\" on its first load; the re-read and the store get eviction_policy=\"evict_first\" - they are used once and must not evict lines that are still needed. This is the opposite of a pure 1:1 streaming kernel, where store evict_last is the one hint that lifts the stream, because there is no read set to protect.\nTwo measurements of the same mechanism on A30, dim=1 reductions of (4096, 393216) fp32, every variant 5/5 correct:\n- Two-pass blocked softmax, re-read one round later (retained <measured_time>): store evict_last <measured_time> (+10 pct); pass-1 read without evict_last <measured_time> (+0.4 pct).\n- Paired reducer/writer log_softmax, re-read about one row later (retained <measured_time>): store evict_last <measured_time> (+17.8 pct); writer re-read with cache_modifier=\".cg\" instead of evict_first <measured_time> (+8.2 pct); reducer read with the default policy <measured_time> (+0.8 pct).\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: op_family == softmax"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != softmax"
+      ],
+      "references": "Softmax campaign: L1_P23/.atrex-supervisor-runtime/cf3f49bc48524211/journals/episodes/e00000002/journal.json experiment_f677940c55fc42c1ba3d67dd06cfe31a (store evict_last gateway-30dfae9f4605459dafd29133eeea32ed, pass-1 read without evict_last gateway-025b47e63abc4bb0a8c0ba738848156c) and e00000003/journal.json experiment_6d5c6370ddd34aa6aca7ce47a49e1283 (output-in-place gateway-52437d22e90b4f2b9ad20b51e0832bb4). Kernel: L1_P23/learning/code/70544b178a1e1628b7b3c4fa0a0fd96ab75b7df6c29d78a116832d0839d4bf04.py. Log-softmax campaign: L1_P24/.atrex-supervisor-runtime/a33f8934d557991b/journals/episodes/e00000002/journal.json experiment_94e8ccf67a6a4f68b777edea8bc322fe (gateway-fb2efa62ead34ebbbb5cc9c83e9eb5d3) and episodes/e00000003/journal.json experiment_c2bce750c9364adea9f396df5756f3a1 (gateways gateway-3cebf49d7ca34df7b00156ab43542813, gateway-1bbea087558545e181b5611b615bdedb, gateway-410aec8ffd9146a485e0fb4e04dd07c7); code L1_P24/learning/code/e8823da57224c30b7dafcfaf85ce090b776c1bab24763475ddad781bcee281b6.py. Contrast card: store-evict-last-mixed-stream (L1_P36).",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "softmax"
+        ],
+        "source_tasks": [
+          "L1_P23",
+          "L1_P24",
+          "L1_P36"
+        ],
+        "trigger": "op_family == softmax",
+        "stop_when": "op_family != softmax",
+        "priority": 3
+      }
+    },
+    "chunk-fastest-grid-order": {
+      "version": 1,
+      "title": "Keep the chunk index out of the fastest-varying program id",
+      "summary": "When the reduced axis is split, a grid with the chunk as pid0 and the outer index next was 1.47% slower (10431.96 vs <measured_on_source_gpu>) than the outer-fastest order with an identical kernel body.",
+      "body": "Applies when the reduced axis is split into NC chunks, so the grid is (outer, chunk, inner_tile) and NC different programs contribute to one output row.\n\nDefault: keep outer as program_id(0) and the chunk index next, so consecutively issued blocks walk different outer slabs (67 MB apart on this shape) and each block streams its own contiguous run.\n\nMeasured: swapping to chunk-fastest, grid (NC, O, TI) with pid0=chunk and pid1=outer so consecutive blocks work on the same output row, cost 1.47% (<measured_on_source_gpu> vs <measured_on_source_gpu>) with correctness unchanged and the kernel body byte-identical. The plausible cause is that the NC concurrent blocks then walk the same outer slab with NC interleaved row streams spaced CHUNK*inner apart and write the same partial rows, which costs DRAM page locality more than the spread-out order does; this was not counter-verified.\n\nBoth orders are semantically identical (the same fold kernel consumes the partials), so this is a scheduling knob, not a correctness constraint. Try it last and only with a same-allocation comparison: the effect (1.5%) is at the run-to-run spread (std <measured_on_source_gpu> = 1.7% here), so do not spend an episode on it.",
+      "observations": [
+        "Max over dim=1 of contiguous (128,4096,4095) fp32, A30: BLOCK_I=4096, 1024 threads, nc=16 chunks of 256 rows, 4-row unroll; only the launch grid and the pid mapping changed.",
+        "Baseline order (O, NC, TI) with pid0=outer: 10280.78 us, 5/5 correctness (reproduced twice: 10279.94 and 10280.78 us).",
+        "Chunk-fastest order (NC, O, TI) with pid0=chunk, pid1=outer: 10431.96 us, 5/5 correctness, i.e. -1.47%.",
+        "Untested on the sum variant; treat the magnitude as config-specific and re-measure rather than assuming the same number."
+      ],
+      "references": "Reordering experiment: gateway-e1f6c5036b1f4a259a95e169a3f65c81 (chunk-fastest) versus anchor gateway-2229af7a77774d5ebd89313609470e6a; final kernel L1_P49/learning/code/ec9d6df846a4076b2be8577b697bbc748228a3c8c428bf06911537319f5c6723.py. Journal L1_P49 e00000002 experiment 2.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere/a30",
+        "op_families": [
+          "reduction",
+          "strided_reduction",
+          "value_reduction"
+        ],
+        "source_tasks": [
+          "L1_P49"
+        ],
+        "role": "anti-strategy",
+        "online_admitted": true,
+        "admitted_at": "2026-11-29T00:42:07+0800",
+        "from_w3_snowball": true
+      }
+    },
+    "chunk-reduced-axis-occupancy": {
+      "version": 2,
+      "title": "Split the reduced axis into ~12 waves of resident blocks, sized on an exact divisor",
+      "summary": "A middle-dim reduce with only outer x inner-tiles programs under-fills the machine; chunking the reduced extent to ~12 waves of resident blocks recovered ~3.5%, and trading chunk count against tail showed nc=16 (of R=4096) is the optimum.",
+      "body": "Applies when the reduced axis can be split without changing semantics (sum, max, min are associative) but the natural parallelism outer * inner_tiles is smaller than the resident block count. Example: (128,4096,4095) reduce over dim=1 with a full-row 4096-lane tile gives only 128 programs of 1024 threads = ~1.1 waves on 56 SMs (112 resident blocks), so the tail dominates and DRAM is under-driven.\n\nChange: grid = (outer * inner_tiles, n_chunks); program_id(1) owns a contiguous segment of R, accumulates it, and writes one partial row per chunk into a (n_chunks * outer, padded_inner) buffer; fold with a tiny second kernel. Size n_chunks = ceil(target_waves * resident_slots / base_programs) with resident_slots = SMs * (2048 / threads_per_block) and target_waves ~12, then round the chunk to a multiple of the unroll and prefer an exact divisor of R so the tail predicate disappears.\n\nBalance the two opposing costs explicitly. On R=4096: nc=8 saves only 0.38% of bytes but drops to 9.1 waves/SM (adds ~2.7% tail); nc=32 adds 0.4% traffic for 36.6 waves; nc=16 is the optimum. Chunking saturates early - 12/14/16 chunks were inside run noise. Do not remove chunking to save the second pass: a one-wave single-pass version was 11.9% slower because occupancy collapsed.\n\nKeep the partial buffer a few tens of MB so it stays L2-resident; that is what makes the fold pass cost 0.3-0.5%.",
+      "observations": [
+        "Sum, (128,4096,4095) fp32 dim=1, A30 56 SMs, full-row tile 4096 lanes / 1024 threads / 4 fp32 per thread / 4-row unroll, eager anchor 10826.2 us. Chunk sweep: 12 chunks 10620.93 us (1.0263x), 14 10636.44, 16 10624.25, 32 ~10760, 4 10997.82 (0.9911x). Row-unroll at 12 chunks: 4 best, 8 10774.15, 1 11213.54.",
+        "Sum, 12 chunks: grid 1280 x 1024, waves_per_sm 11.43, occupancy 97.12%, fold kernel 33.2 us (0.3%). Removing chunking (n_chunks=1, 512 threads, 128 blocks) measured 11889.02 us, 11.9% slower than 10622.16 us.",
+        "Max, same shape: planner picks nc=16 with CHUNK=256 (exact divisor), grid 2048 x 1024, 18.29 waves/SM, occupancy 99.11%, partials 2048 x 4096 fp32 = 33.5 MB, fold 51.81 us (0.5%). End-to-end 10280 us.",
+        "Max, nc=8 grouped variant: 10386.92 us, i.e. -1.03% versus nc=16, consistent with the tail model (fewer chunks = fewer waves, bigger tail)."
+      ],
+      "references": "Planner in L1_P49/learning/code/ec9d6df846a4076b2be8577b697bbc748228a3c8c428bf06911537319f5c6723.py (_split_reduce: _TARGET_WAVES=12, _SMS=56, _MAX_THREADS_PER_SM=2048, cap R//16) and in L1_P47 _sum_stream. Measurements: gateway-a1370efa33934445a3eda20b92f46d4a (12), gateway-8d248e4483ed4a70a52cae600dddbfad (16), gateway-11650d77a3804d7b86407130e7bc036b (14), gateway-8b221c451972436eab8b99cec3d4deea (4), gateway-93695377c6b54def9badde7aff9e3991 (unroll 8), gateway-f000e77e00d646b28bb28161c9b8b4dd (unroll 1), gateway-e8f2a869393b487aae87327f63640900 (single pass) under L1_P47/.atrex-supervisor-runtime/3adbfa71f4b82efc/; max side gateway-d03b854ffd8d48d1a567b071b0fb7d68, gateway-b7be5e4a9e044c949fd763ed6263275c, profile L1_P49/execution/profiles/22a5293ee24b49d58b2d4987eab863fc/report/profile.json.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere/a30",
+        "op_families": [
+          "reduction",
+          "strided_reduction",
+          "value_reduction"
+        ],
+        "source_tasks": [
+          "L1_P49"
+        ],
+        "role": "technique",
+        "online_admitted": true,
+        "admitted_at": "2026-11-29T00:42:07+0800",
+        "from_w3_snowball": true
+      }
+    },
+    "consecutive-cta-contiguous-group-order": {
+      "version": 1,
+      "title": "Let consecutive program ids fill one contiguous group before moving on",
+      "summary": "For a streaming reduction whose traffic is already minimal, mapping consecutive program ids to consecutive windows of the same row group beat interleaving them across group chunks by 0.86 pct at identical traffic, registers and atomics; keep the pid decomposition window-major.",
+      "body": "Applies once a streaming kernel already reads the tensor minimum (dram_bytes_read within ~0.1 pct of the tensor) and has ideal sectors per request: then the only free parameter left in the same kernel is which addresses the concurrently resident CTAs touch, set by how program_id is decomposed.\nSetup common to this shape: pid -> (batch b, slot s), s -> (window q, chunk ck). Window-major (q = s % NW, ck = s // NW) makes the first NW consecutive ids cover one contiguous group of GL = NROW*C floats, and each successive iteration of the inner loop advances that whole set by GL. Chunk-major (ck = s % NCHUNK, q = s // NCHUNK) instead scatters the same ids over NCHUNK streams that are GL apart.\nChange: keep the small contiguous axis fastest in pid so the resident CTA set reads one compact burst; verify in the kernel that the inner-loop pointer advance is the group stride GL and that concurrent ids differ by W, not by GL.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_middle_dim_reduction"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT is_middle_dim_reduction"
+      ],
+      "references": "Source compared with itself (only the pid decomposition changed): final L1_P51/learning/code/de7d1b853c237f6b89414c064a8d824e982f448d68f8930754efe88fa069218c.py vs the reverted variant. Evaluations: gateway-a431bdb7483c47f08b48544e6a4e917b (swapped order, 9677.65 us) and gateway-1533a8f1d23543ffa546e9e2c50ae27f (anchor, 9595.31 us). Journal L1_P51/.atrex-supervisor-runtime/155e5364397039bf/journals/episodes/e00000003/journal.json experiment_847ada8c82574f19be8fd5d6901f30d6. Sibling grid-axis evidence in card streaming-grid-shape-one-item-per-cta (L1_P53 gateway-527cce1bbc60419ab9bf08c55b45ea95).",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P51",
+          "L1_P53"
+        ],
+        "trigger": "is_middle_dim_reduction",
+        "stop_when": "NOT is_middle_dim_reduction",
+        "priority": 6
+      }
+    },
+    "cross-cta-barrier-cost-peer-tail": {
+      "version": 1,
+      "title": "A per-round cross-CTA barrier costs the slowest peer's tail, not atomic serialisation, and cannot be lagged away",
+      "summary": "Deleting the row rendezvous from an L2-blocked softmax saved <measured_time>; one-round lagging, prefetching across the spin, counter padding and cheaper polling were all neutral or worse, so the cost is the peer tail and is only reducible through the round shape.",
+      "body": "When a persistent grid closes a per-slice scalar with a spin barrier, price the barrier before redesigning around it.\nMeasured on the 5-slice L2-blocked softmax, barrier vs identical code with the barrier deleted: 19.698 vs <measured_time> at CPR=48/RPR=5 (<measured_time> exposed, DRAM reads unchanged at 6.575 GB) and 21.642 vs <measured_time> at CPR=16/RPR=8 (<measured_time>). Every attempt to reclaim it failed:\n- one-round lag (read round k, then wait and store round k-1, both phased and tile-interleaved): the live set triples, pass-2 reads go <speedup> -> <speedup> (+3.9 GB), registers 32 -> 46, full Evaluate <measured_time>.\n- prefetching two tiles of the next chunk before the spin: 16.885 vs <measured_time>, neutral.\n- padding each slice's counters onto its own 128 B line: neutral, so false sharing between slices is not the issue.\n- replacing the read-modify-write poll with a volatile non-atomic load: -4.9 pct ABBA, worse.\n- dropping one RMW atomic per peer by reusing the arrival increment's return value: -0.05 pct, noise.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=anti-strategy]",
+        "TRIGGER: op_family == softmax"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != softmax"
+      ],
+      "references": "L1_P23/.atrex-supervisor-runtime/cf3f49bc48524211/journals/episodes/e00000002/journal.json experiment_f677940c55fc42c1ba3d67dd06cfe31a (barrier ablations, gateways gateway-223e01294fe44f879daf9ca70eefa319, gateway-afeddfe64e4d446d90f67bf5507d5f0b, gateway-852f0edeeabd4379917801a2a2bcd12d, gateway-a00ffa68f42c44bb86610ee389c58089, gateway-34495a927b69430cb6128ade1c618ffd) and e00000003/journal.json experiment_6d5c6370ddd34aa6aca7ce47a49e1283 (volatile poll, atomic removal: gateway-2e1eb58a7f554e9e9b8f50ee8db36d3e, gateway-5df802a1f9634eb6af2faeeecf91a722), experiment_bab501d299f443d692c4147e76cf028f (lag shapes). Source: L1_P23/learning/code/70544b178a1e1628b7b3c4fa0a0fd96ab75b7df6c29d78a116832d0839d4bf04.py.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "softmax"
+        ],
+        "source_tasks": [
+          "L1_P23"
+        ],
+        "trigger": "op_family == softmax",
+        "stop_when": "op_family != softmax",
+        "priority": 7
+      }
+    },
+    "cublas-sgemm-subshape-bit-identity": {
+      "version": 1,
+      "title": "cuBLAS fp32 SGEMM bit identity depends on the M/N tile, so a shrunken exact fallback needs a probed shape ladder",
+      "summary": "Row-gathered matmul(xs, W.T) matched the full 1024-row eager GEMM bit-for-bit at M>=256 but not at M=128/192, and transposed matmul(W, xs.T) matched at N in {128..384} but not N=64, so shrinking a bit-exact fallback has to be quantized to a probed tile.",
+      "body": "When you must reproduce a reference GEMM's bits but only on a subset of rows (a bit-exact fallback), the bits depend on the tile shape cuBLAS selects, so a smaller GEMM is often NOT bit-identical. Map the ladder before designing around it.\nMeasured on A30 with cuBLAS from torch 2.9.1, fp32 SGEMM, K=8192, full reference matmul(1024x8192, 8192x8192): a row-gathered direct matmul(xs, W.T) reproduces the reference bits at M>=256 and differs at M=128/192; the transposed form matmul(W, xs.T) reproduces them at N in {128,192,256,320,384} and differs at N=64. ATen sum(dim=1) over a row-gathered (n,8192) block matched the full-M reduction for the n tested (64, 256).\nWhat to change: prefer the orientation with the smaller quantization step - 64 columns transposed versus 128 rows direct here - and pad the exact set up to a whole tile. Re-probe the ladder after any library or driver upgrade: it is a cuBLAS heuristic, not a contract.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=anti-strategy]",
+        "TRIGGER: op_family == matmul_gemm"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != matmul_gemm"
+      ],
+      "references": "Journal L2_P14/.atrex-supervisor-runtime/790d06a4801c8010/journals/episodes/e00000002/journal.json experiment_01b78808f5214b14864131bc1eea7d14, experiment_e1e9ee6aca4f44c0ae9b6bfe372ea71a, experiment_dc9b4b0844134770adbd309b14a09d82; episodes/e00000003/journal.json direction_2627b629941049dba1712c99c6350d1f (unfinished smaller-tile probe). Records: gateway-4109d1af3bb04e7fb3177a8bed55a8ba, gateway-38e3c0ecdbcf423faf3bb6e7e73a13a0, gateway-a48b99d28b10471f8699966b663e164d, gateway-a5fa8e9b61894a1597a5578c66717977. Profiles: L2_P14/execution/profiles/34869690d45a40fbbbbbc24715ec8d45/report/profile.json (npad=128) and .../e5448b622ee24294b6d0a6a229714dfd/ (v1). Verify with the amplified-delta probe before relying on any shape.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "matmul_gemm"
+        ],
+        "source_tasks": [
+          "L2_P14"
+        ],
+        "trigger": "op_family == matmul_gemm",
+        "stop_when": "op_family != matmul_gemm",
+        "priority": 7
+      }
+    },
+    "epilogue-alu-swap-register-ceiling": {
+      "version": 1,
+      "title": "An epilogue ALU swap can invert sign once the kernel sits at its register ceiling",
+      "summary": "Replacing libdevice erff in a fused GEMM epilogue with a branch-free A&S 7.1.28 form recovered <measured_time> (1848.9 -> <measured_time>) on the single-path kernel but cost <measured_time> (1753.4 -> <measured_time>) in the two-path peeled kernel at the same 255 registers, so price the epilogue with a stand-in and re-measure after any codegen change.",
+      "body": "Applies to a fused GEMM whose schedule is already at Triton's sm_80 ceiling and whose epilogue is the only reducible in-kernel cost (erf/exp/tanh work sitting on the mma critical path).\n1. Price the function first. Temporarily replace the epilogue call by a single-FMA stand-in (e.g. gelu(y) ~ 0.5*y*(1+y*0.7978845608)) and profile both sources under the ncu clock lock with the same schedule; the duration difference is the whole cost of that function. Here erf cost <measured_time> of a <measured_time> GEMM.\n2. If it is tens of microseconds, implement Abramowitz-Stegun 7.1.28 with odd symmetry: t = 1 + sum_k a_k |y/sqrt2|^k (6 FMAs), four squarings for t^16, then gelu = 0.5*(y + |y|*(1 - 1/t^16)) with one fp32 division. |error| <= 2.6e-7 for every real y, so generality is kept. A rsqrt(t^32) reciprocal variant was slower (<measured_time>); keep the division.\n3. Gate on the exact kernel you will ship.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=symptom]",
+        "TRIGGER: op_family == matmul_gemm"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != matmul_gemm"
+      ],
+      "references": "L2_P86: A&S source f9c3a70a580f0328b81d5462fe178cf866824bc101a193b024fce2e0da99e04f.py (L2_P86/learning/code/), profile L2_P86/execution/profiles/c12db7ff8ff04ecf88a1bb006468aa02/report/profile.json (1804.19 us) vs libdevice source 22c7db0908a27d11b3bdcd2aa61761e1123236dba688b6ef8b792ce74890d957.py, profile 66c7a0bee763462caa9bdd3e57c8b6d3/report/profile.json (1845.95 us); stand-in probe gateway-9f4a94c69d2840c185f458a86443c581, implemented gateway-de01ebef052240a6a46404eb8e18c335, rsqrt variant gateway-def4c548c93f49e384d5cf182a11af62, t^8 failure gateway-39b4304c72464d60928026c05b2c8d3a, ABBA gateway-ed64fd91f6554c4e960570bb45487afb. Peeled-kernel re-measurement: gateway-0c174107d09445bca7c7ecb68c1d3029 (A&S 1800.77 us) vs gateway-6a272793faf14695a02a89851fe3a685 (erf 1753.38 us). Journal: L2_P86/.atrex-supervisor-runtime/c5f30d6f496054d1/journals/episodes/e00000002/journal.json experiment_d7c5739546734dada9ee79c46c94c88f and e00000003/journal.json experiment_96bd40452e7a4be685d27317948c7e65.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "symptom",
+        "op_families": [
+          "matmul_gemm"
+        ],
+        "source_tasks": [
+          "L2_P86"
+        ],
+        "trigger": "op_family == matmul_gemm",
+        "stop_when": "op_family != matmul_gemm",
+        "priority": 3
+      }
+    },
+    "fold-colsum-sumsq-single-pass-bandwidth": {
+      "version": 1,
+      "title": "Build several column statistics of W in one 845 GB/s pass",
+      "summary": "A streaming pass over W that accumulates both column sums and column sums of squares ran 268.6 MB in <measured_time> at <measured_bw> (90.6 pct DRAM), while the companion 1024-program row dot only reached <measured_bw> / 60 pct because that grid leaves ~1.5 waves per SM.",
+      "body": "Apply when an operator needs several parameter-derived vectors (column sums, column sums of squares, row sums, scales) before the main pass. Build all of them in one streaming pass: the extra reductions are free under a bandwidth ceiling, and a second pass costs a full read of W.\nTemplate that reached the ceiling here: grid (K/BC, NSPLIT) with 256 columns per program and 32 rows per load tile, a (BC,) fp32 accumulator per statistic, tree tl.sum(t, axis=0) over the row axis of the tile, and atomic_add into (K,) buffers at the end; 4 warps, 3 stages, 94 registers, 3.66 waves/SM. Keep the column block a multiple of 4 floats and the tile rows contiguous so the loads are 128-bit, and mask the column tail.\nDo not assume the small companion kernel is also fine: a per-row dot with only M programs (1024 rows here, one program each, BLOCK=2048) stopped at 60 pct of DRAM because the grid leaves ~1.5 waves per SM and only ~34 MB of traffic. Split the rows as well, or fold that stage into the main pass, when its absolute cost matters.",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: op_family == matmul_gemm"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != matmul_gemm"
+      ],
+      "references": "Final source 5eca1b9c64b3098e09df57d6f3035999ae5129a443a8e8d4c08700cf4ba272be (_fold_colsum with BC=256, BR=32, NSPLIT=32; _fold_rowdot with BLOCK=2048); profile L2_P14/execution/profiles/34869690d45a40fbbbbbc24715ec8d45/report/profile.json. Journal L2_P14/.atrex-supervisor-runtime/790d06a4801c8010/journals/episodes/e00000002/journal.json experiment_e1e9ee6aca4f44c0ae9b6bfe372ea71a reports the 835.6 GB/s / 89.6 pct DRAM figure of the first version. Compare with the existing a30-probe-read-bandwidth-ceiling card for the read ceiling.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "matmul_gemm"
+        ],
+        "source_tasks": [
+          "L2_P14"
+        ],
+        "trigger": "op_family == matmul_gemm",
+        "stop_when": "op_family != matmul_gemm",
+        "priority": 8
+      }
+    },
+    "fold-tail-launch-into-main-grid": {
+      "version": 1,
+      "title": "Fold a small tail launch into the main grid behind a narrow predicated window",
+      "summary": "A <measured_time> sequential fringe kernel was removed by adding extra CTAs to the main grid; a 16-64 lane predicated window beat a full-tile one (9693.3 to <measured_time>) because most lanes of the wide window were dead.",
+      "body": "When an aligned/vectorized tiling cannot cover every output column, the leftover work is often a small second kernel. It runs sequentially after the main pass and adds its full latency to the forward (<measured_time>, ~0.8 pct, for 33.6 MB here).\nInstead, launch one extra column block per phase in the same grid and branch on jb >= NBLK to handle the leftover columns. Keep the fold window as narrow as the leftover (FOLD_J = next_pow2(NPHASE), 16-64 lanes here), start it sector-aligned, mask only cols >= C, and combine with one masked relaxed atomic per CTA. A full BLOCK_J=256-lane window with ~240 dead lanes still burns LSU issue slots: it recovered only <measured_time>, while a 16-lane window recovered <measured_time>.\nDo not let boundary CTAs do extra work inside the hot grid: when the first column block also had to cover the row head, its CTAs did roughly twice the loads, so isolate or fold that work deliberately. Budget the fold's extra sectors (0.38 pct over-read here) and keep the main streaming CTAs unchanged so their load width and tile shape are not disturbed.",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_middle_dim_reduction AND unaligned_inner"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT unaligned_inner"
+      ],
+      "references": "Two-launch source: L1_P48/learning/code/92dca890d5c1d0fa2c7dff3dae2aa7dbe589929ab85df0605c38372871c3a61a.py; profile L1_P48/execution/profiles/89d2fd88d41b45b59a4e93664eebe8d0/report/profile.json. Folded source: L1_P48/learning/code/6b7fcfb4536f7cd5f088e074ebb238b5baaebe9618d78db75964503e236f2caf.py; profile L1_P48/execution/profiles/ed60def62ae2423a84071287ae0460dc/report/profile.json. Gateways: gateway-39363ce963dd4608900a9eb8a3bc84bc, gateway-e20da507b2e2487a99065911f8f3542d, gateway-cc315b512a8f44cd8a60bb6c8aa6e310, gateway-1aec740e0952465cb9f9d7f94675eeaf, gateway-95d66bdf7e214e668ffc29e1c4f15a42, gateway-ab3baceaec8c4406836db923950f3657. Journal e00000002 experiment_0fe91da8d08541b991ed6a1507a77e75.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P48"
+        ],
+        "trigger": "is_middle_dim_reduction AND unaligned_inner",
+        "stop_when": "NOT unaligned_inner",
+        "priority": 5
+      }
+    },
+    "fused-1r1w-block-shape-pinned": {
+      "version": 1,
+      "title": "A fused 1R+1W kernel is pinned at 64 floats/thread and 256-thread blocks; do not trade shape for occupancy",
+      "summary": "On a fused 1R+1W streaming kernel the block shape is pinned: 256 threads with a 64-float live tile per thread, ~102-112 registers and 22 pct occupancy beat 32-float tiles by 21 pct, 128-float tiles by 23 pct, 128-thread blocks by 20 pct and fatter reducers by 3 pct.",
+      "body": "Observed on a fused 1R+1W streaming kernel (paired reduce+shift log_softmax, 12.97 GB, <measured_bw> actual = 95-96 pct of this GPU's sync-free mixed-stream rate). The block shape is a sharp optimum and every \"more parallelism\" move lost badly, all variants 5/5 correct:\nRetained: 256 threads (8 warps), TILE = 8192 elements, a 64-float live register tile per thread (two looped tiles for a 4-chunk writer window), 102-112 registers, 21.8 pct achieved occupancy, ~1.9 slices in flight.\nRefuted (samples 1..99 medians; retained <measured_time>): writer tile of 32 floats as four looped 32 KB tiles <measured_time> (+21 pct, more blocks/SM); writer tile of 128 floats as one 32768-element tile <measured_time> (+23 pct, register pressure); 128-thread blocks holding 64 floats/thread <measured_time> (+20 pct); 24 fat reducers of 16384 instead of 48 of 8192 <measured_time> (-3.1 pct); a reducer that reduces two sub-tiles before publishing <measured_time> (-1.1 pct); a reducer sub-tile loop that halves blocks per row to raise slices in flight <measured_time> (-8.3 pct).\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: op_family == softmax"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != softmax"
+      ],
+      "references": "L1_P24/.atrex-supervisor-runtime/a33f8934d557991b/journals/episodes/e00000002/journal.json experiment_68ef84bfe0954bd5be99a69f7ff63ac8 (TSUB/RSUB limits, gateways gateway-e79da8576a0641f8b9085bb92d644f85, gateway-542293ead4284a27878601de1dd019ce) and episodes/e00000003/journal.json experiment_ddad8b5f6525472bb9c882de2e908415 (residency sweep, gateways gateway-7ce41e58c40846aa9480be9165c0823f, gateway-4013f1fd56814839a004125cd7f9b364, gateway-ce325fda088f4643b358a457fc426304); contrast card streaming-read-mlp-over-occupancy. Code: L1_P24/learning/code/0e4841b8a596f7b584cc331518272508075930cae27553a9f263dd00d571846e.py.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "softmax"
+        ],
+        "source_tasks": [
+          "L1_P24"
+        ],
+        "trigger": "op_family == softmax",
+        "stop_when": "op_family != softmax",
+        "priority": 7
+      }
+    },
+    "fused-gemm-row-lse-partials": {
+      "version": 1,
+      "title": "Fuse row LogSumExp into GEMM via per-N-tile partials",
+      "summary": "For GEMMs whose only observable after a row reduction is M values, accumulate logits in registers and emit a (max, sumexp) partial pair per output tile instead of writing the full MxN matrix. A small second stage folds partials into the exact row LogSumExp and applies pointwise activations in-register.",
+      "body": "Tile the GEMM over K as usual, but after the K loop compute per-tile row max and sum(exp(acc - row_max)) and write only those two scalars per row per N tile. A tiny fold kernel combines all N-tile partials with the stable LogSumExp identity, then applies LeakyReLU/GELU chain in registers before a single store. This removes the large MxN intermediate from HBM traffic, making the problem compute-bound rather than bandwidth-bound. Avoid atomics for LSE unless combining via max-rescaling is implemented carefully; two-stage partials are simpler and deterministic.\nParametric rule: Choose GEMM tile BM x BN so acc + staged operands fit within MAX_SMEM with at least double buffering; choose BN such that (N/BN) partial pairs per row fit in L2 alongside one row block. Grid = ceil(M/BM)*ceil(N/BN); prefer grid size >= SM and near a multiple of SM for wave balance. Consistency checks use max_abs_diff against reference after full LSE+epilogue, not after GEMM alone.",
+      "observations": [],
+      "preconditions": [
+        "Row reduction is over the GEMM N dimension and final output is M x 1 or similarly small",
+        "Epilogue is elementwise after the row reduction and can consume the folded LSE result",
+        "Triton kernel can allocate small global aux storage for partial pairs"
+      ],
+      "stop_conditions": [
+        "Partial-pair storage grows beyond L2 budget per row block",
+        "Second-stage reduction dominates runtime or requires PyTorch fallback",
+        "Numerical guard requires exact materialized logits, not partial LSE folding"
+      ],
+      "references": "",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "matmul_fusion",
+          "row_reduction"
+        ],
+        "source_tasks": [
+          "L2_P64"
+        ],
+        "priority": 8,
+        "v22_distilled": true,
+        "distilled_from_hw": "nvidia/ampere/a30",
+        "admitted_at": "2026-11-29T03:38:01+0800"
+      }
+    },
+    "fused-scale-clamp-gelu-epilogue": {
+      "version": 1,
+      "title": "Fuse scale, hardtanh, and GELU into the GEMM epilogue",
+      "summary": "Apply output scaling, clamp, and GELU directly to GEMM accumulators in registers before the final store to avoid intermediate global-memory round trips.",
+      "body": "After the final GEMM accumulation, multiply by the scaling factor, clamp to the hardtanh range, evaluate GELU with contract-safe Triton operations, and store once. This removes separate kernels for scale, clamp, and activation while preserving the required IEEE FP32 dot precision.\nParametric rule: Choose output tile dimensions from MAX_SMEM and register budget so accumulators plus epilogue temporaries are resident; target a grid sized to SM waves; fusion is most valuable when output traffic exceeds L2_BYTES and when the unfused epilogue would otherwise add extra HBM reads/writes.",
+      "observations": [],
+      "preconditions": [
+        "Each output element has an independent elementwise epilogue chain.",
+        "The GEMM producer can keep accumulators and epilogue temporaries within register/MAX_SMEM limits.",
+        "All nonlinear math is implemented with contract-allowed Triton ops rather than disallowed imports or framework fallbacks."
+      ],
+      "stop_conditions": [
+        "Stop if epilogue fusion causes register spills or lowers occupancy enough to hurt the GEMM.",
+        "Do not fuse if the nonlinearity requires cross-output reductions or layout changes.",
+        "Reject any implementation that introduces PyTorch elementwise/reduction fallbacks."
+      ],
+      "references": "",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "gemm_epilogue",
+          "matmul_fusion"
+        ],
+        "source_tasks": [
+          "L2_P53"
+        ],
+        "priority": 8,
+        "v22_distilled": true,
+        "distilled_from_hw": "nvidia/ampere/a30",
+        "admitted_at": "2026-11-29T03:37:34+0800"
+      }
+    },
+    "fused-tile-normalize-read-once": {
+      "version": 1,
+      "title": "Fuse reduce and scale into one tile kernel so a dim=1 normalization reads x once",
+      "summary": "For RMSNorm/LayerNorm-style x/sqrt(mean(x^2,dim=1)) with a small reduce extent, one CTA that loads the (F x S) tile, reduces with tl.sum(axis=0) and scales the same registers hit the 15.02 GB read-once/write-once floor: <measured_time> vs <measured_time> for the two-pass version and <measured_time> eager on (112,64,512,512) fp32.",
+      "body": "Applies when the reduce axis is a long-stride middle axis (contiguous (B,F,*spatial) fp32) and the reduce extent F is small (here 64). The whole reduction then fits in one tile, so never split it into an inv_rms pass plus a scale pass: the second pass re-reads x and costs a full extra read.\nKernel (Triton): pid -> b = pid // NW, w = pid % NW; ptrs = b.to(tl.int64)*(F*HW) + arange(F)[:,None]*HW + (w*S + arange(S))[None,:]; v = tl.load(X+ptrs).to(tl.float32); acc = tl.sum(v*v, axis=0); inv = 1.0/sqrt(acc*(1.0/F)+eps); tl.store(OUT+ptrs, v*inv[None,:], eviction_policy=\"evict_last\").\nWhy fuse: eager needs ~37 GB (x**2, mean, div) = <measured_time>; the two-pass Triton pair still needs 22.63 GB = <measured_time>; the fused tile needs 15.02 GB = <measured_time> at the same ~<measured_bw>. Fix traffic first, then tune.\nGeometry: HW % 4 == 0 keeps every row start 16 B aligned so row loads stay 128-bit.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: op_family == rmsnorm"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != rmsnorm"
+      ],
+      "references": "Sources: L1_P36/learning/code/2e3a52842761d44ed56da5da8c60db7bcef040c8fdebed9ec0ccc5098898a49e.py (final), L1_P36/learning/code/e9e68291e756da3abe9511aba0f40e6c5830be124d2275a999631b941f81d4e4.py (first fused), L1_P36/learning/code/38a922cb0a1ac465900f1d7fee2b2619f9de280a486a0ed12a22bae30b93cdcc.py (two-pass), L1_P36/learning/code/f4dc2548e5a728bcacdfc493f4c63dc419cda1f3ff1f68259dc85a302a939653.py (eager baseline). Profiles: 89db969e53064cdeab5d128624966962 (fused, 823.3 GB/s), 0082eada8b434b7b8cbc5ce5bfd456c2 (fused 4 warps, 827.4 GB/s), 12988ef8e2484857bc0313800981f3f8 (two-pass) under L1_P36/execution/profiles/. Journals: L1_P36/.atrex-supervisor-runtime/fadc20498b75aa98/journals/episodes/e00000001/journal.json experiment_255d348f3ad14dfb8823c5b2d85a880c and experiment_518b04a866f14a1c9da7aaa188769e11; e00000002 experiment_82cc9e679e5b44eebd46aa41b522aa67 (masked) and experiment_62b83080f0b1419bb05abba95aca0b43 (dispatch). Records: gateway-84cd28aa6d2e4858a3c7d1468e33368d, gateway-17754f4748d748afabe9c3628ede4f47, gateway-8ea6e2aeedd84328a65a8681b0ffa4a5, gateway-7e2af1a295b847dd976d86ba59497cb3, gateway-b40798142e1d41a49f11718fe005c4d5, gateway-0be69fd2f7a3461989cf7648d4ecee53.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "rmsnorm"
+        ],
+        "source_tasks": [
+          "L1_P36"
+        ],
+        "trigger": "op_family == rmsnorm",
+        "stop_when": "op_family != rmsnorm",
+        "priority": 9
+      }
+    },
+    "hardgate-ast-compliance": {
+      "version": 1,
+      "title": "HardGate AST compliance before GPU tuning",
+      "summary": "Candidates can be rejected before execution for disallowed imports, reduced-precision float dtypes, PyTorch fallbacks/mutations, or tl.dot missing explicit IEEE precision. Satisfy these static checks before tuning tiles or waves.",
+      "body": "Scan for and eliminate libdevice imports, reduced-precision float dtypes, PyTorch fallback calls, input-pointer recognition, in-place mutation, and every tl.dot lacking input_precision='ieee'. Treat these as hard blockers before measuring or optimizing performance.\nParametric rule: This is a pre-tuning gate: first make every dot explicitly IEEE and remove fallbacks/mutations, then choose tiles to fit MAX_SMEM, size waves from SM, and use L2_BYTES/AI_RIDGE to decide whether epilogue fusion is worthwhile.",
+      "observations": [],
+      "preconditions": [
+        "AST HardGate runs before GPU execution.",
+        "Contract requires explicit IEEE FP32 tl.dot precision and forbids reduced-precision float dot paths.",
+        "Contract forbids PyTorch computation/reduction fallbacks, input-pointer recognition tricks, in-place zeroing, and framework mutation."
+      ],
+      "stop_conditions": [
+        "Reject if any import or call mutates framework/libdevice state or bypasses the Triton kernel contract.",
+        "Reject if fp16/bf16 or other reduced-precision float dtypes appear in dot paths.",
+        "Reject if PyTorch matmul/reduction fallbacks or tensor data_ptr recognition are used.",
+        "Reject if any tl.dot omits input_precision='ieee'."
+      ],
+      "references": "",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "gemm_epilogue",
+          "matmul_fusion"
+        ],
+        "source_tasks": [
+          "L2_P53"
+        ],
+        "priority": 6,
+        "v22_distilled": true,
+        "distilled_from_hw": "nvidia/ampere/a30",
+        "admitted_at": "2026-11-29T03:37:34+0800"
+      }
+    },
+    "hardgate-ieee-triton-compliance": {
+      "version": 1,
+      "title": "Pre-screen fused GEMM candidates against HardGate AST constraints",
+      "summary": "HardGate can reject a candidate before GPU execution if the Triton source omits explicit IEEE dot precision, uses reduced-precision element types, or falls back to PyTorch computation/reduction for fused work.",
+      "body": "Before performance tuning, inspect the Triton source for HardGate Layer-1 issues: every dot must explicitly request IEEE FP32 input precision, no reduced-precision element types may appear, and fused layer math must not call PyTorch computation/reduction or use non-Triton parameter state. These failures are static AST rejections and prevent any GPU measurement, so fix compliance before exploring tile or wave heuristics.\nParametric rule: Compliance gate overrides tile/wave tuning: keep IEEE FP32 dot and Triton-only fused math regardless of AI_RIDGE or pressure to improve SM occupancy or MAX_SMEM fit with reduced precision.",
+      "observations": [],
+      "preconditions": [
+        "Task contract requires FP32 IEEE dot behavior",
+        "Candidate is authored as standalone Triton source subject to AST inspection",
+        "Any parameter or fused computation must be expressed in the Triton kernel"
+      ],
+      "stop_conditions": [
+        "Source contains reduced-precision dtype declarations",
+        "Source contains PyTorch computation, reduction, or layer fallback paths",
+        "Source lacks explicit input_precision='ieee' on dot"
+      ],
+      "references": "",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "matmul_fusion"
+        ],
+        "source_tasks": [
+          "L2_P12"
+        ],
+        "priority": 6,
+        "v22_distilled": true,
+        "distilled_from_hw": "nvidia/ampere/a30",
+        "admitted_at": "2026-11-29T03:38:47+0800"
+      }
+    },
+    "host-launch-time-not-timed": {
+      "version": 1,
+      "title": "Probe whether host launch overhead is inside the timed interval before optimizing it",
+      "summary": "Inserting ~<measured_time> of CPU busy work in forward changed the reported mean by <measured_time> (1025.22 vs <measured_time>), so Triton dispatch and allocation are outside this harness's timed interval and the ~<measured_time> gap to the ncu kernel sum is GPU-side, not launch overhead.",
+      "body": "Before optimizing Triton dispatch, scratch allocation or launch count for a forward of only a few kernels, check whether host time lies inside the timed interval at all. Probe it: insert ~<measured_time> of CPU busy work at the top of forward and re-run the standard Evaluate. If the mean does not move, the harness's timing loop keeps the GPU queue saturated and per-call host work is invisible.\nObserved here: the <measured_time> host busy loop on unchanged kernels measured <measured_time> versus 1024.50/<measured_time>, a <measured_time> change. Cached per-device scratch plus a guarded \"direct CompiledKernel\" fast launch measured <measured_time>, and a diagnostic build that raised unless the shortcut was active proved the shortcut never engaged on Triton 3.5.1 - there is no public direct-launch API to use.\nConsequence: the gap between an ncu kernel-duration sum (987.6-<measured_time>) and the event-timed mean (1023-<measured_time>) is GPU-side - launch boundary, inter-kernel drain, and the clock/L2 state ncu leaves behind - not removable from the launcher.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=symptom]",
+        "TRIGGER: never"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: always"
+      ],
+      "references": "Journal: L1_P40/.atrex-supervisor-runtime/2a7e9c06f00da4c3/journals/episodes/e00000002/journal.json experiment_3026f005685148b2b8aa0a253abcddc4. Codes: L1_P40/learning/code/c779301b37f60c96a3d01113bc245384d88b6b4039ee583bbeb1966105fa84ff.py (cached scratch + guarded fast launcher) and L1_P40/learning/code/f6ed535c7cc679efe4b80d56fc88d167cc0b0b4a222c9337ce2c68f8a61c170a.py (host busy-loop probe). Gateways: gateway-2d9ce1805103443cb0c1cf00b7adbf3d, gateway-e58f76fbade74ca4a7bbbd68bf428f42, gateway-90dbf7ec82a343cfbf77f35e7544d944. Profiles: L1_P40/execution/profiles/a9192798211e40c1975d605c587e9f9d/report/profile.json, .../da0d3917599f425ca15015c58ca1e8d0/report/profile.json.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "symptom",
+        "op_families": [
+          "general_infra"
+        ],
+        "source_tasks": [
+          "L1_P40"
+        ],
+        "trigger": "never",
+        "stop_when": "always",
+        "priority": 3
+      }
+    },
+    "ieee-fp32-dot-hardgate": {
+      "version": 1,
+      "title": "Keep tl.dot IEEE FP32 and avoid reduced-precision shortcuts",
+      "summary": "FP32 reference kernels must explicitly use tl.dot(..., input_precision='ieee') and must not cast inputs to reduced precision or introduce host fallbacks/non-parameter state. Static AST gates reject these before execution.",
+      "body": "HardGate checks reject tl.dot calls without input_precision='ieee', bfloat16/reduced-precision paths, and host fallback or non-parameter tensor state. Keep the fused linear/divisor/GELU computation entirely in the Triton kernel with FP32 accumulation and epilogue.\nParametric rule: For FP32 reference, use IEEE FP32 for every tl.dot regardless of AI_RIDGE. Use AI_RIDGE only to bound tile area subject to BM*BN*E + (BM+BN)*BK*E*stages <= MAX_SMEM; reject reduced-precision variants even if they raise effective AI_RIDGE.",
+      "observations": [],
+      "preconditions": [
+        "Reference model computes in FP32.",
+        "Kernel contains tl.dot or fused GEMM epilogue.",
+        "Any state used by the kernel must be accepted by static gate rules."
+      ],
+      "stop_conditions": [
+        "A candidate relies on reduced-precision casts to pass performance.",
+        "A candidate assigns non-parameter tensor state or introduces host computation fallback.",
+        "tl.dot omits explicit input_precision='ieee'."
+      ],
+      "references": "",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "matmul_fusion"
+        ],
+        "source_tasks": [
+          "L2_P86"
+        ],
+        "priority": 6,
+        "v22_distilled": true,
+        "distilled_from_hw": "nvidia/ampere/a30",
+        "admitted_at": "2026-11-29T03:38:25+0800"
+      }
+    },
+    "ieee-fp32-gemm-epilogue-fusion": {
+      "version": 1,
+      "title": "Fuse pointwise epilogue into IEEE FP32 GEMM",
+      "summary": "For linear + scale + leaky-ReLU, keep the GEMM tile in registers and apply bias, multiplier, and leaky slope before the final store, using an explicit IEEE FP32 dot path.",
+      "body": "Compute out[m,n] = leaky((A[m,:] dot B[:,n] + bias[n]) * multiplier) in one Triton kernel. Apply bias, multiplier, and negative-slope selection in registers immediately after dot accumulation and before the final store, avoiding separate elementwise launches and HBM round trips. Use tl.dot with explicit input_precision='ieee' to satisfy FP32 numerical contracts; do not rely on default precision.\nParametric rule: Pick tile sizes/stages so (BLOCK_M*BLOCK_K + BLOCK_K*BLOCK_N)*elem_bytes*stages <= MAX_SMEM; choose grouped program ordering and enough waves to cover SM while keeping reused operand tiles within L2_BYTES; if tile arithmetic intensity is below AI_RIDGE, increase reuse along BLOCK_K before increasing occupancy.",
+      "observations": [],
+      "preconditions": [
+        "FP32 accuracy contract requires exact IEEE-style dot behavior",
+        "Epilogue is purely pointwise over the GEMM output tile",
+        "No cross-tile reduction or data-dependent global operation is fused"
+      ],
+      "stop_conditions": [
+        "AST HardGate rejects missing explicit input_precision='ieee' on dot",
+        "Fusing the epilogue would require materializing extra intermediate global tensors",
+        "Tile working set exceeds MAX_SMEM even after reducing stages/tile sizes"
+      ],
+      "references": "",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "matmul_fusion"
+        ],
+        "source_tasks": [
+          "L2_P12"
+        ],
+        "priority": 8,
+        "v22_distilled": true,
+        "distilled_from_hw": "nvidia/ampere/a30",
+        "admitted_at": "2026-11-29T03:38:47+0800"
+      }
+    },
+    "in-grid-handshake-order-by-program-id": {
+      "version": 1,
+      "title": "In-grid producer/consumer handshakes must depend only on lower program ids",
+      "summary": "A single-launch kernel whose programs spin for data produced by sibling programs deadlocks unless every dependency points to strictly lower linear program ids; both a same-unit producer and a head pre-cast whose units still spun failed deterministically and expired the measurement requests.",
+      "body": "Use when one launch must both prepare and consume a buffer (fused operand casts, in-grid epilogues, per-slice combine) and the grid is much larger than the resident set, so \"producer finished\" cannot be assumed from co-residency.\nRules that made it work:\n1. Assign unit b's producers to the programs of unit b-LAG, never to unit b's own programs. A unit that produces its own input needs all of its producers resident at once and can deadlock.\n2. Units below LAG have no earlier producer: produce them in a small stream-ordered launch before the fused kernel, and in the fused kernel skip both their producer phase and their wait. Skipping only the producer leaves them spinning forever - that version deadlocked deterministically.\n3. Hand off with tl.atomic_add(CNT + b, 1, sem=\"release\") from each producer and spin on tl.atomic_add(CNT + b, 0, sem=\"acquire\") in each consumer; allocate the counters with torch.zeros so every call starts clean.\n4. Keep the non-fused path as fallback for shapes where the ordering cannot be built (batch <= LAG, non-contiguous or non-divisible tiles).\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=anti-strategy]",
+        "TRIGGER: never"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: always"
+      ],
+      "references": "Source L1_P3/learning/code/140985e18fcd032fd645726e16821bfbad705d30fa4939c4705edb653a612b2e.py (_bmm_fused_kernel: producer guarded by (bs >= HEAD) & (bs < NB), consumer spin skipped for pid_b < HEAD, _cast_head_kernel for the first 8 batches). Journal L1_P3/.atrex-supervisor-runtime/e8f584c78545912e/journals/episodes/e00000003/journal.json experiment_229ac897230842f79401d20907ed9cd5 describes the two deadlocked versions and the repair. Records: gateway-4a84ce14032e4d0ca0fe93d5865410c1 (correctness-only), gateway-71df7be50ab54053ba13611bf2428dac (full Evaluate 5/5), gateway-4b3d4300c4494f0f9e9960b564411e3c (ABBA +2.196). Related cards: in-grid-producer-overlap-small-cast, cross-cta-barrier-cost-peer-tail.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "general_infra"
+        ],
+        "source_tasks": [
+          "L1_P3"
+        ],
+        "trigger": "never",
+        "stop_when": "always",
+        "priority": 3
+      }
+    },
+    "int32-key-atomic-min-epilogue": {
+      "version": 1,
+      "title": "Use an order-preserving int32 key to fuse a min/max reduction epilogue",
+      "summary": "For a min or max reduction with a tiny output, bitcast fp32 to an order-preserving int32 key (negatives XOR 0x7FFFFFFF) and tl.atomic_min straight into the output; on sm_80 this is the only legal float atomic min and it replaced a 16.8 MB partial round trip plus a combine launch.",
+      "body": "Applies when a reduction's output is small (a few MB), each element gets few contributions, and the epilogue's partial buffer plus combine pass is the last cost above the read stream. sm_80 has no float atomic_min, so reduce through an ordered integer key.\nMap: k = bitcast(fp32 -> int32); if k < 0 then k ^= 0x7FFFFFFF. This is monotone with float order and an involution, so the materialisation kernel inverts it with the same two lines. Init the key buffer with torch.full(..., 0x7FFFFFFF) (int32 max), which needs no separate memset because no minimum can exceed it; for max use tl.atomic_max with the key of -inf as init. sem=\"relaxed\" is enough: min is associative and idempotent, so order does not matter.\nFold the window rotation into the atomic index: col = (r + j) % C with r = window_offset % C. Lanes at index C and beyond then carry further row samples, so they must NOT be masked; with this indexing they simply re-write columns already covered, which an idempotent min tolerates. Masking them silently drops whole row classes (see the failure in observations).\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_reduction AND fits_l2_output AND reduce_extent > 512"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: bytes_out > L2_BYTES"
+      ],
+      "references": "Final source: L1_P53/learning/code/ca93bfe4594d9c93db16a8fd78ad151ba29500091ccc92137d5ec53a1a167917.py (base with partial+combine: L1_P53/learning/code/7a0a3fb613b2f6bdb964366540a7cb9de0c887590de6f27db91c48e8453ae69a.py). ABBA gateway-db98a029a8404dd2bf012835a6901759; Evaluate gateway-27587825585848c69afc79961a775c15; failed masked variant gateway-eb57b6cd187846dd8ab52c1d0141696b (code 430ef410cd5066eec9e930e5c3d7a28c390f5aa5f0d6ab5795e7c411d49cd7ec). Journal L1_P53/.atrex-supervisor-runtime/63e4cae222a79eab/journals/episodes/e00000003/journal.json experiments 63af77b12fe44f19930d37d72dff630e and 9abe42510e014cbc8ed0f2de58c312c0.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P53"
+        ],
+        "trigger": "is_reduction AND fits_l2_output AND reduce_extent > 512",
+        "stop_when": "bytes_out > L2_BYTES",
+        "priority": 7
+      }
+    },
+    "inter-kernel-l2-tail-no-handoff": {
+      "version": 2,
+      "title": "Do not budget L2 reuse across a two-pass kernel boundary",
+      "summary": "On a two-pass LayerNorm the A30 L2 does not hand the moments-pass tail to the normalize pass (reversed pass 2 recovered <measured_time> of a possible <measured_time>; 1023.59 vs <measured_time>), and reversing a 536.9 MB single-pass cross-entropy stream between successive calls recovered nothing either.",
+      "body": "Two-pass kernels that re-read their input look like targets for inter-kernel L2 reuse: finish pass 1 on the columns pass 2 reads first and let the ~24 MB L2 serve that tail. Measured on (16,64,256,256) fp32 (268.4 MB re-read, so 24 MB would be worth ~<measured_time> at <measured_bw>), it is not there:\n- chunk-major pass 1 (chunk = pid // ROWS, so the highest column chunks of every row finish last) plus reversed pass-2 window order: <measured_time> vs <measured_time> retained.\n- reversed pass 2 alone recovered <measured_time>, while chunk-major pass 1 alone cost <measured_time> (321.2 vs 314-<measured_time>: one contiguous chunk per CTA beats 16 interleaved row streams).\n- evict_last on the last pass-1 chunks plus evict_first on the pass-2 read: <measured_time>, <measured_time> worse.\nThe same holds across successive calls of one single-pass kernel: reversing the traversal of a 536.9 MB fp32 stream so the rows read last are hit first measured <measured_time> against a 623.18-<measured_time> ascending anchor, so no residue survives between forwards either.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=anti-strategy]",
+        "TRIGGER: op_family == layernorm"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family == elementwise_activation"
+      ],
+      "references": "Journal: L1_P40/.atrex-supervisor-runtime/2a7e9c06f00da4c3/journals/episodes/e00000003/journal.json experiment_4eef6b37105147dbbd485f9d1d164e28; retained source L1_P40/learning/code/b5fbab36b811345e54d26c670f33f85c87b25f1b84d4849de916fe072cba0694.py, incumbent L1_P40/learning/code/7267836690c59f0a382fbdb7a963b951e83b529c5ae502266c0c77e16e59cbce.py; profile gateway-790153f44dc44ceca7365a4eb8101f2c; gateways gateway-390fba3b69f444a7947a30a0d9c8e200, gateway-e56bf3d3fafb433d8809ab8709069e2c, gateway-6c7d62769cdf43478e9e448e68c63e9a, gateway-f1243e3dceec48788fad4519a9c24924. Descending-order test: L1_P95/.atrex-supervisor-runtime/52f8a86adaf234a1/journals/episodes/e00000003/journal.json experiment_8a217f9b72df4727bef407984c62cc45, gateway-b77ce73308ed46cbbc95469bdb99c7d9, source L1_P95/learning/code/8b15d915405cb3a92c3b10c0819491ccc1e09b3fcce7948d5a582f0b49474628.py.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "layernorm",
+          "cross_entropy"
+        ],
+        "source_tasks": [
+          "L1_P40",
+          "L1_P95"
+        ],
+        "trigger": "op_family == layernorm",
+        "stop_when": "op_family == elementwise_activation",
+        "priority": 6
+      }
+    },
+    "keep-measured-fallback-on-unmeasurable": {
+      "version": 1,
+      "title": "Keep the best measured kernel restorable and never claim an unmeasured variant",
+      "summary": "Copy the current best measured kernel.py to a scratch path (record its sha256) before each edit; when full Evaluates stop returning a Kernel-bound record, restore it byte-for-byte and hand off, because an unmeasured variant cannot be told apart from a broken measurement path.",
+      "body": "Applies when each idea must be settled by a full Evaluate (5 correctness trials + 100-timed latency on a fixed input) and the remaining retry budget is small.\n\nRules that worked on this task:\n- Before any edit, copy the currently-best measured kernel.py to scratch/ (here scratch/kernel_v2.py) and note its sha256. Revert = copy back and re-run one Evaluate so the handoff is a measured, correct file.\n- Revert immediately after a correctness-clean but slower variant. Leaving a losing variant in the workspace confounds the next comparison (three variants here were each measured and reverted: 10431.96, 10386.92, <measured_on_source_gpu> vs a <measured_on_source_gpu> anchor).\n- Treat a run that produces no Kernel-bound record (Runtime outcome_unknown, exit 75, empty stdout) as NO RESULT, not a slow result. Five such receipts arrived in a row for one candidate; the failure could not be attributed to the code vs the GPU path, so nothing was claimed and no further retries were spent.\n- A revert is not a candidate: an unchanged file is rejected as \"no improvement\", so an episode that only reverts nominates nothing. Budget the retries so at least one measured attempt survives.\n- Prefer small structural edits that are provably neutral on traffic (constexpr/hint/grid changes) over stacking several risky changes, so a lost receipt still leaves a diagnosable diff.\n\nStatic-compile failures are cheap and separable: a HardGate rejection or a Triton CompilationError returns a record, so fix those first and keep them distinct from an unmeasurable run.",
+      "observations": [
+        "Episode 2 of this 3-episode campaign measured three structural variants against a byte-identical anchor (10280.78 us, 5/5 correctness): chunk-fastest grid 10431.96 us, 4-row-group alignment nc=8 10386.92 us, the same with nc=4 10348.82 us. All were correctness-clean, all were reverted, and the restored source reproduced the anchor.",
+        "Episode 3 built an aligned 4-row path with an in-register phase fold; it cleared the static gate and two Triton compile errors, then five full Evaluates returned outcome_unknown (exit 75, empty stdout) with no Kernel-bound record, so the idea stayed unresolved and kernel.py was restored byte-for-byte.",
+        "Promotion evidence for the restored source: same-allocation ABBA over the eager reference 13541.8 us -> 10278.3 us (+31.75%, both sides 5/5, 6/6 boundary cases including a non-contiguous [2,17,33]); candidate run-to-run std was 0.175 ms (~1.7%), so sub-1.5% effects are not signal here."
+      ],
+      "references": "L1_P49/.atrex-supervisor-runtime/70fb21e872506b9b/journals/episodes/e00000002 (experiments 2-5) and e00000003 (experiments 1-2); ABBA record gateway-d03b854ffd8d48d1a567b071b0fb7d68; reverted variants gateway-e1f6c5036b1f4a259a95e169a3f65c81, gateway-b7be5e4a9e044c949fd763ed6263275c, gateway-3442ec9fd7484cefb54c3cefebd9ef88; anchor gateway-2229af7a77774d5ebd89313609470e6a; final code L1_P49/learning/code/ec9d6df846a4076b2be8577b697bbc748228a3c8c428bf06911537319f5c6723.py; unmeasured candidate L1_P49/learning/code/946d2f02883b9c3836690af84acb25cbd9bced613f44249f083c61ca10541a32.py.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere/a30",
+        "op_families": [
+          "reduction",
+          "strided_reduction",
+          "value_reduction"
+        ],
+        "source_tasks": [
+          "L1_P49"
+        ],
+        "role": "technique",
+        "online_admitted": true,
+        "admitted_at": "2026-11-29T00:42:07+0800",
+        "from_w3_snowball": true
+      }
+    },
+    "l2-reuse-window-is-interleaving-distance": {
+      "version": 1,
+      "title": "An intra-kernel L2 re-read survives only ~1-3 MB of intervening traffic, not the L2 capacity",
+      "summary": "For a pass-2 re-read served from L2, what matters is the traffic between the read and the re-read: adding a second row's reduce in between pushed the re-read ~1.5 dispatch slots later and the kernel went from 1R+1W back to full 2R+1W (<measured_time> at 19.3 GB), even though the data was far smaller than the 24 MB L2.",
+      "body": "Use this when you plan to re-read a stream from L2 inside one kernel (fused reduce+epilogue, blocked softmax/norm) and are tempted to hide a barrier by moving work between slices.\nThe budget is the interleaving distance, not capacity. Estimate it as (slices in flight) x (slice bytes) and verify with ncu as dram_bytes_read / tensor_bytes:\n- ~<speedup> means the re-read hit L2.\n- ~<speedup> means it did not, and no amount of capacity argument helps.\nObserved on the paired fused log_softmax (row 1.573 MB, 24 MB L2, ~1.9 rows in flight = ~3 MB working set): rewrite stayed at 1.02-<speedup> tensor reads and the kernel ran 1R+1W. A row-pair variant (reduce row A, reduce row B, write A, write B) put about 1.5 dispatch slots, roughly 12 MB of intervening read+write traffic, between a chunk's read and its re-read; DRAM read returned to 2R+1W and the kernel measured <measured_time> over 19.3 GB - <measured_bw>, i.e. it hit the sync-free mixed-stream rate while paying the extra read.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_reduction"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT is_reduction"
+      ],
+      "references": "L1_P24/.atrex-supervisor-runtime/a33f8934d557991b/journals/episodes/e00000002/journal.json experiments experiment_05899b8f5ba445ea82388d73c59efa6d (row-pair, gateways gateway-b4c2eec5d2224fe9b2b3b3ce2038dff3, gateway-88d16876d9f2486996e724f691c49ca5) and experiment_77925c36a63f474eab44798137ffa88b (one-row lag, gateway-724d4530395c48ea925a0651184f3f19); episodes/e00000003/journal.json experiment_ddad8b5f6525472bb9c882de2e908415 for the 1.9-rows-in-flight estimate and profile gateway-3c4022e7fe3f4e62bbd60f75f97090cc.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P24"
+        ],
+        "trigger": "is_reduction",
+        "stop_when": "NOT is_reduction",
+        "priority": 3
+      }
+    },
+    "l2-round-shape-cpr-rpr-sizing": {
+      "version": 1,
+      "title": "Size a cross-CTA L2 round by slices-in-flight (working set) and programs-per-slice (occupancy vs barrier peers)",
+      "summary": "For an L2-resident blocked reduction, RPR slices in flight fix the pass-2 hit rate and CPR programs per slice fix occupancy and the barrier tail; the measured optimum was a 7.9 MB round (5 slices of 1.573 MB) on 240 CTAs, with <speedup> reads but <speedup> rounds already worse.",
+      "body": "Once a per-slice scalar is closed by a cross-CTA rendezvous, two launch constants decide the result:\n- RPR (slices in flight) sets the round working set RPR*slice_bytes, hence the pass-2 L2 hit rate and the number of rounds.\n- CPR (programs per slice) sets occupancy and how many peers a barrier waits on; grid = CPR*RPR must stay fully resident.\nMeasured surface (softmax dim=1 of (4096, 393216) fp32, slice 1.573 MB, 24 MB L2, BLOCK=2048, 8 warps, steady-state ms): RPR=4 -> 17.04 / 17.28 / 17.35 at CPR=48 / 64 / 96; RPR=5 -> 16.89 / 17.17 at CPR=48 / 64; RPR=6 -> 17.33 / 17.54; RPR=7 at CPR=32 -> 17.85 with reads at <speedup>.\nSizing rules:\n- Put the round working set near a third of L2 (7.9 MB of 24 MB here); at 11 MB the input lines start getting evicted before pass 2 and reads amplify.\n- Shrinking below the sweet spot is not free either: it doubles the round count and therefore the number of rendezvous.\n- Make the grid at least 4 CTAs per SM and close to a multiple of the SM count; 128 CTAs (2.3/SM) gave <measured_time>, 224 (4/SM) <measured_time>.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: op_family == softmax"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != softmax"
+      ],
+      "references": "L1_P23/.atrex-supervisor-runtime/cf3f49bc48524211/journals/episodes/e00000002/journal.json experiments experiment_a29c2cfb024c460c82cfc46710ac6d87 (224-CTA grid), experiment_31fe478425f4460ea943ba23f254d8be (full CPR/RPR/BLOCK sweep with profile ids gateway-e4a45d42317c4578a3e4b1a0ce08009a, gateway-24635245d1004c1facd26e42c43d7b92, gateway-d92d377d29484332926d4096b74c6564); episode e00000003 experiment_6d5c6370ddd34aa6aca7ce47a49e1283 (BLOCK=4096, tile-in-register round shrink). Gateways: gateway-59095dbdec0a4fadb49e524b31826738, gateway-cbe31986bce0437084daacbd28f98a19, gateway-4a72a505c8a7401082e9b645ea5f4e92, gateway-2ed90b22a0b54d86b40b35dc6ddfdb89.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "softmax"
+        ],
+        "source_tasks": [
+          "L1_P23"
+        ],
+        "trigger": "op_family == softmax",
+        "stop_when": "op_family != softmax",
+        "priority": 7
+      }
+    },
+    "last-cta-ticket-partial-combine": {
+      "version": 2,
+      "title": "Fold a tiny partial-combine kernel into the streaming pass with a last-CTA ticket",
+      "summary": "A grid=1 combine kernel (<measured_time> plus a launch gap) disappears if the streaming pass ends with an acq_rel atomic ticket; with only ~1e4 scalar partials even the partial buffer can go (one fp32 atomic accumulator), measured 1029.19 -> <measured_time> and 629.3 -> <measured_time> on cross-entropy.",
+      "body": "Use when a reduction ends with a tiny grid=1 kernel that only combines a few thousand partials and writes one scalar or one mean per row: its whole latency (<measured_time> here) plus a launch gap is charged to the forward. Fold it into the streaming pass as a last-CTA epilogue.\nTriton shape: the streaming kernel stores its partials, then `old = tl.atomic_add(cnt_ptr, 1, sem=\"acq_rel\", scope=\"gpu\")`; only when `old == tl.num_programs(0) - 1` does that program reload the partials (power-of-two ranges with masks), combine them, store the result, and reset the ticket with `tl.atomic_xchg(cnt_ptr, 0, sem=\"release\", scope=\"gpu\")`. acq_rel is what makes every other program's partial store visible; the in-kernel reset keeps a cached per-device zero-initialised ticket valid for the next call, so no host memset or extra launch is needed.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: op_family == layernorm"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family == elementwise_activation"
+      ],
+      "references": "L1_P40 code L1_P40/learning/code/7267836690c59f0a382fbdb7a963b951e83b529c5ae502266c0c77e16e59cbce.py; journal L1_P40/.atrex-supervisor-runtime/2a7e9c06f00da4c3/journals/episodes/e00000001/journal.json experiment_4c3c0785f49c440c81c7e29c761a1be0; profiles L1_P40/execution/profiles/a9192798211e40c1975d605c587e9f9d/report/profile.json and .../da0d3917599f425ca15015c58ca1e8d0/report/profile.json; gateways gateway-3e9cf4b732574259939f2ff7caa523a7, gateway-d24c506f4057426a90481a80a0f05431, gateway-c3f43e5007a54817b0eb3fed0be0751a. Scalar-accumulator variant: L1_P95 journal .atrex-supervisor-runtime/52f8a86adaf234a1/journals/episodes/e00000001/journal.json experiment_10c5316dd7db48efbb5a2230bab633de, gateways gateway-1a56d7303a5d4d25880d352267440bed (folded 623.8) vs gateway-e65845bdb1674c58ba7f98df21980cc4 (629.3), profile gateway-c9e784a15dc744789e5ca0ef90a8594c; final source L1_P95/learning/code/bbf6e7feaa50e6bac3a5a5f31f0dc3a1e18e65bc0081c835ecb35a9e8796b88c.py.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "layernorm",
+          "cross_entropy"
+        ],
+        "source_tasks": [
+          "L1_P40",
+          "L1_P95"
+        ],
+        "trigger": "op_family == layernorm",
+        "stop_when": "op_family == elementwise_activation",
+        "priority": 7
+      }
+    },
+    "log-softmax-exp2-numerics-and-constexpr": {
+      "version": 1,
+      "title": "Wide-dim log_softmax numerics: exp2/log2 with a per-row shift, and log2(e) must be tl.constexpr",
+      "summary": "log_softmax over a wide dim works as y = x - (m + log2(sum exp2((x-m)*LOG2E))/LOG2E) with fp32 partials (5/5 at 1e-4), but LOG2E must be bound as tl.constexpr(...) at module scope or every kernel reading it fails to compile with a NameError.",
+      "body": "Numerics that passed the contract for log_softmax over a 393216-wide dim, and the compile trap that goes with them.\nRecipe: L = m + log2(sum exp2((x - m) * LOG2E)) / LOG2E with m = tl.max(x) over the slice, and y = x - L. Partial sums are fp32 scalars; combining the K partials repeats the same (max, sum) pair, so a later larger max never overflows. This passed 5/5 multi-seed checks at atol = rtol = 1e-4 on (4096, 393216) fp32 rand() input. The per-row shift only has to protect exp2(x - m) from overflow, so it is safe for any input range, not just [0,1).\nCompile trap: a module-level plain-float constant for log2(e) makes every kernel that reads it fail with NameError \"Cannot access global variable LOG2E from within @jit'ed function. Triton kernels can only access global variables that are instantiated as constexpr\". Bind it as LOG2E = tl.constexpr(1.442695) - any float literal works - or pass it as an explicit tl.constexpr kernel argument. The annotated form LOG2E: tl.constexpr = ...\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: op_family == softmax"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != softmax"
+      ],
+      "references": "Compile failure record: L1_P24/.atrex-supervisor-runtime/a33f8934d557991b/measurements/records/gateway-0f0e9eafe48c418fb2e90f4df9d8df67/record.json (code fa8075d05080e365e8ba4f47ca68871091c7459560dff7b4c3cd8334404f7397). Working source with a tl.constexpr log2(e): L1_P24/learning/code/e8823da57224c30b7dafcfaf85ce090b776c1bab24763475ddad781bcee281b6.py; profile L1_P24/execution/profiles/ab04eddc1bb14167bde21d571e84b1ba/report/profile.json (compute_sol 13.75 pct, memory_sol 67.33 pct).",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "softmax"
+        ],
+        "source_tasks": [
+          "L1_P24"
+        ],
+        "trigger": "op_family == softmax",
+        "stop_when": "op_family != softmax",
+        "priority": 9
+      }
+    },
+    "masked-load-scalarization-signature": {
+      "version": 1,
+      "title": "Spot and fix lane-varying load masks that scalarize Triton vector loads",
+      "summary": "If a reduction already reads about the tensor minimum but DRAM is ~30 pct utilized while memory SOL is ~98 pct and each load request spans 16+ sectors, a lane-varying mask has forced 32-bit loads; make the hot path mask-free and zero surplus lanes after the load.",
+      "body": "Applies to tiled reductions where the address pattern is aligned but a per-element validity mask (cols >= 0 & cols < C, row bounds, phase bounds) is applied inside the loop. Triton then scalarizes and predicates the load, so each thread issues separate 32-bit accesses.\nProfile signature: dram_bytes_read is close to the tensor minimum (traffic is correct), yet dram_throughput_pct is ~30 while memory_sol_pct is ~98; global-load requests are about elements/32 and sectors per request ~16 instead of ~4; registers stay low and occupancy high. An in-loop tl.sum(v, axis=0) over a [BLOCK_R, BLOCK_J] tile adds a shared-memory reduction and barrier every iteration (shared_memory_bytes ~3 KB, long-scoreboard stalls). This is transaction-bound, not DRAM-bound.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=symptom]",
+        "TRIGGER: is_reduction AND read_dominated"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: never"
+      ],
+      "references": "v1 masked source: L1_P48/learning/code/e360637314530c7db0d626adfb845287fc5d0f5bef826bc45591d4891eb6cdb4.py; profile L1_P48/execution/profiles/ec35073b4f854c589157b5f709ce41c8/report/profile.json. Mask-free v2: L1_P48/learning/code/22209908ce05379205e1b8c75844e3ade2de4fcf7ef3a595d0439470c6f8dbea.py and journal L1_P48/.atrex-supervisor-runtime/a1b1e0420a17cfc6/journals/episodes/e00000001/journal.json experiments experiment_f3ef85a582d148168ab17dc3328d59b0 and experiment_9eaf1cd595d748ca8d76fb6ed26b1344. Gateways: gateway-48148dcb6c5b407fb09b2e5fe7767c6f (20.12 ms), gateway-7eb972fba63549f6b8259a8f3e39bf57 (10.701 ms).",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "symptom",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P48"
+        ],
+        "trigger": "is_reduction AND read_dominated",
+        "stop_when": "never",
+        "priority": 7
+      }
+    },
+    "max-values-only-kernel": {
+      "version": 1,
+      "title": "For max over a dim, write a values-only reduce instead of calling torch.max",
+      "summary": "torch.max(x, dim) also produces the argmax indices; when the graph keeps only [0], a Triton kernel that computes values only did the same 8.59 GB read in <measured_on_source_gpu> instead of <measured_on_source_gpu> (1.32x, 630 -> <measured_on_source_gpu> on an A30).",
+      "body": "Applies when the model only needs the values of a max/argmax-style reduction, i.e. the reference is `torch.max(x, dim=d)[0]` and the input is much larger than the output. Eager still builds the argmax index result for that call, so its achieved bandwidth is a poor target for a values-only kernel.\n\nDiagnose: compute bytes_read / eager_time and compare against the spec bandwidth and against what a plain same-shape sum stream reaches on the same device. If eager sits well below (here <measured_on_source_gpu> vs <measured_on_source_gpu>, 67% vs 89.5% of an A30's <measured_on_source_gpu>), the reduction is not bandwidth-limited by the data volume alone, and a values-only kernel is worth writing.\n\nChange: one value accumulator per lane, lanes over the whole inner extent, a loop over the reduced axis, partial maxima per reduced-axis chunk folded by a tiny second kernel. Never compute or materialize indices, and keep the identity element dtype-exact (-inf for floats, the dtype minimum for ints) so masked lanes cannot win.\n\nThis is the highest-value step for such a task: it is algorithmic, independent of tile or occupancy tuning, and any later micro-tuning only moves the last few percent.",
+      "observations": [
+        "Reference torch.max(x, dim=1)[0] on contiguous (128,4096,4095) fp32: eager 13.6266 ms for an 8.588 GB read = 630 GB/s = 67% of the 933 GB/s A30 spec.",
+        "Values-only two-pass Triton stream does the same read in 10.2799 ms = 835 GB/s = 89.5% of spec; same-allocation ABBA vs the committed incumbent 13.5418 ms -> 10.2783 ms, +31.75%, 5/5 correctness on both sides and 6/6 boundary cases.",
+        "The 835 GB/s matches what a tuned same-shape sum stream reaches on this GPU, so the values-only kernel is at the streaming ceiling and the remaining gap to eager is what eager spends beyond reading the input (it returns the paired index tensor that the caller discards). No counter was taken on eager itself.",
+        "Output is only 128x4095 (2.1 MB) versus 8.59 GB of reads, so nothing about the result layout limits the kernel."
+      ],
+      "references": "Final code L1_P49/learning/code/ec9d6df846a4076b2be8577b697bbc748228a3c8c428bf06911537319f5c6723.py; reference task L1_P49/reference.py (returns torch.max(x, dim=self.dim)[0]). Measurements: gateway-cb8c47761bcd433d81ac9f35d1df00d9 (eager 13.6266 ms), gateway-d03b854ffd8d48d1a567b071b0fb7d68 (ABBA +31.75%). Journal e00000001 direction_30ebe66fa0c44d8fad613139a85a8799.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere/a30",
+        "op_families": [
+          "reduction",
+          "strided_reduction",
+          "value_reduction"
+        ],
+        "source_tasks": [
+          "L1_P49"
+        ],
+        "role": "technique",
+        "online_admitted": true,
+        "admitted_at": "2026-11-29T00:42:07+0800",
+        "from_w3_snowball": true
+      }
+    },
+    "measure-error-margin-known-perturbation": {
+      "version": 1,
+      "title": "Measure distance to a PASS/FAIL tolerance by perturbing the output by a known relative amount",
+      "summary": "When the harness only reports PASS/FAIL and no error numbers, multiply the epilogue by 1+eps (e.g. 1.0001) to force a failure and read the reported avg_difference: it comes back as eps*|C| plus the kernel's own mean error, so subtracting eps*|C| quantifies the real margin.",
+      "body": "Use when a reduced-precision reformulation passes a fixed harness but you cannot see how close it is to the tolerance, and the harness prints differences only on failure (or only PASS/FAIL).\nProcedure:\n1. Estimate the per-element allowance: atol + rtol*|ref|. For atol=rtol=1e-4 and |C|~2048 that is ~0.205.\n2. Pick eps so eps*|C| is comparable to the allowance: for a matmul whose reference values are ~|C|/1, multiply the epilogue by 1+eps with eps = 1e-4.\n3. Run the fixed Evaluate. The failing report gives avg_difference and max_difference for each of the 5 trials.\n4. The kernel's own mean error is reported avg_difference - eps*|ref|; margin = allowance / own_error. Use avg_difference for the quantitative claim: max_difference mixes the perturbation's own maximum with the error maximum at a different location.\n5. Restore the unperturbed source and re-run: it must pass 5/5 (the harness may answer with the earlier record for the identical source, which is fine).\nThis also separates mechanisms.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=anti-strategy]",
+        "TRIGGER: never"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: always"
+      ],
+      "references": "Perturbed record: L1_P2/.atrex-supervisor-runtime/a9ff13eb23a74844/measurements/records/gateway-db244bb6dd354b429a26c4822cad625d/record.json (code a90162189a090f5c9baf07a82be10d675c9becae0e1ba5d6f05f9bc4053a10b4 = kept source with epilogue*1.0001). Unperturbed 5/5: gateway-5c8f51845f2f4051a285a37ee8e905a5. Failing uncentred dot: gateway-76bc002626d64409bf5b9e389c432434. Journal: L1_P2/.atrex-supervisor-runtime/a9ff13eb23a74844/journals/episodes/e00000001/journal.json experiment_91194284dc4f4c36812b24a46274c3b4.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "general_infra"
+        ],
+        "source_tasks": [
+          "L1_P2"
+        ],
+        "trigger": "never",
+        "stop_when": "always",
+        "priority": 3
+      }
+    },
+    "mid-dim-reduction-phase-vector-loads": {
+      "version": 3,
+      "title": "Phase-restrict rows to get aligned vector loads, and size the phase count from measured over-read",
+      "summary": "When reducing dim=1 of (O,R,C) with C not a multiple of the vector width, split rows into P phases so each phase reads a window starting at column p-P; P=4 reaches 16 B alignment, and P beyond that only pays when the window is narrow enough that sector waste is several percent.",
+      "body": "Applies when reducing the middle dimension of a contiguous (O,R,C) tensor whose inner length C is not a multiple of the vector width (fp32 C=4095). A runtime column mask makes divisibility 1, so Triton emits 32-bit scalar loads.\nIf C % P == P-1 and R % P == 0, row r = P*g+p is aligned exactly at column p inside its P-row group: the aligned window starts p*(C+1) elements after the group base P*g*C. Give each program one row phase p and load lane j as column p+j over a block of groups: the load is fully vectorized while the program still walks one contiguous stream.\nP must reach the vector width (P=4 gives 16 B for fp32). Beyond that, choose P and the window width together and measure dram_bytes_read / tensor_bytes instead of assuming 32 B alignment pays. Waste is ~16 B per window boundary, so it shrinks as windows widen: with 1 KB windows P=4 read 9.1886 GB for 8.5886 GB (7.0 pct) and P=8-16 won by 0.7-1.9 pct, while with 2 KB windows four phases read 8.687 GB (1.15 pct) and eight phases lost 1.6-1.9 pct through extra accumulators/planes and more row streams per program.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_middle_dim_reduction AND unaligned_inner"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT unaligned_inner"
+      ],
+      "references": "Implementations: L1_P47/learning/code/d06f5e118003c127b5c87f21bbfd1145b63eab9caa0bdeb86b2d5065749ba83f.py (P generalized, _sum_grp_kernel) and b43f7d0261ed174618eafeaab6a248100efc5c10bef0f93662b36e94b4dc4457.py (first P=4 version). Profile: L1_P47/execution/profiles/c1cbbfd04ddb477f91c5fe4cb2ec6b07/report/profile.json. Journal e00000002 experiments c95dbb9e1dc04f14b16951f1c36980c7 and 3366766f34da42cca242d1d83d86f1b0. L1_P48 profiles: L1_P48/execution/profiles/40745f7d5211477e97a9b1bcd2d26bce/report/profile.json (P=4 over-read), 26bc7eb535184889a597a860fd92f252/report/profile.json, ed60def62ae2423a84071287ae0460dc/report/profile.json (P=16 final); journal e00000001 experiments 51c33f00d6ac4dc096fb8d9593bc892b and dcd41ea74e2c4d228657ab1919e21c7a. L1_P49: final code L1_P49/learning/code/01be385e5fae8785c0bd6fb32d44a24616410b04e3f31f9226a32a332726a704.py, profile L1_P49/execution/profiles/97cc6f469f6d4a2b94b56aa6e52a410a/report/profile.json, eight-phase diff L1_P49/learning/code/c16a29f60950edde2e55b2d61155fb080dd60cdc12a5e6cf9819b3f6df3b21cd.py (base_id = final), gateways gateway-35a0612fc92e491986e128873f163fcc, gateway-76a7a51dd5594d5c81eadb78b31a6567, gateway-701c74b3795a4609896eaa3be2b266af.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P47",
+          "L1_P48",
+          "L1_P49"
+        ],
+        "trigger": "is_middle_dim_reduction AND unaligned_inner",
+        "stop_when": "NOT unaligned_inner",
+        "priority": 10
+      }
+    },
+    "mixed-stream-bandwidth-ceiling-a30": {
+      "version": 2,
+      "title": "A 1:1 read+write stream on A30 tops out near 823-835 GB/s, and barrier-shaped kernels land ~3-4 pct lower",
+      "summary": "A 1:1 read+write stream on A30 tops out near 823-<measured_bw>, about 4-8 pct below a pure read, and a barrier-shaped fused kernel moving the minimal bytes landed at <measured_bw> (95-96 pct of that); so compare mixed-stream kernels against ~810-<measured_bw>, not the 875-<measured_bw> read probes.",
+      "body": "Use this when a kernel reads a tensor once and writes an output of the same size (normalization, scale, copy-like epilogue) and the profile already shows minimal traffic. The achievable ceiling is lower than for a read-only kernel, so compare against the mixed number instead of the read-probe numbers.\nMeasured on these A30s: a pure read of 7.516 GB at <measured_bw> = 92.63 pct DRAM; copy-shaped kernels moving 15.0-15.14 GB at 823.3-<measured_bw> = 88.2-88.7 pct; after a store evict_last hint the same 15.02 GB ran at <measured_bw> = 89.6 pct. Separately, sync-free read+write kernels in a second campaign measured 817-<measured_bw>. So ~4 pct of DRAM efficiency is lost to read/write turnaround versus a read-only stream.\nBarrier-shaped kernels sit slightly below even that: a fused reducer/writer log_softmax moving the minimal 12.974 GB reached <measured_bw> actual (<measured_bw> useful = tensor bytes / time) in <measured_time>, i.e. ~95-96 pct of the mixed ceiling.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/ampere/a30 | role=symptom]",
+        "TRIGGER: never"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: always"
+      ],
+      "references": "Profiles under L1_P36/execution/profiles/: 12988ef8e2484857bc0313800981f3f8 (two-pass: _rms_inv_kernel 864 GB/s, _scale_kernel 824 GB/s), 89db969e53064cdeab5d128624966962 (fused 823.3 GB/s, 64 regs), 0082eada8b434b7b8cbc5ce5bfd456c2 (fused 827.4 GB/s, 114 regs). Evidence loops: L1_P36/.atrex-supervisor-runtime/fadc20498b75aa98/journals/episodes/e00000001/journal.json experiment_518b04a866f14a1c9da7aaa188769e11 (S/warps sweep), e00000002 experiment_6f8795dbcb784cc6b3789ae198ff1a93 and experiment_dc1fe7c0a7e64e4f9e0cb60d3af9b7e6, e00000003 experiment_cd232b8e30e544609148ab5551922150. Records: gateway-84cd28aa6d2e4858a3c7d1468e33368d (eager), gateway-17754f4748d748afabe9c3628ede4f47 (two-pass), gateway-8ea6e2aeedd84328a65a8681b0ffa4a5, gateway-ba5b836c84db4a71b9dc538ebde3cf43 (evict_last). Log-softmax campaign: L1_P24/.atrex-supervisor-runtime/a33f8934d557991b/journals/episodes/e00000003/journal.json experiment_1be2d1ff664a438da3265bfd2297c08b and profile L1_P24/execution/profiles/ab04eddc1bb14167bde21d571e84b1ba/report/profile.json. Read-side ceilings: card a30-probe-read-bandwidth-ceiling.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere/a30",
+        "role": "symptom",
+        "op_families": [
+          "general_infra"
+        ],
+        "source_tasks": [
+          "L1_P24",
+          "L1_P36"
+        ],
+        "trigger": "never",
+        "stop_when": "always",
+        "priority": 3
+      }
+    },
+    "multi-row-window-rotation-reduction": {
+      "version": 2,
+      "title": "Cover an unaligned middle-dim reduction with multi-row windows and a constant rotation",
+      "summary": "When C is not a multiple of 4, walking the plane in NROW-row groups whose size NROW*C is a multiple of 4 makes every window base 16 B aligned (128-bit loads); choosing NROW so NROW*C is also a multiple of 8 adds 32 B sector alignment, worth up to ~0.2 pct, and each window's lane-to-column map is just a constant rotation.",
+      "body": "Setup: reducing dim=1 of a contiguous (B,R,C) fp32 tensor with C % 4 != 0 (e.g. C=4095), so a plain column-block kernel has alignment 1 and Triton emits 32-bit loads. If NROW*C is a multiple of the vector width (4 floats), every group base at row NROW*g is 16 B aligned and so is every window offset that is a multiple of 4 floats. Choose NROW for sector alignment as well: NROW*C % 8 == 0 (NROW=8 for C=4095) makes them 32 B aligned, so a 512 B warp request covers whole sectors (16.31 -> 16.0 per request, ~0.2 pct). With NROW=4 the group is 65520 B, only 16 B aligned. Declare the base with tl.multiple_of(base, 8) or Triton narrows the loads.\nRecipe: one program owns one window q of a row range. GL = NROW*C, NW = cdiv(GL, W), ow = min(q*W, GL - W), then loop the groups with a constant trip count and one tl.load per group at base + k*GL + ow + arange(0, W). No load mask is needed. Carry the window as two half tiles of 4 lanes per thread each: same two 128-bit loads, half the live values and a half-sized key tile.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_middle_dim_reduction AND unaligned_inner"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT unaligned_inner"
+      ],
+      "references": "Codes: L1_P53/learning/code/7a0a3fb613b2f6bdb964366540a7cb9de0c887590de6f27db91c48e8453ae69a.py (retained 4-row window kernel) and L1_P53/learning/code/ca93bfe4594d9c93db16a8fd78ad151ba29500091ccc92137d5ec53a1a167917.py (final, W=8192); the first 10451.5 us candidate is code 7a0a3fb6 with d0181cf30db5cae7cb32d68313be7cf08f2f72c16aec27a1542d9e4b4be2a613 (Evaluate gateway-341ce5f7c88a4ff199cc3b301c46bde3). Journal L1_P53/.atrex-supervisor-runtime/63e4cae222a79eab/journals/episodes/e00000001/journal.json experiments 6887857173184ad2a9d4f1a4191594bc and c81a9b6971334540949abcd92e860dff; profile L1_P53/execution/profiles/7df4c787095242629a97a3cccd200010/report/profile.json. L1_P51 8-row evidence: L1_P51/learning/code/de7d1b853c237f6b89414c064a8d824e982f448d68f8930754efe88fa069218c.py, Evaluate gateway-7bd5adc645b44bc5b252fc032e0adbd1 (4-row) and gateway-53a1756a7adf4ef488d2982a3f05a6be (8-row), journal e00000002 experiment_271ae2eb3b874b128a5605b4c4d1b5c8.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P51",
+          "L1_P53"
+        ],
+        "trigger": "is_middle_dim_reduction AND unaligned_inner",
+        "stop_when": "NOT unaligned_inner",
+        "priority": 9
+      }
+    },
+    "nt-group-n-swizzle": {
+      "version": 1,
+      "title": "Use N-major swizzle for NT accumulator tiles",
+      "summary": "With an NxM accumulator, group scheduling along N keeps weight-row blocks resident while stepping through M panels, reducing L2 churn and improving wave regularity.",
+      "body": "Instead of grouping CTAs by M, group along N in the NT formulation. This aligns the reused weight tile with sequential activation panels. A narrow BN tile paired with a larger BM tile often reduces per-CTA state and improves occupancy; tune num_warps downward when BN is narrow so the CTA does not over-subscribe warps for the available tile work.\nParametric rule: Choose N-group size G and tile BMxBN so G*BN*BK*E <= alpha*L2_BYTES and total CTAs = ceil(M/BM)*ceil(N/BN) is a small multiple of SM. Let waves = ceil(CTAs/SM); reduce warps for narrow BN tiles and keep stages constrained by BM*BN*E + (BM+BN)*BK*E*stages <= MAX_SMEM.",
+      "observations": [],
+      "preconditions": [
+        "GEMM uses NT orientation with NxM accumulator.",
+        "Weight is reused across many M panels.",
+        "Output/store is MxN and fused epilogue is register-local."
+      ],
+      "stop_conditions": [
+        "Group working set exceeds available L2_BYTES reservation.",
+        "CTA count produces severe wave quantization tails for the chosen BM/BN.",
+        "MAX_SMEM prevents multi-stage BK pipeline for the tile."
+      ],
+      "references": "",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "matmul_fusion"
+        ],
+        "source_tasks": [
+          "L2_P86"
+        ],
+        "priority": 8,
+        "v22_distilled": true,
+        "distilled_from_hw": "nvidia/ampere/a30",
+        "admitted_at": "2026-11-29T03:38:25+0800"
+      }
+    },
+    "nt-linear-gelu-layout": {
+      "version": 1,
+      "title": "Transpose activation to NT layout for fused linear+GELU",
+      "summary": "For FP32 linear+GELU with large K,N, staging the activation as KxM (NT GEMM) exposes contiguous K loads for both weight and activations, improves coalescing, and permits bias/divisor/GELU epilogue fusion before the final store.",
+      "body": "When GEMM operand A is row-major and weight is row-major NxK, a pre-transpose of A to KxM converts the product into W @ A^T. Accumulate an NxM tile, then fuse bias, division by divisor, and GELU in registers before transposed store. This avoids strided K loads in the main GEMM and keeps the fused epilogue vectorized.\nParametric rule: Estimate transpose cost as 2*M*K*E/HBM_BW; enable NT only when saved GEMM load traffic from L2_BYTES weight-tile reuse and AI_RIDGE-derived compute intensity exceeds that cost. Choose transpose tile BRxBC so BR*BC*E <= MAX_SMEM and block count >= SM.",
+      "observations": [],
+      "preconditions": [
+        "Activation is MxK row-major and weight is NxK row-major.",
+        "K and N are large enough that transpose cost is amortized by improved GEMM load reuse.",
+        "Reference requires FP32 epilogue and IEEE FP32 dot."
+      ],
+      "stop_conditions": [
+        "Transpose traffic approaches GEMM traffic, e.g. small K/N or very small M.",
+        "Transpose kernel cannot be tiled within MAX_SMEM or fills SM with too few blocks.",
+        "L2 cannot retain weight tiles across M panels."
+      ],
+      "references": "",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "matmul_fusion"
+        ],
+        "source_tasks": [
+          "L2_P86"
+        ],
+        "priority": 8,
+        "v22_distilled": true,
+        "distilled_from_hw": "nvidia/ampere/a30",
+        "admitted_at": "2026-11-29T03:38:25+0800"
+      }
+    },
+    "odd-inner-group4-align": {
+      "version": 2,
+      "title": "Group G reduced rows for 16B alignment only after the profile shows narrow loads",
+      "summary": "Grouping G rows into one G*inner run with G*inner % 4 == 0 restored vector loads and gave 2.0-2.15% on a sum, but on an already-vectorized max stream it measured 0.66-1.03% slower - check sectors-per-request and dram_bytes_read before applying it.",
+      "body": "Applies to a reduction over a non-innermost dim of a contiguous slab where inner % 4 != 0 (fp32), so row starts drift by inner%4 elements and the compiler may emit narrow loads.\n\nCHECK THE PROFILE FIRST, this recipe has a precondition:\n- sectors per warp load request (l1tex__t_sectors_pipe_lsu_mem_global_op_ld.sum / l1tex__t_requests_pipe_lsu_mem_global_op_ld.sum) ~16, i.e. 512 B per request, means 128-bit per-thread loads are already issued;\n- dram_bytes_read close to the mandatory read means there is no over-fetch to recover.\nIf both hold, grouping only adds cost (measured -0.66..-1.03% on the max stream below). A masked 2-D tile whose mask does not depend on the row index is enough for Triton to vectorize, even with inner=4095.\n\nRecipe when the check does show narrow/over-fetching loads: smallest G with (G*inner)%4==0 (G=4 for 4095), require R%G==0 and a contiguous slab. Lanes cover next_pow2(G*inner); base = m*GIN is divisible by 4, so annotate offs = tl.max_contiguous(tl.multiple_of(base+lane,4), BLOCK); one accumulator per lane, lane k = column k%inner of row phase k//inner; store partials into padded slots phase*(inner+1)+col; fold the G phases and the chunks with a small second kernel. Do not forget the per-outer offset in the partial store address (omitting it was the only correctness bug).\n\nKeep the generic kernel for every other shape. Worth trying only on a tuned stream kernel whose profile still shows narrow loads or DRAM read above the mandatory bytes.",
+      "observations": [
+        "Sum variant (128,4096,4095) fp32 dim=1, A30 933 GB/s spec: grouped G=4 path 10408.69 us vs 10620.93 us for the same kernel without it; ABBA 10397.19 vs 10620.57 us (+2.15%), 5/5 correctness and 6 boundary cases, ~826 GB/s.",
+        "First build without pid_o*s_row in the partial store failed 5/5 with avg difference ~2032 (a whole outer slab written to the wrong row).",
+        "Max variant, same shape, already-tuned anchor 10280.78 us: grouped nc=8 10386.92 us (-1.03%); grouped nc=4 with partial traffic matched to the anchor's 33.5 MB 10348.82 us (-0.66%). Both 5/5 correct, so the loss was not extra traffic.",
+        "Max profile of that anchor: 1.104e9 sectors / 67.1e6 warp load requests = 16.5 sectors (512 B) per request, i.e. 128-bit loads already; dram_bytes_read 8.5907e9 B for 8.588e9 B mandatory (+0.03%). The premise of this recipe did not hold on this kernel.",
+        "The grouped max path also uses a 16384-lane tile (4 phases x 4096) instead of 4096, so it pays registers/occupancy for the alignment it does not need."
+      ],
+      "references": "Sum recipe (where it worked): L1_P47/learning/code/2ee5dd9098e1418c963d47cfe71831c95e0f9155f1541ddf98a2d4c542510fcc.py, ABBA gateway-46e4162584a94814910251e26a7826b8/record.json. Refuted on max: L1_P49 gateways b7be5e4a9e044c949fd763ed6263275c (grouped nc=8), 3442ec9fd7484cefb54c3cefebd9ef88 (nc=4), anchor 2229af7a77774d5ebd89313609470e6a, profile L1_P49/execution/profiles/22a5293ee24b49d58b2d4987eab863fc/report/profile.json. Journals L1_P49 e00000002 experiments 3-4 and e00000003.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere/a30",
+        "op_families": [
+          "reduction",
+          "strided_reduction",
+          "value_reduction"
+        ],
+        "source_tasks": [
+          "L1_P49"
+        ],
+        "role": "anti-strategy",
+        "online_admitted": true,
+        "admitted_at": "2026-11-29T00:42:07+0800",
+        "from_w3_snowball": true
+      }
+    },
+    "overread-removal-breakeven": {
+      "version": 2,
+      "title": "Check the over-read breakeven before chasing sub-2 pct sector waste",
+      "summary": "When a streaming reduction already runs above ~90 pct DRAM, compute dram_bytes_read/tensor_bytes first: removing a 1.15 pct sector over-read cost 0.25-2.1 pct in three measured schemes, and in a fourth the sectors were duplicate L2 hits so removing them changed nothing (-0.17 pct).",
+      "body": "Once a single-pass reduction is byte-minimal and DRAM utilisation is above ~90 pct, the remaining traffic gap is often a small sector over-read from 16-byte-but-not-32-byte-aligned window starts. Measure it as dram_bytes_read / tensor_bytes before designing a fix, and do not use L1 sectors per request as a proxy: extra sectors may be duplicate reads of sectors a neighbouring window just fetched, served by L2 and never reaching DRAM.\nFor fp32 windows the waste is up to 16 B per window boundary, so the ratio is roughly 16 B / window_bytes: about 3 pct at 512 B windows, 1.15 pct at 2 KB windows. Two ways to shrink it: wider windows (fewer boundaries, but a coarser grid and a longer run per thread), or more phase classes with 32-byte origins (no boundary waste, but extra accumulators/partial planes and more row streams per program, which scatters the DRAM request stream).\nBudget both sides. In one case the waste was 99 MB, worth about <measured_time> of a <measured_time> kernel, and every scheme that removed it lost 25-<measured_time>.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=anti-strategy]",
+        "TRIGGER: is_middle_dim_reduction AND unaligned_inner"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT unaligned_inner"
+      ],
+      "references": "Retained source: L1_P49/learning/code/01be385e5fae8785c0bd6fb32d44a24616410b04e3f31f9226a32a332726a704.py; eight-phase candidate diff L1_P49/learning/code/c16a29f60950edde2e55b2d61155fb080dd60cdc12a5e6cf9819b3f6df3b21cd.py (request with base_id = final). Profile of the retained main kernel: L1_P49/execution/profiles/97cc6f469f6d4a2b94b56aa6e52a410a/report/profile.json. Gateways: gateway-701c74b3795a4609896eaa3be2b266af (1024/8 warps/RT4), gateway-88a1e87aebd94d51bc372d70c184e82f (1024/RT2), gateway-35a0612fc92e491986e128873f163fcc and gateway-76a7a51dd5594d5c81eadb78b31a6567 (eight phases), gateway-75cbeff510ed42b0a0d6a0e33aaba946 and gateway-dfbef6d94443479da57962269169a2c9 (earlier eight-phase variants) and gateway-d4505674f5ae4977a4d13dec2954d79e (anchor). Journals e00000001 experiment_85e9cde2eb7143e497395a1d10ab60fb, e00000002 experiment_99b5c6c828f04296b9f905ae6fa6cfd5, e00000003 experiment_e2a6d7003eda4f788af7591d43f5f5b4. The eight-phase traffic count was never profiled (gateway-55cc644a3dd74912ac81fcd47934faf8 failed with gpu_interference), so its sector saving is inferred, not measured. L1_P53 duplicate-sector case: L1_P53/learning/code/777fc8ea4d0e31b0276c38d5fe3f2054b98a9dd5d6ba1a2586dcea9fb9db7a26.py, ABBA gateway-529094c317594515a529337eb6435ede, Evaluate gateway-e06a21cd51204e94b4c94350a7281467, journal L1_P53/.atrex-supervisor-runtime/63e4cae222a79eab/journals/episodes/e00000002/journal.json experiment_8ba3eed25aba4caeb4ca65e4086938ac.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P49",
+          "L1_P53"
+        ],
+        "trigger": "is_middle_dim_reduction AND unaligned_inner",
+        "stop_when": "NOT unaligned_inner",
+        "priority": 5
+      }
+    },
+    "packed-key-low-field-from-reduce-extent": {
+      "version": 1,
+      "title": "Size a packed key's low field from the reduce extent, not the output width",
+      "summary": "When packing an index into a min/max/argmax key, derive SHIFT and LOWMAX from R-1 (the reduce extent); sizing them from C-1 makes LOWMAX-row negative, and the sign-extended OR sets every bit of the key, so results are wrong while the kernel still compiles and runs.",
+      "body": "Trigger: an epilogue builds key = (value_key << SHIFT) | (LOWMAX - index) and combines it with atomic_min/atomic_max. Compute SHIFT = max(1, (R - 1).bit_length()) and LOWMAX = (1 << SHIFT) - 1 where R is the reduce extent (number of candidate positions per column), never the column count C, the output width, or a hard-coded bit budget. Gate the fast path on R <= LOWMAX + 1, and if the value key is int32 packed into int64, also on SHIFT <= 31.\nFailure mode seen here: C = 4095 but R = 4096, so SHIFT/LOWMAX taken from C-1 gave LOWMAX = 4094 while row indices reach 4095. Then LOWMAX - row = -1, `.to(tl.int64)` sign-extends it to 0xFFFF..., the OR with the value key sets all 64 bits, and the decoded row becomes garbage for exactly the columns whose winner sits in the last row. Everything compiles, no mask or bounds error, and the kernel is fast.\nDiagnosis: do not debug by re-reading diffs.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_index_reduction AND reduce_extent > 512"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT is_index_reduction"
+      ],
+      "references": "Broken source: L1_P51/learning/code/6d44d56f2eecb52a1cfe0128eaea13a6eef44be83382d33982d5b45dba81f953.py (also at L1_P51/.atrex-supervisor-runtime/155e5364397039bf/measurements/kernels/kernel-66c49707e73f5b0a95bb9a6c4f2891b9/kernel.py); failed Evaluate gateway-7c6fb5c727fb4d64a56db7d57b84d29a. Fixed source: L1_P51/learning/code/de7d1b853c237f6b89414c064a8d824e982f448d68f8930754efe88fa069218c.py; repaired Evaluate gateway-155cc4c326734d1a9bb293f9998ef972, final Evaluate gateway-1533a8f1d23543ffa546e9e2c50ae27f. Journal L1_P51/.atrex-supervisor-runtime/155e5364397039bf/journals/episodes/e00000001/journal.json experiment_2c60eefcdfbe49ecbd229a77c5079501. Related cards: int32-key-atomic-min-epilogue, strided-argmax-packed-key-atomic-max.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P51"
+        ],
+        "trigger": "is_index_reduction AND reduce_extent > 512",
+        "stop_when": "NOT is_index_reduction",
+        "priority": 9
+      }
+    },
+    "phase-window-correctness-pitfalls": {
+      "version": 4,
+      "title": "Guard row coverage, tensor ends, plane offsets and shift sign in vectorized phase reductions",
+      "summary": "A vectorized phase-window fast path fails silently if surplus lanes, tensor ends, plane store offsets or the shift sign are wrong; tiny avg_difference with max_difference ~7e-4-6e-3 means a few columns or row classes were lost, not a tolerance problem.",
+      "body": "Specializing an unaligned middle-dim reduction into a vectorized window creates easy-to-miss correctness holes. Run the full correctness contract before timing, and use the error magnitudes to localize the missing rows.\n1) Surplus lanes past column C-1 hold the next row's data. Store/atomically add them into that phase's slot, or discard them deliberately with tl.where after an unmasked load - but only when they duplicate data covered elsewhere, since masking lanes that carry additional rows drops whole row classes. A per-element load mask also re-serializes the loads to 32-bit.\n2) Unmasked overrun is only safe inside the allocation: the first/last outer slice, and windows with js < 0, need a predicated load or a small fringe/tail program.\n3) Coverage algebra: with window origin p-P and NBLK blocks the main grid covers [p-P, p-P+NBLK*BLOCK); the fold/fringe branch must cover exactly the rest.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=anti-strategy]",
+        "TRIGGER: is_middle_dim_reduction AND unaligned_inner"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT unaligned_inner"
+      ],
+      "references": "Sum-reduction failures: L1_P47/.atrex-supervisor-runtime/58cb3792173b1204/measurements/records/gateway-dce730a7a7e04f6badc01bb200eb0abc/record.json (~1024 offset) and .../gateway-3f58a8d3b4d2476ca3d2cb671d0c9793/record.json (tuple unpack). Tail kernel: L1_P47/learning/code/d06f5e118003c127b5c87f21bbfd1145b63eab9caa0bdeb86b2d5065749ba83f.py. L1_P48 folded final: L1_P48/learning/code/6b7fcfb4536f7cd5f088e074ebb238b5baaebe9618d78db75964503e236f2caf.py and journal L1_P48/.atrex-supervisor-runtime/a1b1e0420a17cfc6/journals/episodes/e00000001/journal.json experiment_9eaf1cd595d748ca8d76fb6ed26b1344. Max-reduction cases: L1_P49 eight-phase unshifted stores gateway-08ab0a4b5aea407d92b2beb2d6a9ccce, repaired gateway-2e64a9a94e56408daff6d3e33b76f72d (code L1_P49/learning/code/c16a29f60950edde2e55b2d61155fb080dd60cdc12a5e6cf9819b3f6df3b21cd.py); positive-shift failures gateway-8a3d5f37773642789b6b8fe2ffc57e23 and gateway-a98afd8b402b4e3cb247837828f23194; atomic_max failure gateway-bbdf83657d6c4270963b82100c0cad6c; journal L1_P49/.atrex-supervisor-runtime/6ee8f97c440a03b0/journals/episodes/e00000002/journal.json experiment_9a503ff398b0400faf3c4bc50909307b. L1_P53 masked-atomic failure: gateway-eb57b6cd187846dd8ab52c1d0141696b with code 430ef410cd5066eec9e930e5c3d7a28c390f5aa5f0d6ab5795e7c411d49cd7ec; journal L1_P53/.atrex-supervisor-runtime/63e4cae222a79eab/journals/episodes/e00000003/journal.json experiment_9abe42510e014cbc8ed0f2de58c312c0.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P47",
+          "L1_P48",
+          "L1_P49",
+          "L1_P53"
+        ],
+        "trigger": "is_middle_dim_reduction AND unaligned_inner",
+        "stop_when": "NOT unaligned_inner",
+        "priority": 9
+      }
+    },
+    "prefetch-across-the-row-rendezvous": {
+      "version": 1,
+      "title": "Hoist a consumer's barrier-independent input fetch above the spin",
+      "summary": "When a consumer block spins on a cross-block barrier but part of its input is barrier-independent, fetch it before the spin: the log_softmax writer's first window half hoisted above the row rendezvous gained 2.41 pct on ABBA, cut registers 112 -> 102 and over-read 3.85 -> 1.63 pct.",
+      "body": "Applies to producer/consumer kernels where a consumer block spins on a cross-block rendezvous before it can produce its result. If part of the consumer's input does not depend on the produced value, issue that load before the spin.\nIn the fused log_softmax the writer stores y = x - L, so x is needed but L is not: the block's first 16384-element window half is fetched (evict_first) before the acquire-poll, held in registers, and stored as soon as L is known. Effect: 16.526 -> <measured_time> median, official ABBA 17847.2 vs <measured_time> (+2.41 pct, both 5/5), DRAM write bytes unchanged.\nThe profile names the mechanism: registers 112 -> 102, long-scoreboard stalls 8.5 -> 7.03 per issue-active, and DRAM read 6.683 -> 6.540 GB because the pre-spin request is merged with the reducer's concurrent fill of the same lines (over-read 3.85 -> 1.63 pct of the tensor). The wait now covers the fetch latency instead of the fetch following it.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: op_family == softmax"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != softmax"
+      ],
+      "references": "Code diff: L1_P24/learning/code/e8823da57224c30b7dafcfaf85ce090b776c1bab24763475ddad781bcee281b6.py against base 0e4841b8a596f7b584cc331518272508075930cae27553a9f263dd00d571846e.py (only the writer role changed). Journal: L1_P24/.atrex-supervisor-runtime/a33f8934d557991b/journals/episodes/e00000003/journal.json experiment_1be2d1ff664a438da3265bfd2297c08b; gateways gateway-e6eb4c6f558d4f0fb23c4c3220d240c3 (ABBA), gateway-91ea842bb1784622944890fc6ee7134a (final Evaluate), gateway-d99fbf748d64439eaf6602706d531416, gateway-a2a3876c3f7b4b9789999d07a4ea0bfb, gateway-8f9ed45c2511449ebae7f2ecc129227e. Profiles: L1_P24/execution/profiles/ab04eddc1bb14167bde21d571e84b1ba/report/profile.json vs 5b0999b38e754b0fab929ebe1ae570be/report/profile.json.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "softmax"
+        ],
+        "source_tasks": [
+          "L1_P24"
+        ],
+        "trigger": "op_family == softmax",
+        "stop_when": "op_family != softmax",
+        "priority": 6
+      }
+    },
+    "reduce-after-matmul-fold-to-columnsum-gemv": {
+      "version": 1,
+      "title": "Fold a matmul that is fully reduced afterwards into a column-sum GEMV",
+      "summary": "When the operator sums a GEMM's whole output, sum_j (x@W.T) equals x @ colsum_j(W) exactly, so 1.37e11 fp32 flops become one streaming pass over W plus a GEMV: <measured_time> eager -> ~<measured_time> of memory-bound work here, though the fixed fp32 gate rejected the fold on its own.",
+      "body": "Apply when the last stage of an operator reduces a matmul's entire output, e.g. sum_j (x @ W.T)[i,j] or any full contraction over the weight's output dimension. Reassociation is exact in real arithmetic: sum_j sum_k x_ik W_jk = sum_k x_ik * r_k with r = colsum_j(W).\nWhat to inspect: does the reduced axis cover the whole GEMM output (a global sum, not a per-row normalization)? Then every one of the M*N*K multiplies is thrown away, and the new cost is (N*K + M*K) elements of traffic. Here that was 268 MB (W) + 33.5 MB (x), about <measured_time> at ~<measured_bw> versus <measured_time> eager.\nWhat to change: a Triton pass over W that builds the column statistic(s) (column blocks x row splits, tree tl.sum(axis=0), atomic_add into a (K,) buffer), then a row-dot kernel accumulating x_i . r. Cache the W-derived vector per weight version instead of rebuilding it per call.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: op_family == matmul_gemm"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != matmul_gemm"
+      ],
+      "references": "Journals: L2_P14/.atrex-supervisor-runtime/790d06a4801c8010/journals/episodes/e00000001/journal.json (experiment_24f2c8463b644c2a85ba84854a6a67ba fold v1, experiment_1e20985e9fb34895a78c906203a31cab numerical wall, experiment_9ef9c044ad654c85a30dcd8ce5fb6228 eager breakdown) and .../e00000002/journal.json. Profiles: L2_P14/execution/profiles/42ce8128cb284cb4bc1ee4b4617e665d/report/profile.json (eager), .../34869690d45a40fbbbbbc24715ec8d45/report/profile.json (final). Failed fold records: gateway-21b94553c80e4cfcb2708eb375b15736, gateway-183d2c191721491a9839b175e775bc75, gateway-8c6ca0079dd64d21b840a107b9dae4d9, gateway-8a940ed04b194e489098ef8a4a62c307. Final source 5eca1b9c64b3098e09df57d6f3035999ae5129a443a8e8d4c08700cf4ba272be; baseline 8ceebef8e0fe367106c89091889eef2ad75333c83d5541930307a071362bb97b.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "matmul_gemm"
+        ],
+        "source_tasks": [
+          "L2_P14"
+        ],
+        "trigger": "op_family == matmul_gemm",
+        "stop_when": "op_family != matmul_gemm",
+        "priority": 9
+      }
+    },
+    "reduce-axis-inside-thread": {
+      "version": 1,
+      "title": "Size a reduction window as vector width times thread count so the reduce stays in registers",
+      "summary": "For a strided dim=1 reduction, make the contiguous window exactly 4*threads floats and loop rows serially so tl.max(v, axis=0) is thread-local; a narrower window spreads rows across threads and turns every tile into a shared-memory layout conversion (<speedup> slower).",
+      "body": "Applies when reducing the middle dimension of a contiguous (B,R,C) tensor, where the reduce axis has stride C and the load tile is [rows, cols]. Whether the reduce is free depends on which axis lives inside a thread.\nMake the contiguous window exactly VEC * threads wide (fp32 VEC=4: BLOCK_C=512 with 4 warps = 128 threads) and load RT rows of the same row-phase per iteration, then accumulate with tl.maximum(acc, tl.max(load, axis=0)). Each thread then owns 4 contiguous columns of whole rows, so the axis-0 max is register-local: no shuffles, no shared-memory round trip. With RT=4 each class load brings 16 fp32 per thread (64 across four classes), using 48 registers at ~58 pct occupancy, and long-scoreboard stalls dominate (183 per issue-active) while DRAM runs at 92 pct.\nIf BLOCK_C < VEC * threads, Triton distributes the row axis across threads and the axis-0 reduce becomes a layout conversion: every iteration is written to shared memory and read back.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_middle_dim_reduction"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT is_middle_dim_reduction"
+      ],
+      "references": "Winner source: L1_P49/learning/code/01be385e5fae8785c0bd6fb32d44a24616410b04e3f31f9226a32a332726a704.py; profile L1_P49/execution/profiles/97cc6f469f6d4a2b94b56aa6e52a410a/report/profile.json. Layout-conversion case: L1_P49/learning/code/80fd7098dc641485cacdb0fbb2e7333aadac472fe5b5f476c0d85557bbdac62e.py, profile L1_P49/execution/profiles/419832e4b80a4c0fbaec1fe49ca6c5c8/report/profile.json, gateway-774c4e09d0a6440bb1191254d5ed86fc. Journal L1_P49/.atrex-supervisor-runtime/6ee8f97c440a03b0/journals/episodes/e00000001/journal.json experiments experiment_ea353f153c7c427fa90ceedae167d5ff and experiment_d0e1775d8f31482b8a9608525218b968; scalarized 32-bit case code 6f147d860de2ec0a50d872a1006629bfc769feda8b0853d7f141fa15e1e1a115 and gateway-12f8ca41390b4d298734537e351ce352.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P49"
+        ],
+        "trigger": "is_middle_dim_reduction",
+        "stop_when": "NOT is_middle_dim_reduction",
+        "priority": 7
+      }
+    },
+    "register-file-smaller-than-l2-a30": {
+      "version": 1,
+      "title": "A30 register file (~14 MB) is smaller than its L2 (24 MB), so re-read from L2 instead of holding data in registers",
+      "summary": "Register-resident blocking hit exactly 1R+1W traffic but cost 121 registers/thread, 23 pct occupancy and <measured_bw> (<measured_time> vs <measured_time> for the L2 version), because 56 SMs x 256 KB of registers is less total capacity than the 24 MB L2.",
+      "body": "Hardware fact for A30 (sm_80, 56 SMs, 24 MB L2): the register file is 64K x 32-bit per SM = 256 KB, so the GPU-wide register file is only ~14 MB, while L2 is 24 MB. Any scheme that keeps a working set live across a barrier in registers therefore draws on a smaller pool than one that keeps it in L2, and it pays for it in occupancy.\nMeasured: a persistent kernel that held each program's 8192-element row chunk (32 floats/thread) in registers to skip the pass-2 re-read did reach the 1R+1W floor exactly (dram read 6.443 GB = <speedup> of the 6.435 GB tensor, write 6.427 GB) but needed 121 registers/thread, ran at 23.26 pct occupancy and <measured_bw>, and took <measured_time> against <measured_time> for the L2-blocked version at 32 registers and 52 pct occupancy.\nWhat to do with this:\n- When a value must be re-used after a rendezvous and it is larger than a few floats per thread, keep it in L2 and re-read it (a 2 pct read amplification is cheap next to losing <speedup> occupancy).\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/ampere/a30 | role=technique]",
+        "TRIGGER: never"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: always"
+      ],
+      "references": "L1_P23/.atrex-supervisor-runtime/cf3f49bc48524211/journals/episodes/e00000003/journal.json experiment_31a7702cac334cafb3a00ed2c88048a9 (gateways gateway-66365e3c3f3845e19761a0f3f76ee785, gateway-b91c778f62814d3e8ac9f0cc1c56ca4e, gateway-5904cd985e864c018ffe5b57567e8879) and experiment_bab501d299f443d692c4147e76cf028f. Kernel: L1_P23/learning/code/8d349a6e463d9110bc93cd72a9554f44c64444348c0a361fbacfe9018e8197ce.py (_softmax_reg_kernel). Profile: L1_P23/execution/profiles/b954374679f447edb19c19aa536acdb8/report/profile.json.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere/a30",
+        "role": "technique",
+        "op_families": [
+          "general_infra"
+        ],
+        "source_tasks": [
+          "L1_P23"
+        ],
+        "trigger": "never",
+        "stop_when": "always",
+        "priority": 3
+      }
+    },
+    "register-pragmas-refuted-at-48-regs": {
+      "version": 1,
+      "title": "Pipelining pragmas and forced register caps hurt a 48-register streaming kernel",
+      "summary": "When ptxas already allocates 48 registers/thread and occupancy is ~61 pct on a streaming reduction, num_stages=2 lost 6.1 pct, maxnreg=40 lost 4.3 pct (spills) and a tl.split epilogue lost 1.4 pct, while splitting the window into two source-level halves was neutral and lower pressure.",
+      "body": "Applies when a single-pass reduction is DRAM-bound (>=94 pct DRAM) and the profile shows 48 registers/thread with 5 CTAs of 8 warps per SM, i.e. ptxas already fits the intended tile. Levers that look like occupancy wins are usually losses here; measure each against a full Evaluate.\nMeasured on a 256-thread window kernel with a value and an index accumulator: tl.range(..., num_stages=2) <measured_time> (-6.1 pct) because software pipelining doubles the live value registers per thread instead of adding in-flight loads cheaply; maxnreg=40 <measured_time> (-4.3 pct) because ptxas spills the accumulator pair rather than fitting it; an epilogue split into four lane-residue pieces with tl.split <measured_time> (-1.4 pct) because the reshape/split costs shared-memory layout conversions; a source-level split of the window into two half tiles of 4 lanes was neutral (9647.1 vs <measured_time>) but halves the live values and the key-tile size, so it is the safer form to ship.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/ampere | role=anti-strategy]",
+        "TRIGGER: is_reduction AND read_dominated"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT read_dominated"
+      ],
+      "references": "Anchor and shipped source: L1_P51/learning/code/de7d1b853c237f6b89414c064a8d824e982f448d68f8930754efe88fa069218c.py. Evaluations, all 5/5 against anchor gateway-a0a10d16d09f46a7b6a9f970f8f9ede9 (9650.57 us): num_stages=2 gateway-cf8dc01eb15f41fba41079a356bf32a3, maxnreg=40 gateway-e715260227fb4abf819200c6345a9bfd, tl.split gateway-55b512eee22b4c3398e5d48d177db284, two halves gateway-55fd7c74f9e94359aefd680b887b9f14. Journal L1_P51/.atrex-supervisor-runtime/155e5364397039bf/journals/episodes/e00000001/journal.json experiment_f75f95d9357e4f30affacdb387f3e93f. Profiles: L1_P51/execution/profiles/c9043eec594b45f1a3a4e1e60b3535f5/report/profile.json (512 threads, 48 regs, 33.8 KB shared, 49.4 pct) and L1_P51/execution/profiles/a6e1c526163846b9baca43cea28b2dee/report/profile.json (final, 9.2 KB shared, 61.5 pct).",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere",
+        "role": "anti-strategy",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P51"
+        ],
+        "trigger": "is_reduction AND read_dominated",
+        "stop_when": "NOT read_dominated",
+        "priority": 5
+      }
+    },
+    "row-grouped-tile-read-then-write": {
+      "version": 1,
+      "title": "Group row windows into one tile to lengthen read/write runs in a scale pass",
+      "summary": "Grouping ROWGRP row windows of a fused column-window normalize pass into one [ROWGRP, BLOCK] tile (4x2048, 4 warps) so each DRAM direction runs a group long instead of flipping read/write every window: 1024.5 -> <measured_time> and ABBA +0.37 pct at identical traffic.",
+      "body": "When one CTA owns a column window and loops over the rows of a fused normalize/scale pass, the natural per-row order issues load(window k of row r) then store(window k of row r), so DRAM switches direction every window. Instead build a [ROWGRP, BLOCK] offset tile `ri[:,None]*N + offs[None,:]`, load the whole group, apply per-row mean/rstd with broadcast (`(x - mu[:,None]) * rs[:,None]`), scale by gamma/beta broadcast over rows, then store the group. Each DRAM direction then runs ROWGRP windows long at exactly the same traffic.\nSize the tile by total elements (~8192), not by aspect: 2x4096, 4x2048 and 8x1024 measured within <measured_time> of each other (the win is the grouping), while 16384-element tiles (4x4096, 16x1024) lost 7-<measured_time> from register pressure and a 512-wide full-height tile lost <measured_time> because 2 KB runs are too short. Four warps beat eight at the same tile (more per-thread in-flight loads).\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: op_family == layernorm"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != layernorm"
+      ],
+      "references": "Codes: L1_P40/learning/code/7267836690c59f0a382fbdb7a963b951e83b529c5ae502266c0c77e16e59cbce.py (per-row incumbent) and b5fbab36b811345e54d26c670f33f85c87b25f1b84d4849de916fe072cba0694.py (final grouped tile). Journal: L1_P40/.atrex-supervisor-runtime/2a7e9c06f00da4c3/journals/episodes/e00000002/journal.json experiments experiment_1c6bd0b800144f1f8591daa3bbab9baa and experiment_426ce77cacf148cba9fcec5d2a55db28, plus e00000003 experiment_af6a573b99014086979ca169dbdf8801 (2x4096 aspect). Gateways: gateway-4d384478176e41e78d28508b9e37c437, gateway-3958526a556242e0a75dd6c9fa65bde9, gateway-f1243e3dceec48788fad4519a9c24924, gateway-ee6a377a204d4ccfac82180d49fb2228, gateway-8e8ceb7606ef48a18697ca5dd125fbeb, gateway-f0f24f7123214bfc8ff1ae21a5fe87b6, gateway-8100832a5baf416fac8de09ce7252b22.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "layernorm"
+        ],
+        "source_tasks": [
+          "L1_P40"
+        ],
+        "trigger": "op_family == layernorm",
+        "stop_when": "op_family != layernorm",
+        "priority": 8
+      }
+    },
+    "sm80-streaming-cache-hints": {
+      "version": 4,
+      "title": "Streaming cache hints are sub-0.5 pct on the read side; know the sm_80 conflicts",
+      "summary": "On A30 an 8.6 GB single-pass read gained nothing from .cg on a min kernel but 0.33 pct on an argmax window kernel, while on a 4-warp kernel with one 16 KB row load per CTA .cg cost 4.4 pct and made timing bimodal; evict_first alone cost 2.1 pct, store evict_last is the write-side exception.",
+      "body": "When every byte of a stream is read once, L1 policy cannot create reuse, so treat read-side hints as a small lever: measure defaults first, test .cg on the hot loads, and keep it only if it beats the ~5-<measured_time> cross-run spread and survives a paired ABBA. But the size and sign depend on CTA geometry: with 8 warps and 2 KB windows .cg gained 0.33 pct, while with 4 warps and a single 16 KB whole-row load per CTA it cost 4.4 pct in its fast regime and made the entire run bimodal (<measured_time> mean vs a <measured_time> control). Re-verify per kernel rather than reusing a verdict.\nThe write side is the exception: on a 1:1 read+write stream, eviction_policy=\"evict_last\" on the output store was worth 1.14 pct steady state and 1.47 pct ABBA on an A30 fused RMSNorm (card store-evict-last-mixed-stream), while .cg loads stayed neutral there and evict_first on either side lost 0.9-3.7 pct.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/ampere | role=anti-strategy]",
+        "TRIGGER: is_reduction AND read_dominated"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: never"
+      ],
+      "references": "Gateways: gateway-ee6995e21664461c941c24b72e65e265 (ptxas reject), gateway-2fba74ca92964e6db3820e5f79b150a8 (.cs compile fail), gateway-99f2e94a289e42dea5e70ca4bd5bcf58 (.cg 9697.4), gateway-559bfc3f655d46c598abc6bdbbc4d01e (default 9695.3), gateway-02d6feb07cc94e789416197ad3304d48, gateway-7cb07098a72142498477c6d121a9cf95, gateway-1f36088f65684998941780f1f759dca5, gateway-1533a8f1d23543ffa546e9e2c50ae27f vs gateway-53a1756a7adf4ef488d2982a3f05a6be, gateway-bef3da76bcde41dca6b1d85b4e9c5f39, gateway-d815de892be54394aae2ff2fb7cf7773, gateway-481d500ac45d4876b47acbbf755bc399. New counterexample: L1_P95 journal .atrex-supervisor-runtime/52f8a86adaf234a1/journals/episodes/e00000002/journal.json experiment_5379f601c6954582b33cfc6c8c4c606a, gateway-3c364bcc1bee4cb8a88c7a85d60a711c. Other journals: L1_P48 .../a1b1e0420a17cfc6/journals/episodes/e00000002 experiment_766be104f2264a49a6d30d4d3717f7bf, e00000001 experiment_51c33f00d6ac4dc096fb8d9593bc892b; L1_P51 e00000002 experiment_e195d5d32b3849e7835bc36bf2b3664b; L1_P36 e00000003 experiment_cd232b8e30e544609148ab5551922150.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere",
+        "role": "anti-strategy",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P36",
+          "L1_P48",
+          "L1_P51",
+          "L1_P95"
+        ],
+        "trigger": "is_reduction AND read_dominated",
+        "stop_when": "never",
+        "priority": 4
+      }
+    },
+    "split-and-row-tile-for-strided-column-sum": {
+      "version": 1,
+      "title": "Split the reduce dim and deepen row tiles for strided column sums",
+      "summary": "For a dim=1 sum where each warp request straddles row boundaries, splitting the reduce dimension across programs and using 4 rows per load tile recovered ~<measured_time>; more in-flight programs beat more warps.",
+      "body": "Diagnose a strided column (dim=1) reduction by comparing dram__sectors_read per load request with the ideal of 4 sectors per 128 B warp request. Values around 4.4-4.5 mean each request straddles a row boundary, and the extra sector is re-fetched from DRAM; near-perfect coalescing reads about 4.0.\nLever 1 - more concurrent requests: split the reduce dimension into chunks (grid over row chunks, fp32 partial buffer shaped (outer, nchunk, inner), plus a small combine kernel). With enough programs in flight, L2 can serve the straddled sector instead of DRAM: measured traffic fell from 9.55 GB to 8.62 GB against 8.588 GB of unique input, and DRAM utilization rose from 85.1 to 90.8 pct. Also check program count: one program per batch (128 programs) gives waves_per_sm < 1 and thin latency hiding.\nLever 2 - per-thread MLP: deepen the row tile (BLOCK_R) before adding warps. 4 rows per load with 68 registers and 24.7 pct achieved occupancy was the fastest point; num_warps=32 at 98 pct occupancy was ~4.7 pct slower.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_middle_dim_reduction AND reduce_extent > 512"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: reduce_extent <= 512"
+      ],
+      "references": "Profiles: L1_P47/execution/profiles/fa078b131e2e4f51a5d864cf5cee7c78/report/profile.json (SPLIT=16 masked version, grid 2048, 68 regs) and c1cbbfd04ddb477f91c5fe4cb2ec6b07. Journal e00000001 experiment_8e22961f59424bfa9d28a93471028b9d; ABBA gateway-8cfadef9385c4d92a79a9a3506fb63b4.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P47"
+        ],
+        "trigger": "is_middle_dim_reduction AND reduce_extent > 512",
+        "stop_when": "reduce_extent <= 512",
+        "priority": 8
+      }
+    },
+    "store-evict-last-mixed-stream": {
+      "version": 1,
+      "title": "evict_last on the output store is the one cache hint that lifts a 1:1 read+write stream",
+      "summary": "On A30, adding eviction_policy=\"evict_last\" to the output tl.store of a fused RMSNorm cut steady state 18.189 -> <measured_time> (-1.14 pct, ABBA +1.47 pct) at identical 15.02 GB traffic, after burst shaping, request order, output-base phase, .cg/.cv loads and evict_first on either side all lost or were neutral.",
+      "body": "Applies when a kernel reads a large tensor once and writes an output of the same size, traffic is already minimal, and DRAM sits at 88-90 pct of peak. The write side is the one stream where an L2 hint pays: add eviction_policy=\"evict_last\" to the output tl.store (per store, never to the loads) and re-measure.\nMechanism: under the default policy a CTA's write segments drain almost immediately, so DRAM interleaves fine-grained read/write turnarounds. evict_last keeps dirty output lines resident, so neighbouring CTAs that own adjacent column windows of the same rows dirty the neighbouring lines too and the writeback leaves DRAM in longer runs with fewer turnarounds.\nTry this before (or instead of) the shape knobs, which measured dead on this stream: per-CTA double-window 64 KB bursts (+0.67 pct at 8 warps, +3.37 pct at 16), per-CTA row-order rotation (0.00), output-base 1 KB phase shift (0.00), load .cg (+0.06 to +0.14), load .cv (neutral), store evict_first (+0.91), load evict_first (+3.7). The hint is stream-asymmetric: what helps the write side hurts the read side.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/ampere | role=technique]",
+        "TRIGGER: op_family == rmsnorm AND rw_balanced"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != rmsnorm"
+      ],
+      "references": "Journals: L1_P36/.atrex-supervisor-runtime/fadc20498b75aa98/journals/episodes/e00000003/journal.json (experiment_cd232b8e30e544609148ab5551922150 store evict_last; experiment_5b57250f8d98486b846a6e74eb2cadd2 policy family; experiment_0cc063f7603b438aa75117fec2acbee9 shipped + ABBA) and e00000002 (experiment_6f8795dbcb784cc6b3789ae198ff1a93 evict_first/.cg, experiment_dc1fe7c0a7e64e4f9e0cb60d3af9b7e6 bursts, experiment_4c240241294846fda411e17530d97fd2 row order and base phase). One-line diff: L1_P36/learning/code/69ff33030ca96d5d8e3aadbb08662f4089313e16e66e8e4a363ac0840dc1f969.py -> L1_P36/learning/code/2e3a52842761d44ed56da5da8c60db7bcef040c8fdebed9ec0ccc5098898a49e.py. Unhinted profile: L1_P36/execution/profiles/89db969e53064cdeab5d128624966962/report/profile.json. Records: gateway-e999f47010084e93a13cd498966351ac, gateway-ba5b836c84db4a71b9dc538ebde3cf43, gateway-b40798142e1d41a49f11718fe005c4d5, gateway-e47ca6f23d0a4ff8aca0e5ccf504370e, gateway-5a9c5891cb0e4e2f9d4cc7dfdca647e4, gateway-f38d169a117d46b888949d9afe511066, gateway-14f7e4ea1c4d43a2b4df6b505ffd38dd, gateway-2a7c250ccf454c8686c6ea3649ed00f2, gateway-6883e5533b6545c19197b41abe04869c.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere",
+        "role": "technique",
+        "op_families": [
+          "rmsnorm"
+        ],
+        "source_tasks": [
+          "L1_P36"
+        ],
+        "trigger": "op_family == rmsnorm AND rw_balanced",
+        "stop_when": "op_family != rmsnorm",
+        "priority": 7
+      }
+    },
+    "stream-loop-constexpr-exact-chunks": {
+      "version": 1,
+      "title": "Make the streaming loop's mask and row offsets constexpr, and split on an exact divisor",
+      "summary": "A correct Triton stream reduce can land 30-40% behind its bandwidth because the inner loop carries a per-element row predicate and int64 row multiply; making R/S_R/CHUNK constexpr, chunking on an exact divisor of R and advancing a pointer instead gave +28% in one edit (14.27 -> <measured_on_source_gpu>).",
+      "body": "Applies to a Triton streaming reduce (sum/max/min over a non-innermost axis) whose first correct version is far slower than eager even though it reads exactly the same bytes.\n\nInspect the loop body for these sinks:\n- the load mask depends on the loop index, e.g. mask = imask & (r < R): every load is predicated and rows cannot be batched;\n- the row address is rebuilt each step, e.g. (r0 + rr + u) * S_R in int64;\n- the last chunk has a masked tail because CHUNK does not divide R;\n- the inner offset goes through a div/mod chain even when the trailing dims merge into one contiguous dim;\n- the partial buffer's row stride is odd (I=4095), so the fold pass reads misaligned rows.\n\nChange:\n- pass R, S_R, CHUNK and the inner extent as tl.constexpr;\n- choose CHUNK as an exact divisor of R near the target wave count (search divisors in [want, 2*want+2], require CHUNK >= UNROLL). Then n_rows is a constant, the `r < R` term folds away and the mask depends only on the lane index;\n- carry a pointer p and advance it by UNROLL*S_R, loading p + u*S_R with constexpr u so displacements are constants;\n- when the trailing dims merge into one contiguous dim, feed the raw lane index instead of the div/mod chain;\n- pad the partial-buffer row stride to a multiple of 32 elements.\n\nKeep the generic div/mod path for other layouts and gate the constant path on a host-side contiguity check. Try this before any micro-tuning: it changes instruction count, not traffic, so it can only help a stream that is not yet at the bandwidth ceiling.",
+      "observations": [
+        "Shape: contiguous (128,4096,4095) fp32, max over dim=1, A30 (933 GB/s spec). R=4096, S_R=4095, inner tile BLOCK_I=4096 with 1024 threads (4 lanes/thread), UNROLL=4, output 128x4095.",
+        "v1: per-element mask imask&(r<R), int64 row multiply inside the loop, NC=7 with uneven tails, div/mod chain for inner offsets, partial stride I=4095 -> 14269.6 us = 602 GB/s = 64.5% of spec, 0.950x vs eager. Correctness was 5/5; only the speed was rejected.",
+        "v2: R/S_R/CHUNK/inner constexpr, NC=16 with CHUNK=256 so R%CHUNK==0, loop-invariant lane mask, constant row displacements, identity inner offsets, partial stride padded to 4096 -> 10279.9 us = 835 GB/s = 89.5% of spec, 1.323x vs eager and +31.75% in the same-allocation ABBA.",
+        "Bytes read are identical in v1 and v2 (8.59 GB), so the entire 28% came from predicate/address structure, not from traffic."
+      ],
+      "references": "Final code L1_P49/learning/code/ec9d6df846a4076b2be8577b697bbc748228a3c8c428bf06911537319f5c6723.py; the slower first version is the diff base d1b14436762dac5a6ee5ba5beb7a547dd1a96cd64b77d4a35dff7e43a8b6646a. Measurements: gateway-270039d1ecd14af0aa96db991abc0a92 (v1, 14269.6 us) and gateway-edfda0588d2140868a9488cf74bbfdff / gateway-d03b854ffd8d48d1a567b071b0fb7d68 (v2) under L1_P49/.atrex-supervisor-runtime/70fb21e872506b9b/. Journal e00000001 experiments 1-2.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere/a30",
+        "op_families": [
+          "reduction",
+          "strided_reduction",
+          "value_reduction"
+        ],
+        "source_tasks": [
+          "L1_P49"
+        ],
+        "role": "technique",
+        "online_admitted": true,
+        "admitted_at": "2026-11-29T00:42:07+0800",
+        "from_w3_snowball": true
+      }
+    },
+    "streaming-grid-shape-one-item-per-cta": {
+      "version": 2,
+      "title": "Keep many one-item CTAs with a compile-time trip count on streaming reads",
+      "summary": "On single-pass streaming reductions, 512 and 2048 one-item CTAs each lost ~1 pct against 1024, a provably balanced 224-CTA persistent grid lost 1.7 pct, swapping grid axes lost 0.5 pct, and splitting each plane over more chunks paid until CTAs got short enough for the epilogue to dominate (64 chunks, -1.9 pct).",
+      "body": "Applies after the per-CTA tile of a single-pass streaming kernel is fixed: the grid shape still moves latency by 0.5-2 pct, so screen it with full Evaluates (paired ABBA where available), not by assuming that more CTAs, fewer CTAs, or perfect load balance is better.\nMeasured on a 1024-thread window kernel with 2 CTAs/SM: a U-curve minimum at 1024 CTAs (9.14 waves; the last wave holds only 16 of 112 resident CTAs). 512 CTAs lost 1.1 pct even though they halved the partial traffic, and 2048 lost 1.0 pct. A persistent grid of 4*SM CTAs walking a contiguous, provably balanced (0.04 pct skew) slice of the flattened work lost 1.7 pct: its inner trip count became a runtime min() instead of a constant unrolled loop, and 224 long-lived CTAs give ~<speedup> fewer stream switches than 1024 short ones.\nKeep the small tiled axis on program_id(0). Putting the plane index first spread the resident CTAs over the whole 8.6 GB instead of a compact set of planes and cost 0.5 pct, i.e. the locality of the concurrently resident CTA set matters more than per-program run length.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_reduction AND read_dominated"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT read_dominated"
+      ],
+      "references": "Codes: L1_P53/learning/code/777fc8ea4d0e31b0276c38d5fe3f2054b98a9dd5d6ba1a2586dcea9fb9db7a26.py (eight-window kernel used for the grid scan) and L1_P53/learning/code/ca93bfe4594d9c93db16a8fd78ad151ba29500091ccc92137d5ec53a1a167917.py (final). Journals L1_P53/.atrex-supervisor-runtime/63e4cae222a79eab/journals/episodes/e00000002/journal.json experiments 2d9546ceacf94ec7bf170fd1018c4e84, 674fcc7b926f4d0da71c3a7a1a5a08ae, 834bd5edb187499ba8cb99538079efaa, 14fe2bca1d5f4449bea6c6bb522e44fd; e00000003 experiment fdccfc5482f54a06a595ecf8c18b335b. Gateways gateway-519ed712872a4f6c9f8babc5c4b00268, gateway-df4e648d974d4e9ab2a329a2f7d43c54, gateway-cfd427065d8641768fa9641834eb6c97, gateway-527cce1bbc60419ab9bf08c55b45ea95, gateway-034e75a3da6b4390b56c247dc325d589, gateway-0c8e2440b4f24c0d89f6577deb371242. L1_P51 chunk sweeps: gateways gateway-112a2014932643bab7e59929f7518937, gateway-f43d3935d5f04799838cba549a3fe77b, gateway-5932307fa16047bc995f741b160afbf8, gateway-39f3df903a3e41b78d568fc02dd2ccf9, gateway-a0a10d16d09f46a7b6a9f970f8f9ede9, gateway-ccb05eda941746a3a19b25e88e1772c9, gateway-7ca4e7a623c84218a28097787663f147, gateway-1533a8f1d23543ffa546e9e2c50ae27f, gateway-d920d8443d5b4465bf4e312df0360760; journals L1_P51/.atrex-supervisor-runtime/155e5364397039bf/journals/episodes/e00000001/journal.json experiment_16d73350b7f3414f84e56f5663863565 and e00000002 experiment_e6add09d473949b3abe2c965e7a36e95.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P51",
+          "L1_P53"
+        ],
+        "trigger": "is_reduction AND read_dominated",
+        "stop_when": "NOT read_dominated",
+        "priority": 6
+      }
+    },
+    "streaming-read-mlp-over-occupancy": {
+      "version": 3,
+      "title": "Tune per-thread in-flight loads, not occupancy, for a single-pass read",
+      "summary": "On A30, 8.6 GB single-pass reductions were fastest with two 128-bit loads in flight per thread, either as a 32x256 tile with 4 warps (168 regs, 18.6 pct occupancy) or as 8 lanes/thread in a window kernel (9729 -> <measured_time>); 4 lanes lost 1 pct, 16 lanes lost 1.5-28 pct, and a second index accumulator moved the best CTA size to 256 threads.",
+      "body": "Applies to kernels that read a large tensor once with no reuse and already move minimal traffic. Do not optimise for achieved occupancy; optimise bytes in flight per thread. Two structures on this A30 both won that way: a [BLOCK_R=32, BLOCK_J=256] tile over 128 threads (64 fp32 per thread, 168 registers, 18.6 pct occupancy) loaded in a fully unrolled loop and reduced once; and a flat window kernel at 1024 threads, 2 CTAs/SM and 32 registers, where 8 lanes per thread (two 128-bit loads in flight) beat 4 lanes by 1 pct.\nScreen the neighbourhood instead of assuming monotonicity. At 4 warps the 32x256 tile won, while halving the accumulator (BLOCK_R 16) or widening the window while shrinking rows (BLOCK_J 512 / R 16) lost 2.7-3.4 pct because fewer independent loads per thread remain; 8 warps lost 3.3 pct because the per-warp request stream fragments; num_stages=2 was neutral because the unrolled loop already overlaps the loads.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_reduction AND read_dominated"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT read_dominated"
+      ],
+      "references": "Winning source: L1_P48/learning/code/6b7fcfb4536f7cd5f088e074ebb238b5baaebe9618d78db75964503e236f2caf.py. Profile: L1_P48/execution/profiles/ed60def62ae2423a84071287ae0460dc/report/profile.json. Neighbour gateways: gateway-772636dc2d114c728b9db98876ad4bb1 (8 warps), gateway-b9e732adabd844538b1d0ead9c55e418 (stages 2), gateway-9ea12a9b9721452cbf09866a24a6d79d (J512/R16), gateway-41c64af3202445b69fde2b40dd6e00c5 (J128/R32), gateway-90967de5acf34556908b3d53fa640bbe (J256/R16). Journal L1_P48/.atrex-supervisor-runtime/a1b1e0420a17cfc6/journals/episodes/e00000002/journal.json experiment_68ccdf31a8d748a0a7360aa893a5c694. L1_P53 window-kernel lanes-per-thread scan: journal L1_P53/.atrex-supervisor-runtime/63e4cae222a79eab/journals/episodes/e00000003/journal.json experiment_9abe42510e014cbc8ed0f2de58c312c0, gateways gateway-0ea94d56de5e4511a6e51367fa3eebee, gateway-ec3cabfb2dff442c993f446e5a2aba47, gateway-6aa20e4cf113472abd261cd88e321e55, gateway-6940098ae0fe48c88fe74bb3fb16e2e8. L1_P51 CTA-size sweep: gateways gateway-5df680d62eaa4d15a8f5055e721c2f27 (512 threads), gateway-112a2014932643bab7e59929f7518937 (256), gateway-a7f6385e91c7429491bba08ee63fb5d4 (128), gateway-ac20a827126e41b09fb1fe110155d976 (16 lanes); journal L1_P51/.atrex-supervisor-runtime/155e5364397039bf/journals/episodes/e00000001/journal.json experiments 8eb06b157b94463e95ec862c046fc9bc and e00000002 experiment_e78de27cdbb647529b2f39ec7576cf45.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P48",
+          "L1_P51",
+          "L1_P53"
+        ],
+        "trigger": "is_reduction AND read_dominated",
+        "stop_when": "NOT read_dominated",
+        "priority": 6
+      }
+    },
+    "streaming-reduce-dram-ceiling": {
+      "version": 2,
+      "title": "Recognize a streaming reduce at the DRAM ceiling and stop tuning launch shape",
+      "summary": "Compute bytes-read/kernel-time against the device spec and read dram_throughput, occupancy and dram_bytes_read: ~90% of spec with >95% occupancy (89.5% sum, 90.6% max) means a pure read reduction is done; only act on access quality, and only if bytes read exceed the mandatory read.",
+      "body": "Use this to decide where to spend effort on a pure streaming kernel (each input element read once, tiny output).\n\n1. Quantify: effective BW = bytes read / kernel time, against the product spec (A30 = <measured_on_source_gpu>). Confirm with a profile: dram_throughput_pct, achieved_occupancy_pct, dram_bytes_read versus the mandatory read, and the top stall reasons (lg_throttle = LSU queue full, long_scoreboard = waiting on memory).\n2. If dram_throughput is ~90% of peak with >95% occupancy, launch-shape and cache-hint work is finished. Access quality is the only remaining lever, and only if dram_bytes_read is above the mandatory read.\n3. The stall mix is not the same for every kernel: a misaligned sum stream showed lg_throttle 66.5 / long_scoreboard 32.3 at 89.5%, while the vectorized max stream shifted to long_scoreboard 85.0 / lg_throttle 3.6 at 90.6%. Both were finished; do not read a different mix as a different bottleneck.\n\nMeasured worse at that point on this shape, and not worth retrying without a new reason: eviction_policy=evict_first (-27%), cache_modifier=.cg, tl.range num_stages 2/3 (-18%/-7%), one-wave single-pass 512-thread launch (11.9% slower), fp32 atomics instead of partial buffer + fold (1.24% slower), a wave-exact chunk planner (no gain), chunk-fastest grid order (1.47% slower), 4-row alignment grouping (0.66-1.03% slower).\n\nState the ceiling explicitly instead of iterating: 8.59 GB of mandatory reads means a ~<measured_on_source_gpu> floor on this A30, so 10.2-<measured_on_source_gpu> (90% of spec) is the practical end point and the fold pass (0.5%) is not worth removing.",
+      "observations": [
+        "ncu of the sum stream (128,4096,4095) dim=1, 12 full-row chunks: _sum_stream_kernel 10528.3 us, dram_throughput 89.5%, achieved_dram_gbps 835.09, dram_bytes_read 8.7699e9, l2 84.25%, achieved_occupancy 97.12%, 31 regs, waves_per_sm 11.43, grid 1280 x 1024, lg_throttle 66.53, long_scoreboard 32.3; fold kernel 33.2 us.",
+        "ncu of the max stream, same shape, final 10280 us kernel: _max_inner_kernel 10197.98 us, dram_throughput 90.64%, achieved_dram_gbps 845.8, dram_bytes_read 8.5907e9 (mandatory 8.588e9), achieved_occupancy 99.11%, 32 regs, 17 KB shared, 18.29 waves/SM, grid 2048 x 1024, long_scoreboard 85.01, lg_throttle 3.56, l2 82.76%; _max_combine_kernel 51.81 us (0.5%).",
+        "Refuted at the ceiling for sum: one-wave single-pass 512 threads 11889.02 us; atomic output 10754.42 us; evict_first 14358.94 us; num_stages=2 12492.03 us, =3 11379.10 us; cache_modifier=.cg 10903.11 us (anchors 10620-10622 us).",
+        "Refuted at the ceiling for max: chunk-fastest grid 10431.96 us, grouped 4-row alignment 10386.92 / 10348.82 us (anchor 10280.78 us)."
+      ],
+      "references": "Sum profile L1_P47/execution/profiles/2094c43f1f224c75b6c040b2d63c892a/report/profile.json; max profile L1_P49/execution/profiles/22a5293ee24b49d58b2d4987eab863fc/report/profile.json (code ec9d6df8...5c6723). Sum refutations: gateway-e8f2a869393b487aae87327f63640900, gateway-22fb1085281247aea330b7d58d7f6c94, gateway-036c29f2fe8c4d888a3839ebf34e35ad, gateway-513075bb03fb4f4584eb1a83c83a3bc7 under L1_P47/.atrex-supervisor-runtime/3adbfa71f4b82efc/. Max refutations: gateway-e1f6c5036b1f4a259a95e169a3f65c81, gateway-b7be5e4a9e044c949fd763ed6263275c, gateway-3442ec9fd7484cefb54c3cefebd9ef88 vs anchor gateway-2229af7a77774d5ebd89313609470e6a. Environment/spec: learning/solve-environment.md.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere/a30",
+        "op_families": [
+          "reduction",
+          "strided_reduction",
+          "value_reduction"
+        ],
+        "source_tasks": [
+          "L1_P49"
+        ],
+        "role": "symptom",
+        "online_admitted": true,
+        "admitted_at": "2026-11-29T00:42:07+0800",
+        "from_w3_snowball": true
+      }
+    },
+    "strided-reduce-wide-inner-tile": {
+      "version": 1,
+      "title": "For a middle-dim sum, give each block the whole inner extent, not a column tile",
+      "summary": "Summing over a non-innermost dim stays bandwidth-bound only if each program streams a fully contiguous run; splitting the inner extent into column tiles makes every block stride by inner*itemsize and cost 8.8-9% at 1024 of 4095 lanes.",
+      "body": "Applies to `sum(x, dim=d, keepdim=True)` on a contiguous tensor where d is not the last dimension, so the reduced axis has stride = inner and each output element is a strided gather of R values.\n\nDiagnose by looking at how lanes map to addresses: if program p handles (outer index, inner tile j) and lane l reads offset o*inner + j*BLOCK + l, then the loads are coalesced per row but each block touches only BLOCK consecutive elements and then jumps inner elements. With 4 tiles of 1024 fp32 (4 KB) over a 16 KB row, each block walks every fourth 4 KB sector of the row, so DRAM page locality and sector reuse in L2 are lost even though the access is coalesced.\n\nChange: let one program cover the entire inner extent, block = next_pow2(inner), threads = block / 4 so each thread holds 4 fp32 lanes (16 B) per row, mask the tail lane, and loop over the full R extent accumulating a per-lane vector. Use the (outer, inner-tile) pair as program_id(0) so contiguous programs are adjacent in memory, and chunk R only to reach enough concurrent blocks (separate card).\n\nEvidence here is monotone: the full-row tile beat every narrower variant. Do not narrow the tile to raise occupancy or to shrink registers; occupancy was already ~97% with the full-row tile.",
+      "observations": [
+        "(128, 4096, 4095) fp32 sum over dim=1, A30. Whole-row tile (BLOCK=4096 covering inner=4095, 1024 threads, 4 fp32 per thread, 4-row unroll): 10692.8 us (speedup 1.0100 vs eager 10826.2 us). Same kernel split into 4 x 1024-lane column tiles, 256 threads: 11720.99 us (0.9300), i.e. 8.8% slower.",
+        "Later re-confirmation on the tuned kernel: 2048-lane tile with 2 elements per thread 11051.6 us; 1024-lane tile with 1 element per thread 11689.1 us, both vs a 10620.9 us full-row anchor.",
+        "The eager torch.sum baseline on the same shape measures 10826.2 us (~793 GB/s of the 933 GB/s spec), so a correct wide-tile stream kernel starts out only ~1-3% ahead of eager; most of the win is DRAM locality, not arithmetic."
+      ],
+      "references": "Intermediate code: L1_P47/learning/code/3410aa9b7ab4a01845e7062d8cadb24ae319589f986155bd2665eb8a0fdef67d.py (_tile_choice / _sum_stream_kernel). Measurements: gateway-30aa6cbdf47347a5b44dcbd5ab3a76ba (4-tile variant) and gateway-41fc0d4f045c41b88c2f9c0946975eba (full-row) in L1_P47/.atrex-supervisor-runtime/3adbfa71f4b82efc/measurements/records/; journal e00000001 experiment 1, journal e00000003 experiment 2.",
+      "v2_meta": {
+        "arch_scope": "nvidia/ampere/a30",
+        "op_families": [
+          "reduction",
+          "strided_reduction",
+          "value_reduction"
+        ],
+        "source_tasks": [
+          "L1_P47"
+        ],
+        "role": "technique",
+        "online_admitted": true,
+        "admitted_at": "2026-11-28T22:02:10+0800",
+        "from_w3_snowball": true
+      }
+    },
+    "sub-0.3pct-aux-epilogue-not-slack": {
+      "version": 1,
+      "title": "Auxiliary epilogue kernels under ~0.3 pct of a DRAM-bound forward are not slack",
+      "summary": "With the main kernel at >=95 pct DRAM, replacing a <measured_time> int64 sentinel fill with a zero-init path, re-tuning a <measured_time> in-place decode and memoising launch constants measured neutral (9597.7 vs <measured_time>, same <measured_time> minimum); ncu shows those kernels but they overlap the stream.",
+      "body": "Applies when a streaming kernel is already within ~1 pct of the measured read ceiling (>=95 pct DRAM, bytes read at the tensor size, ideal sectors per request) and the profile still lists small extra kernels. Their ncu durations overstate the available slack: a 4.2 MB int64 sentinel fill (<measured_time>) plus an in-place int64 decode (<measured_time>) around a <measured_time> forward is 0.26 pct, and the fill's writes stay in the 24 MB L2 and write back during the main kernel.\nMeasured attempt: replace the torch.full fill kernel with a zero-initialised buffer plus a positive-offset packed key (so 0 is a valid atomic_max identity), re-tune the decode geometry (BLOCK 2048, 8 warps) and memoise the per-shape launch constants. Result <measured_time> versus a <measured_time> anchor with the same <measured_time> minimum, i.e. inside the <measured_time> sample spread. The same episode's other direction, reordering concurrent CTAs, moved 0.86 pct, which shows the epilogue was not where the remaining time was.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=anti-strategy]",
+        "TRIGGER: is_reduction AND read_dominated"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT read_dominated"
+      ],
+      "references": "Anchor/incumbent source: L1_P51/learning/code/de7d1b853c237f6b89414c064a8d824e982f448d68f8930754efe88fa069218c.py. Neutral candidate Evaluate gateway-62746f29b8b04174861bb0dc025e465a, compile failure gateway-ceb71429593648ca9cb29c39a51ba412, anchor gateway-1533a8f1d23543ffa546e9e2c50ae27f. Profile with the three kernels: L1_P51/execution/profiles/a6e1c526163846b9baca43cea28b2dee/report/profile.json. Journal L1_P51/.atrex-supervisor-runtime/155e5364397039bf/journals/episodes/e00000003/journal.json experiments experiment_411afaa43fff42e58b444c6bc98b6ace and experiment_e8db28fbfaee413b917881ea257fe51a. The CTA-order refutation is in experiment_847ada8c82574f19be8fd5d6901f30d6 (see card consecutive-cta-contiguous-group-order).",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P51"
+        ],
+        "trigger": "is_reduction AND read_dominated",
+        "stop_when": "NOT read_dominated",
+        "priority": 4
+      }
+    },
+    "target-logit-scalar-gather": {
+      "version": 1,
+      "title": "Read a row's single target value with a scalar gather, not a full-width select plus reduce",
+      "summary": "When a per-row epilogue needs one element of a wide row tile (cross-entropy target logit, single gather), load it as tl.load(base + tgt): replacing an in-tile where-select with that gather measured 662.3 -> <measured_time> (+5.0 pct) at identical DRAM traffic.",
+      "body": "Applies when a wide row tile is already in registers and the per-row epilogue needs exactly one element of it: the target logit of cross-entropy/NLL, one gather by index, a sentinel. Read it directly as a scalar load, xt = tl.load(base + tgt) with tgt = tl.load(T + row), where base is the same row pointer the tile load used.\nDo not extract it from the tile instead. Both tl.max(tl.where(cols == tgt, x, -inf), axis=0) and tl.sum(tl.where(...)) add a full-width compare/select over every lane plus an extra cross-warp reduction round per row, on top of the exp-sum reduction that the row already needs. On a kernel that is otherwise at <speedup> traffic the select is pure instruction and barrier cost.\nMeasured on (32768,4096) fp32 cross-entropy with 128-thread CTAs at R=4, same session: the scalar-gather version <measured_time>, the version putting the target back inside the tile as a where-select <measured_time> (+5.0 pct).\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: op_family == cross_entropy"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != cross_entropy"
+      ],
+      "references": "Journal: L1_P95/.atrex-supervisor-runtime/52f8a86adaf234a1/journals/episodes/e00000001/journal.json experiment_d6e1ef593b7a43f48c991be405d93a5a (R4W2 gather 630.1 vs select 662.3 control; R4W8 comparison) and e00000002/journal.json experiment_469797d6b8684201a2e62d580067e79f (2D-tile 628.47). Gateways: gateway-3af3c3756ec541e19af8e351eab23b0b (666.5 shifted+select), gateway-35e2f166ffe24169bd6d25bc7a67b016 (630.9 unshifted+gather), gateway-335f6b5ae2f94754997035726abf5202 (2D tile 628.47), gateway-848a47ded5c84201af117dd89761a909 (17,039,361 sectors profile). Sources: L1_P95/learning/code/7d9bfc54d562cacff03e0a22859338df7da1e8d7c7915e5f620ed3e851e968df.py (sweep variant), final L1_P95/learning/code/bbf6e7feaa50e6bac3a5a5f31f0dc3a1e18e65bc0081c835ecb35a9e8796b88c.py.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "cross_entropy"
+        ],
+        "source_tasks": [
+          "L1_P95"
+        ],
+        "trigger": "op_family == cross_entropy",
+        "stop_when": "op_family != cross_entropy",
+        "priority": 9
+      }
+    },
+    "timing-samples-cold-first-sample": {
+      "version": 2,
+      "title": "The reported latency mean carries one ~200 ms cold sample; tune on samples 1..99 and claim sub-1 pct wins only from ABBA",
+      "summary": "In these 100-trial Evaluates, timing sample 0 was 164-<measured_time> of harness first-touch and is included in the reported mean, so a 16-<measured_time> kernel is reported 10-11 pct slower; tune on samples 1..99, and since single-run medians drift 0.3-0.6 pct, only an interleaved ABBA improvement_pct proves a sub-1 pct delta.",
+      "body": "Before interpreting a latency change, open the Evaluate record's timing_samples_ms. If sample 0 is ~<speedup> the rest, the reported latency_us_arith_mean is polluted by a one-off that has nothing to do with the kernel.\nObserved with 100 timing trials and warmup 3: sample 0 was 164-<measured_time> while samples 1..99 stayed in a 13-<measured_time> spread for a 16-<measured_time> kernel, so the reported mean was ~11 pct high while the steady state was unchanged. The contract records discard_first=1 but the reported mean still equals the mean of all 100 samples.\nPractical rules:\n- Compare variants on the mean (and min) of samples 1..99; treat |delta| < 0.2 pct as noise, and require either a reproduced steady-state delta or a paired ABBA improvement_pct before claiming a win.\n- Single-run noise is larger than it looks: an identical-source rerun can move the samples 1..99 median by 0.3-0.6 pct. In one case a 16-warp variant measured <measured_time> median against a <measured_time> incumbent (an apparent 0.23 pct win) while the interleaved ABBA on the same bytes measured -0.61 pct.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=symptom]",
+        "TRIGGER: never"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: always"
+      ],
+      "references": "Softmax campaign records under L1_P36/.atrex-supervisor-runtime/fadc20498b75aa98/measurements/records/: gateway-f9af322720204d16b665846f993e219e (mean 20.2899, sample 0 = 228.32), gateway-ba5b836c84db4a71b9dc538ebde3cf43 (19.9411 / 213.99), gateway-0be69fd2f7a3461989cf7648d4ecee53 (20007.3 us, cold 200.04), gateway-e47ca6f23d0a4ff8aca0e5ccf504370e (ABBA means 20141.3 vs 19849.1), gateway-84cd28aa6d2e4858a3c7d1468e33368d (eager 49.285, cold 194.6), gateway-17754f4748d748afabe9c3628ede4f47 (two-pass 28.95, cold 191.0). Journal reasoning: L1_P36/.atrex-supervisor-runtime/fadc20498b75aa98/journals/episodes/e00000002/journal.json experiment_bf4dd566919e4ce59fa2f7e0b4561fa3 and experiment_62b83080f0b1419bb05abba95aca0b43. ABBA-noise case: L1_P24/.atrex-supervisor-runtime/a33f8934d557991b/journals/episodes/e00000003/journal.json experiment_c2bce750c9364adea9f396df5756f3a1 with gateways gateway-6f4cdebf349b4d25881d0705b4671aa0 and gateway-32d35c2e62154757b83e5bc15769fead.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "symptom",
+        "op_families": [
+          "general_infra"
+        ],
+        "source_tasks": [
+          "L1_P24",
+          "L1_P36"
+        ],
+        "trigger": "never",
+        "stop_when": "always",
+        "priority": 3
+      }
+    },
+    "transpose-smaller-operand-for-vectorized-dot": {
+      "version": 1,
+      "title": "Transpose the smaller operand to align both dot reduction axes",
+      "summary": "When IEEE FMA dot lowering materializes operand slices, compute the transposed output tile so both operands are contiguous along the reduction axis; pre-transpose only the smaller input rather than the large weight.",
+      "body": "For y = x @ W^T, a row-major [N,K] weight makes K contiguous, but the other operand may not be. Formulating the kernel as y^T = W_tile @ x^T_tile lets both dot operands read contiguously along the reduction axis under IEEE FMA lowering. Transpose x once when M << N; avoid transposing the much larger weight. Emit the accumulator transposed once on store rather than repeatedly transposing tiles.\nParametric rule: Pre-transpose the operand with the smaller extra traffic min(2*M*K, 2*N*K)*elem_bytes; if that traffic fits within L2_BYTES, keep it resident for reuse, otherwise use VEC-aligned coalesced tiles to amortize HBM_BW. Choose the transposed formulation when both operands' reduction axes become contiguous after the transpose.",
+      "observations": [],
+      "preconditions": [
+        "Weight is stored row-major with the reduction axis contiguous",
+        "Input and weight dimensions make one operand much smaller than the other",
+        "A small transpose kernel can be implemented fully in Triton without fallback calls"
+      ],
+      "stop_conditions": [
+        "Extra transpose traffic dominates the GEMM benefit",
+        "Transpose tile shapes are not VEC-aligned and coalescing degrades",
+        "HardGate rejects any non-fused PyTorch computation used to build the transposed input"
+      ],
+      "references": "",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "matmul_fusion"
+        ],
+        "source_tasks": [
+          "L2_P12"
+        ],
+        "priority": 8,
+        "v22_distilled": true,
+        "distilled_from_hw": "nvidia/ampere/a30",
+        "admitted_at": "2026-11-29T03:38:47+0800"
+      }
+    },
+    "triton-constexpr-annotation-pitfalls": {
+      "version": 1,
+      "title": "Annotating a computed local as tl.constexpr breaks Triton with a misleading error",
+      "summary": "Annotating a computed local as tl.constexpr inside a jit kernel fails to compile with a ValueError about @triton.jit, and a plain module float read in the kernel fails with the constexpr NameError; drop annotations on computed locals and bind module constants with tl.constexpr(...).",
+      "body": "Two compile-time Triton constexpr errors look unrelated to their cause; both are cheap to diagnose from the message text.\n1. ValueError asking \"Did you forget to add @triton.jit ?\", with \"`_semantic` argument must be provided outside of JIT functions\", pointing at an ordinary-looking expression inside a jit kernel. Cause: a tl.constexpr annotation on a local whose value is derived from other constexprs, for example a line that annotates GROUP_M * num_pid_n as tl.constexpr after num_pid_n came from tl.cdiv. Triton folds the annotated assignment in Python, the result loses its constexpr/tensor wrapper, and the next operator is then evaluated outside a JIT context. Fix: drop the annotation on locals (assign the product to a plain local), or inline the expression. Annotate only kernel parameters that must be compile-time.\n2. NameError saying the kernel cannot access a global variable, and that kernels may only access globals instantiated as constexpr, explicitly noting that annotating a variable as constexpr is not supported.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=anti-strategy]",
+        "TRIGGER: never"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: always"
+      ],
+      "references": "L2_P86: failing source 376229c8ab726e4bc22d7cb319bd77fa1e2a62709741dae9421aca6a610b7c5e.py (kernel paths under L2_P86/.atrex-supervisor-runtime/c5f30d6f496054d1/measurements/kernels/); records gateway-6e97ee3bcbdc4077a0dbc71ac92e4602 (ValueError, annotated num_pid_in_group) and gateway-35adcd57184a48c9b384dc3511e72a0d (NameError, plain module float); journal L2_P86/.atrex-supervisor-runtime/c5f30d6f496054d1/journals/episodes/e00000001/journal.json (first fp16 fused GEMM direction). Working end state: 22c7db0908a27d11b3bdcd2aa61761e1123236dba688b6ef8b792ce74890d957.py binds the inverse-sqrt-two constant as a tl.constexpr and leaves computed locals unannotated.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "general_infra"
+        ],
+        "source_tasks": [
+          "L2_P86"
+        ],
+        "trigger": "never",
+        "stop_when": "always",
+        "priority": 3
+      }
+    },
+    "vector-width-over-dram-run-length": {
+      "version": 1,
+      "title": "Keep 128-bit loads instead of restructuring for longer DRAM runs",
+      "summary": "Whole-row CTAs with 4.2 MB sequential runs were 4.8 pct slower with 32-bit loads and still 1.6 pct slower after restoring 128-bit windows, while 2 KB windows at 8 warps lost 2.0 pct, so vector width and the per-warp request stream dominate run length.",
+      "body": "A tempting restructuring for a streaming reduction is to give each CTA whole rows (one long contiguous run) and raise occupancy with a small accumulator. Before doing it, check sectors per request and the number of load requests: at ~<measured_bw>, plain 32-bit coalesced loads use only ~11 pct of L1 sector capacity and ~9 pct of L1 request capacity, yet they cost <speedup> the requests and, with an unaligned row base, 5 sectors per 128 B warp request instead of 4.\nOn A30 the whole-row variant (grid 32 row splits x 128 batches, 4.2 MB run per CTA, 4096-wide tile, 8 rows, 32 warps) measured <measured_time> = <measured_bw> useful. The same topology with 128-bit phase-aligned windows measured <measured_time> = <measured_bw>, recovering 3.0 pct, but still 1.6 pct behind the retained 256-wide tile (<measured_time>, <measured_bw> useful). Widening the retained window to 2 KB at 8 warps at constant 64 elements/thread also lost 2.0 pct (<measured_time>).\nSo do not trade vector width or the per-warp request pattern for DRAM page locality on a single-pass stream.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: is_middle_dim_reduction"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: NOT is_middle_dim_reduction"
+      ],
+      "references": "Whole-row 32-bit source: L1_P48/learning/code/0048aa31fedae6222d9fe1bebb4ca9e8450924c691bb94847509a16f1d7df3c0.py; gateways gateway-6fde955f1a0945ab812bd4e2f10b1fb5 (10122.9), gateway-7b49db52bc334c1ca7154771ab5e54ee (9813.4), gateway-60fe80c4fa894f9a98f6714bb1d02329 (9851.0), gateway-95d66bdf7e214e668ffc29e1c4f15a42 (9661.3). Journal L1_P48/.atrex-supervisor-runtime/a1b1e0420a17cfc6/journals/episodes/e00000003/journal.json experiments experiment_9a0f4816011c402686ebb81a70cccf9a, experiment_66ba1b9b9d904475b671172ddc1ee51e, experiment_d99ee2bb0e484c3b97c4c41e0f631504. Profile of retained source: L1_P48/execution/profiles/ed60def62ae2423a84071287ae0460dc/report/profile.json.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "strided_value_reduction",
+          "strided_index_reduction"
+        ],
+        "source_tasks": [
+          "L1_P48"
+        ],
+        "trigger": "is_middle_dim_reduction",
+        "stop_when": "NOT is_middle_dim_reduction",
+        "priority": 6
+      }
+    },
+    "wide-axis-layernorm-two-pass": {
+      "version": 1,
+      "title": "Two-pass LayerNorm when the normalized axis is huge and rows are few",
+      "summary": "With a normalized extent of millions of elements and only ~16 rows, eager LayerNorm reduces with one CTA per row (<measured_time>); splitting each row's moments over many CTAs and normalizing with a column-window grid that loops all rows (gamma/beta read once) reaches <measured_time> at the 838.9 MB traffic floor.",
+      "body": "Applies when a normalization reduces over a trailing axis of millions of elements while the row count is small: here x is (16,64,256,256) fp32, so M=16 rows of N=4194304 contiguous elements (268.4 MB). Do not reuse the fused read-once tile that wins for small reduce extents: the moments need the whole row before any element can be scaled, one row is 16.8 MB (does not fit on-chip), and the gamma/beta working set is 33.6 MB, so row streaming would re-read gamma/beta 16 times (+503 MB). Three tensor passes are mandatory.\nEager ATen LayerNorm reduces with one CTA per row (16 CTAs) and takes <measured_time>, ~<measured_bw>. Split into two Triton passes:\n1. moments: grid = rows*chunks; each CTA accumulates fp32 sum and sumsq over one contiguous BLOCK*ITERS chunk (1024 x 16 elements), stores partials, and the last CTA combines them into per-row mean/rstd.\n2.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=technique]",
+        "TRIGGER: op_family == layernorm"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != layernorm"
+      ],
+      "references": "Codes: L1_P40/learning/code/323b6235fae1a47f01c10bdf4569020ea1f8ea217409eaccf37d2185a2dd0e8b.py (eager), 7267836690c59f0a382fbdb7a963b951e83b529c5ae502266c0c77e16e59cbce.py (first two-pass), b5fbab36b811345e54d26c670f33f85c87b25f1b84d4849de916fe072cba0694.py (final). Profiles: L1_P40/execution/profiles/a9192798211e40c1975d605c587e9f9d/report/profile.json and .../da0d3917599f425ca15015c58ca1e8d0/report/profile.json. Journal: L1_P40/.atrex-supervisor-runtime/2a7e9c06f00da4c3/journals/episodes/e00000001/journal.json experiment_451266f8bc8b480086e127669f106775. Gateways: gateway-4c2c5ae01c3a45528b8221000906d721, gateway-f1243e3dceec48788fad4519a9c24924, gateway-ee6a377a204d4ccfac82180d49fb2228.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "technique",
+        "op_families": [
+          "layernorm"
+        ],
+        "source_tasks": [
+          "L1_P40"
+        ],
+        "trigger": "op_family == layernorm",
+        "stop_when": "op_family != layernorm",
+        "priority": 9
+      }
+    },
+    "widen-writer-blocks-idle-slots": {
+      "version": 1,
+      "title": "Half the block slots of a paired kernel can idle behind the reduce phase - widen the writer window",
+      "summary": "In a single-launch reducer/writer pairing every writer block is resident but idle for its row's whole reduce phase, so give each writer WSUB contiguous chunks: one-chunk-per-writer <measured_time>, WSUB=2 16.599, WSUB=4 16.524 (ABBA +3.4/+3.9 pct), while 6 and 8 reverse.",
+      "body": "Applies to any single-launch scheme where a slice's consumer blocks are dispatched together with its producer blocks: with WSUB=1 half of the resident block slots spend the entire producer phase spinning, so DRAM issue capacity and store slots are wasted.\nFree variable: how many consumer blocks a slice has, i.e. how much contiguous work each one covers. Do not lengthen the read-to-re-read distance to hide the wait (that costs the L2 reuse); make each consumer block fatter instead.\nMeasured on the 48-reducer/row fused log_softmax (TILE=8192, WSUB = chunks per writer block, K/WSUB writers per row), samples 1..99 medians on identical inputs: WSUB=1 (48 writers) <measured_time>; 2 (24) 16.599; 4 (12) 16.524; 6 (8) 17.776; 8 (6) 17.245. Official ABBA against WSUB=1 gave +3.36 and +3.85 pct in two runs at identical 1R+1W traffic and numerics.\nShape of the response: the gain saturates once a row is written by about 12 blocks, then reverses because too few writers cut store parallelism and lengthen each row's write tail.\n[...slimmed to core mechanism]",
+      "observations": [],
+      "preconditions": [
+        "[arch_scope=nvidia/generic | role=anti-strategy]",
+        "TRIGGER: op_family == softmax"
+      ],
+      "stop_conditions": [
+        "STOP_WHEN: op_family != softmax"
+      ],
+      "references": "L1_P24 journals: episodes/e00000002/journal.json experiments experiment_73c141873257433280f11ac4ba2142a3 (refuted NSUB=2), experiment_3523dc52b37748b9a8adf758e840f095 (WSUB=2), experiment_1da7c09bd1594135b5deceedd4947bc5 (WSUB=6/8 plus the WSUB=3 bug), experiment_403f98d16d2e4408b36a54257ac719d6 (retained WSUB=4). Gateways: gateway-702ede85707c4ac5bf454afe297ebbe7, gateway-b8b1bb857dad4406bdc05ab14e3a9ea1, gateway-dd5170a6d5074ae49a96b65b032b7521, gateway-e79da8576a0641f8b9085bb92d644f85. Code: L1_P24/learning/code/0e4841b8a596f7b584cc331518272508075930cae27553a9f263dd00d571846e.py.",
+      "v2_meta": {
+        "arch_scope": "nvidia/generic",
+        "role": "anti-strategy",
+        "op_families": [
+          "softmax"
+        ],
+        "source_tasks": [
+          "L1_P24"
+        ],
+        "trigger": "op_family == softmax",
+        "stop_when": "op_family != softmax",
+        "priority": 6
+      }
+    }
+  },
+  "sources": {},
+  "materials": {}
+}

@@ -1,0 +1,727 @@
+{
+  "scope": "Mechanical audit of observed receipts and frozen stores; no provider-tokenizer equivalence claim",
+  "independent_review": false,
+  "errors": [],
+  "stores": [
+    {
+      "store": "Order_A_C1",
+      "frozen": true,
+      "snapshot_id": "sha256:408e9600f59556eba3c81cd92f3c348571e1eb2236922d8b8337017cee2dc320",
+      "outcomes": {
+        "success": 2
+      },
+      "records": 2
+    },
+    {
+      "store": "Order_A_C2",
+      "frozen": true,
+      "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+      "outcomes": {
+        "success": 2
+      },
+      "records": 2
+    },
+    {
+      "store": "Order_B_C1",
+      "frozen": true,
+      "snapshot_id": "sha256:b5db3014609bbf3c1870df34c9560eddd660a6b34fbe8042a3788d94eb4b129f",
+      "outcomes": {
+        "success": 2
+      },
+      "records": 2
+    },
+    {
+      "store": "Order_B_C2",
+      "frozen": true,
+      "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+      "outcomes": {
+        "success": 2
+      },
+      "records": 2
+    },
+    {
+      "store": "Order_C_C1",
+      "frozen": true,
+      "snapshot_id": "sha256:b8a5bc89460722ab820610beaee49609f2073f0e8b04a3f9430280afbaaf6764",
+      "outcomes": {
+        "success": 2
+      },
+      "records": 2
+    },
+    {
+      "store": "Order_C_C2",
+      "frozen": true,
+      "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+      "outcomes": {
+        "success": 2
+      },
+      "records": 2
+    }
+  ],
+  "tasks": [
+    {
+      "run_id": "matrix-v1-A-C1-L1_P23-train-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:408e9600f59556eba3c81cd92f3c348571e1eb2236922d8b8337017cee2dc320",
+      "pool_id": "sha256:0cbb3e41f03724820f190d51960358f1992783bd5f958e77f8c8d7ddde7809b6",
+      "eligible_cards": 2,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "659aaaf891faf28c39c52733fae2c2881e06840709890f1471eaf64103e3f089",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/00dbf673d3866bd975d93999/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-C-C1-L1_P48-train-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:d1182770802736d94a2385c07844a6f027c019c1f3b14fb356d9723a62c936b8",
+      "pool_id": "sha256:dd23ae9b158ae1776920737813036e135e3f2f9c30dbb983ebab0b62ee769182",
+      "eligible_cards": 1,
+      "selected_cards": 1,
+      "local_tokens": 1536,
+      "actual_injection_events": 3,
+      "selected_outcomes": {
+        "success": 1
+      },
+      "receipt_sha256": "8c30b32ccd2cde538bcd1df2f6067aabdf245f7e81eceae0422f4176a4d2b091",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/0bd78015d5938adfff1672d7/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-A-C3-L1_P23-train-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+      "pool_id": "sha256:8a243c29fdfab0aa2eb663ccd64868f91d7568bf2d4dd2bceee772ba8b33d26f",
+      "eligible_cards": 2,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "f669ce746f8aca58f9dcc6a0a84a8272254a8ff6149ae96e28cfebd7add83fc0",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/0bd94f3621e7bcfb98f3571f/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-A-C3-L1_P48-train-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:96f7100ebdf52fa1ae9153fb1473a37658588fda9208bfffb7d51d15c4769ff7",
+      "pool_id": "sha256:0740e033a8f581033bfbdc396b31bcd9c6a912a852aaf3910c7c73dae4ae30a6",
+      "eligible_cards": 1,
+      "selected_cards": 1,
+      "local_tokens": 1536,
+      "actual_injection_events": 3,
+      "selected_outcomes": {
+        "success": 1
+      },
+      "receipt_sha256": "96b69fa38d3bd8f29d54d93048842bdba0ab6e9848d7b186868fb6e573c875e8",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/0caa5e253e525f71c88626e9/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-A-C1-L1_P49-held-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:408e9600f59556eba3c81cd92f3c348571e1eb2236922d8b8337017cee2dc320",
+      "pool_id": "sha256:716881ade8412afd0fbeb8d53d0d137321615754216f1904e7334e411ec308f5",
+      "eligible_cards": 2,
+      "selected_cards": 2,
+      "local_tokens": 1536,
+      "actual_injection_events": 2,
+      "selected_outcomes": {
+        "success": 2
+      },
+      "receipt_sha256": "c408218341121f14a7cf90f92967ffbd97833c3e0fc9906f91aab8717cbd2f69",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/1e9b726dd415812b196d16a6/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-C-C2-L1_P47-train-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+      "pool_id": "sha256:4fc5a27c065dced33519284e5c0fb26eba9de2dc8bbfb847b56942430f8164ee",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "aec6ce654abda585d4d8a67cb5a4d0360ba99bbdc61c0c2e893a310cea5d7584",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/337c3028765b4924383aef68/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-C-C1-L1_P49-held-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:b8a5bc89460722ab820610beaee49609f2073f0e8b04a3f9430280afbaaf6764",
+      "pool_id": "sha256:2e966c97cd27b458a423395b9e3edac5de776568408a5ce7bcc223bde883149a",
+      "eligible_cards": 2,
+      "selected_cards": 2,
+      "local_tokens": 1536,
+      "actual_injection_events": 1,
+      "selected_outcomes": {
+        "success": 2
+      },
+      "receipt_sha256": "092ee1ae89fe63ecf7c39c22e74c39748b8de35120dcc1186d4095825395872d",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/3446fc6e10f3f524a5ccace9/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-B-C3-L1_P23-train-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+      "pool_id": "sha256:8b7ad32a99dd5ff2fc1805d83a7bc1b60f8753aa8b30d222bbce29bd7a9fd1f6",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "051480a7c03ff1ac7483703ed81ac71f2ceba604933ab3f2af175c207703bc15",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/3ca5e94709a48ec90e2cef36/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-B-C2-L1_P23-train-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+      "pool_id": "sha256:8b7ad32a99dd5ff2fc1805d83a7bc1b60f8753aa8b30d222bbce29bd7a9fd1f6",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "77d41fa83b62fd817ca8492f02d1cb67132d34a1ac072584b32106b969f45331",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/3efe34a2ac99dc72e46fae85/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-B-C1-L1_P25-train-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:b5db3014609bbf3c1870df34c9560eddd660a6b34fbe8042a3788d94eb4b129f",
+      "pool_id": "sha256:3ba5cdc30952d352896a722dba45872fb1d88fef4940462e748213a5ef0f6b26",
+      "eligible_cards": 2,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "f4b429c68aa204ca203153491d6d443114400a959c0363828797863bc77f4678",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/3f967b36da93fbc90f8cbaef/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-C-C2-L1_P25-train-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+      "pool_id": "sha256:8075959b1365df1054c603661d1ae32e5d3f5e2534c158254ac74483b110c4bb",
+      "eligible_cards": 1,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "a46a74ed93defdc486ea2bde0e58347cdc5e4dd2a5e8bbf51f12f439cd3cbf6f",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/4d54f36e5cbe03969f0190be/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-B-C3-L1_P49-held-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+      "pool_id": "sha256:b88645b5f88af6f044d8edd14de7a1fed9e3605c13fb082ac1fff8147ef4697c",
+      "eligible_cards": 2,
+      "selected_cards": 2,
+      "local_tokens": 1536,
+      "actual_injection_events": 1,
+      "selected_outcomes": {
+        "success": 2
+      },
+      "receipt_sha256": "a11f7202363d8b1e0f3fd5a4b8b7323e4d66613282932ac7a29100adc626bd43",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/534847f197c19966906d9775/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-C-C3-L1_P47-train-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+      "pool_id": "sha256:4fc5a27c065dced33519284e5c0fb26eba9de2dc8bbfb847b56942430f8164ee",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "8b984b98058e27ba3f8babbe4578d5fede3647f248fd1aa838dc3a18b24790ee",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/58d167c7a0d3f002e6d017d9/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-B-C2-L1_P47-train-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:bc7e1f54fe3b00f3eee240637663da61e9a4005772cda409c80b19e3c4241c16",
+      "pool_id": "sha256:682d9c8e677a261815917b06167682fe28ac528b1f5faa8c1c7f1db7ee77699e",
+      "eligible_cards": 1,
+      "selected_cards": 1,
+      "local_tokens": 1536,
+      "actual_injection_events": 3,
+      "selected_outcomes": {
+        "success": 1
+      },
+      "receipt_sha256": "e81622293668ad180319fcd4b3bce8b9009fac8ce63344d81e2be9de0ab1bda9",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/5f1720fa0a8b7ed6da8f8aea/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-B-C1-L1_P47-train-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:6a7322d31de157d021ec585f06c06597c257f5b001e61fe6fc646bfaabf4e1f8",
+      "pool_id": "sha256:d440493c84f5df06fcb7f4de14f5c5859e54ca016ef12418b1e6f98dfb8c7f3a",
+      "eligible_cards": 1,
+      "selected_cards": 1,
+      "local_tokens": 1536,
+      "actual_injection_events": 3,
+      "selected_outcomes": {
+        "success": 1
+      },
+      "receipt_sha256": "44115d0a559c449bf409709a20312f1c96c687e36240e4825290b39743f5f3c3",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/616a73145b132caf10d28a96/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-C-C3-L1_P48-train-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+      "pool_id": "sha256:484fc1cd53b57c0b0965a6a68cd5f7ced703cd227b2aa5a24b92b7357ec0fd4e",
+      "eligible_cards": 1,
+      "selected_cards": 1,
+      "local_tokens": 1536,
+      "actual_injection_events": 3,
+      "selected_outcomes": {
+        "success": 1
+      },
+      "receipt_sha256": "be30b2b6b614ee7581820261dbf9a07e884bf532fd63afc6866d27db921ab439",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/72b28a061f70d01336924a10/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-C-C1-L1_P23-train-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:d1182770802736d94a2385c07844a6f027c019c1f3b14fb356d9723a62c936b8",
+      "pool_id": "sha256:b20184ad86fb1c6c35efc689a679ec22bd51305b66224aeb10e0732baa8ad421",
+      "eligible_cards": 1,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "e2c31a1e33a9afd09b59d13a03177e97b693b0651d98ff6c542b0c0674b5db6a",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/74a09fdadf5dc8205237d59e/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-A-C2-L1_P47-train-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+      "pool_id": "sha256:4fc5a27c065dced33519284e5c0fb26eba9de2dc8bbfb847b56942430f8164ee",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "8c7743b221e4d6048c842f1245660a08500293cd8d1f598639a7d4538feacec7",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/7942b3586240e50203f0b343/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-A-C1-L1_P48-train-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:4f19f5c8efbdbf7794b61bcc94ea59a85c5769c5923a62be309989d0f5ba3eb4",
+      "pool_id": "sha256:8f2fa8eee704d869e8770b33cefed5191f6d56f031d8f65aacb47aa16dd81ab2",
+      "eligible_cards": 1,
+      "selected_cards": 1,
+      "local_tokens": 1536,
+      "actual_injection_events": 3,
+      "selected_outcomes": {
+        "success": 1
+      },
+      "receipt_sha256": "d58a0a91a6f20fb6e327039b54e9ad8ddae07c9267030d2e1f8254cfc50e2ccf",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/79abe67fa88d072f61991783/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-B-C1-L1_P23-train-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:e4eae984334afabba4e99317df01888e77adc8f2a678d8e941d4876ebe50c49a",
+      "pool_id": "sha256:4492d4de3f434bf3d33021cbf96ea528af6ca6bb39a915469abc6cdd806fb8d9",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "00ba623571778d4d5a9282a8a6e2dba5d15ce497a3d2a447ddb0939f6c72dd22",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/7e245e18fcbd27c6c31177e2/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-B-C2-L1_P48-train-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+      "pool_id": "sha256:6c2e519f7e0492b3c1b33a5853916d4decaaee53945471103ff0783065baa806",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "dd6f4f16f1cbac2d87bbc94b262226812eaae03c5a8c0316d1ceefceede50987",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/7fb8476c60142a1a270d4502/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-B-C1-L1_P24-held-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:b5db3014609bbf3c1870df34c9560eddd660a6b34fbe8042a3788d94eb4b129f",
+      "pool_id": "sha256:9bd03df77c40fd5ea29ef665976edb69b7ff9aeed7c41fea9c8002bfde4834b9",
+      "eligible_cards": 2,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "5175e27046f85eeaa5940769bed86c538c0bd9bfc8fa002d53a4a480bdd2ed8f",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/86817d403feab1fa643488f3/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-B-C3-L1_P48-train-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+      "pool_id": "sha256:6c2e519f7e0492b3c1b33a5853916d4decaaee53945471103ff0783065baa806",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "97eefc3f9f66b95a597d34cba1a851a3a25f301d9bda47a26486ec78dec1e955",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/8bb15d436464f77e616a0c8d/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-C-C2-L1_P49-held-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+      "pool_id": "sha256:751ae7672d105029a8a4e7333dda6001da35e57e17eacfed546fc801fa330317",
+      "eligible_cards": 2,
+      "selected_cards": 2,
+      "local_tokens": 1536,
+      "actual_injection_events": 3,
+      "selected_outcomes": {
+        "success": 2
+      },
+      "receipt_sha256": "9d7ba9e44307df1c8e3b148c318de5b6224f4266837db1f034ed81e71b0f61a1",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/952ef4309c5d49e78386f0a9/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-C-C3-L1_P23-train-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+      "pool_id": "sha256:8fce8d8700928aeb5ac5f00bb045bac5ec62ef6c515f08518936c15449c53e21",
+      "eligible_cards": 1,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "95fc14338b5b51b31be07cfa234edac5cabc51d2d737ad9a731445c47746031c",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/998cdc345d9f4df7cb1033c5/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-A-C1-L1_P24-held-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:408e9600f59556eba3c81cd92f3c348571e1eb2236922d8b8337017cee2dc320",
+      "pool_id": "sha256:ee44a41a94f5934093bfe638808b4dcf4c1f7567bb1afb78ca7356b954c63a80",
+      "eligible_cards": 2,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "1d1cd30c6cc9011de27489a783b9a636a52db9845f98962bea59b5e2fe54afb1",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/9a2d8df7431bf8afb074d33a/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-A-C3-L1_P49-held-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+      "pool_id": "sha256:baba1d317854623c9a38354706ee20448c8c9ddb66283ddcc04167cb4bc142a9",
+      "eligible_cards": 2,
+      "selected_cards": 2,
+      "local_tokens": 1536,
+      "actual_injection_events": 1,
+      "selected_outcomes": {
+        "success": 2
+      },
+      "receipt_sha256": "0540fc1dce1f1a494cda754a72fc35db4ef10fe7035cf372d55a80eb12697060",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/9bfe071d7273758ea2134284/paired-receipt.json",
+      "same_cards_as_c2": false
+    },
+    {
+      "run_id": "matrix-v1-C-C1-L1_P47-train-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:e4eae984334afabba4e99317df01888e77adc8f2a678d8e941d4876ebe50c49a",
+      "pool_id": "sha256:c24173043e292d1f522631992521ea5ac5d133ad5fe1d2348c77c8b85f5ef094",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "afb786b5695b9d5668713011c42c31bbe23c7747532b0125648624e4bc7a5ab5",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/9e0229c742bade94e205442e/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-B-C1-L1_P48-train-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:e4eae984334afabba4e99317df01888e77adc8f2a678d8e941d4876ebe50c49a",
+      "pool_id": "sha256:112b1daab04def1d79ce2210eaaf1156011ef352c9ce926686b00f177fd7f063",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "2f355f6d383b06da0588af192c5626abe889a46bf779779acb1e48023cc1e2dc",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/a27ba73636e52857ed8991eb/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-A-C2-L1_P49-held-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+      "pool_id": "sha256:baba1d317854623c9a38354706ee20448c8c9ddb66283ddcc04167cb4bc142a9",
+      "eligible_cards": 2,
+      "selected_cards": 2,
+      "local_tokens": 1536,
+      "actual_injection_events": 3,
+      "selected_outcomes": {
+        "success": 2
+      },
+      "receipt_sha256": "c215db9f73f837695e1bba2390b93cc48d75d42e696ae1f964b7b3c2e4e0dc2d",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/ae462c3b896a4fdca7a9534e/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-A-C2-L1_P23-train-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:cc19d293317335e299d3b92be5baeb09cadce7db7e1a9f689cbea5a2c3054805",
+      "pool_id": "sha256:8a243c29fdfab0aa2eb663ccd64868f91d7568bf2d4dd2bceee772ba8b33d26f",
+      "eligible_cards": 2,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "046e1e5c39a812ac7536475ababee365bfa0aa48b2f969c5f6e1d5fe9a5ebd5a",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/ae8154bac202bfbbaf1d6bc9/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-A-C1-L1_P47-train-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:e4eae984334afabba4e99317df01888e77adc8f2a678d8e941d4876ebe50c49a",
+      "pool_id": "sha256:c24173043e292d1f522631992521ea5ac5d133ad5fe1d2348c77c8b85f5ef094",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "4d3964ccf452f70ff87c56b9a301206bbd82b22fbd8f68f0cfb7ed77a22dcb4a",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/b2315ce72f529c530b5a84b7/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-A-C2-L1_P25-train-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+      "pool_id": "sha256:de818264865f60079e1fc135aef5e447552af763bcaed904fb185cf1a9c62db7",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "eefc61add05f5d19485b6ecb259d9b4c63738d47b9613579319fe15559df259f",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/bf60e6960aa8c077805ec547/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-B-C3-L1_P25-train-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+      "pool_id": "sha256:a564292074b72c1599d57123af2bec61ea824fc4b0cfd4fd712cd7f116a5d92d",
+      "eligible_cards": 2,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "255bbd4903a9b179018aa27f2aee0b9c310bba2e3e37abdf041b0c8e8a5ec3b7",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/c1a5242ea196326000db90bf/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-B-C2-L1_P49-held-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+      "pool_id": "sha256:b88645b5f88af6f044d8edd14de7a1fed9e3605c13fb082ac1fff8147ef4697c",
+      "eligible_cards": 2,
+      "selected_cards": 2,
+      "local_tokens": 1536,
+      "actual_injection_events": 3,
+      "selected_outcomes": {
+        "success": 2
+      },
+      "receipt_sha256": "7013c7d8ba692cab83e57ffd64c8fc5144c29d92aae1feb6ec52e62b34496ed6",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/c4c98d2c4c5089a38c40da2f/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-A-C2-L1_P48-train-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:96f7100ebdf52fa1ae9153fb1473a37658588fda9208bfffb7d51d15c4769ff7",
+      "pool_id": "sha256:0740e033a8f581033bfbdc396b31bcd9c6a912a852aaf3910c7c73dae4ae30a6",
+      "eligible_cards": 1,
+      "selected_cards": 1,
+      "local_tokens": 1536,
+      "actual_injection_events": 3,
+      "selected_outcomes": {
+        "success": 1
+      },
+      "receipt_sha256": "404d54ccb3488066134d2b1e28acdc4621a1fc03933ef685ffaaa1e8ece02427",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/cc1f9b632fecb3d3705c6ae3/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-A-C1-L1_P25-train-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:e4eae984334afabba4e99317df01888e77adc8f2a678d8e941d4876ebe50c49a",
+      "pool_id": "sha256:aefc1c419d0695dbe7cbfba2baca3873902b6ba39b6a2b7da4e7ff398d8f79d9",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "8c59a9182aa735680267ea3ab36234a9cdbe8eac2d7a2183458cbb4da09e1965",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/ce89c0ac81fdbbe9c6b84b25/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-B-C1-L1_P49-held-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:b5db3014609bbf3c1870df34c9560eddd660a6b34fbe8042a3788d94eb4b129f",
+      "pool_id": "sha256:33c1c300ae0f56ca05776fdb9560ecb3cdbcbf1f6b335c936758dcca88ea7812",
+      "eligible_cards": 2,
+      "selected_cards": 2,
+      "local_tokens": 1536,
+      "actual_injection_events": 1,
+      "selected_outcomes": {
+        "success": 2
+      },
+      "receipt_sha256": "91b937960ebf9dafbed65a5d0ff560f3ef78b18105038c9359243a1e9dd3c27a",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/d59272287f093d79bed550e5/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-C-C1-L1_P25-train-k3",
+      "condition": "C1",
+      "snapshot_id": "sha256:d1182770802736d94a2385c07844a6f027c019c1f3b14fb356d9723a62c936b8",
+      "pool_id": "sha256:be0914a37d0496126e4c1481914330d88f856448b1bbc8b4a0c40d68c6d83231",
+      "eligible_cards": 1,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "f9a8f1a772939b797718bd39bd04fdc322fec308c4cc95feae13c6adf18c72b5",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/d99f9b02052d02c68aab48a7/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-C-C2-L1_P48-train-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+      "pool_id": "sha256:484fc1cd53b57c0b0965a6a68cd5f7ced703cd227b2aa5a24b92b7357ec0fd4e",
+      "eligible_cards": 1,
+      "selected_cards": 1,
+      "local_tokens": 1536,
+      "actual_injection_events": 3,
+      "selected_outcomes": {
+        "success": 1
+      },
+      "receipt_sha256": "711350e700d79964dbd80ab54a496ad379462e335597bb625490d1b078e4e56c",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/da0a49402cae4bc04228aac6/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-B-C3-L1_P47-train-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:bc7e1f54fe3b00f3eee240637663da61e9a4005772cda409c80b19e3c4241c16",
+      "pool_id": "sha256:682d9c8e677a261815917b06167682fe28ac528b1f5faa8c1c7f1db7ee77699e",
+      "eligible_cards": 1,
+      "selected_cards": 1,
+      "local_tokens": 1536,
+      "actual_injection_events": 3,
+      "selected_outcomes": {
+        "success": 1
+      },
+      "receipt_sha256": "ac797a0c4e0aac2cf9e03a059dcd687c3143e131811b5fe586c36e51bc4425d7",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/da10e72bd4421fb50c39f036/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-C-C3-L1_P25-train-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+      "pool_id": "sha256:8075959b1365df1054c603661d1ae32e5d3f5e2534c158254ac74483b110c4bb",
+      "eligible_cards": 1,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "198a930e0a5bcda7ff39f6a2309fe443670b0c79b54f839c317334a60d41d537",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/e1d3b583b2751a4c3b58f58b/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-A-C3-L1_P25-train-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+      "pool_id": "sha256:de818264865f60079e1fc135aef5e447552af763bcaed904fb185cf1a9c62db7",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "4d6ad88ba444faf999506726c6157f0ad37d05470ea5e9a4d7442ffdc7d72c63",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/f2925a432a80e61e7962e8e7/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-C-C2-L1_P23-train-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:a4298bd626e38a7c891969108a6297242abf4ed63e6c62ab6ca8b458ce540f7a",
+      "pool_id": "sha256:8fce8d8700928aeb5ac5f00bb045bac5ec62ef6c515f08518936c15449c53e21",
+      "eligible_cards": 1,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "f6aa3cde6504dd9b358d26f3b85dd55be24ccc39f09574316099b98742852c41",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/f50bd4cf9574508c999b16a6/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-A-C3-L1_P47-train-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:6712d2c2d5ad6948f412d6a93b0632a59e51e68ee60dc3ab66f2a090a5ed8be6",
+      "pool_id": "sha256:4fc5a27c065dced33519284e5c0fb26eba9de2dc8bbfb847b56942430f8164ee",
+      "eligible_cards": 0,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "2179f5da2db50f3de06b8249dfa74fce1e975cf6f2945dab39d8f5061081f805",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/f53b8c4784dce9748b94e720/paired-receipt.json",
+      "same_cards_as_c2": true
+    },
+    {
+      "run_id": "matrix-v1-B-C2-L1_P25-train-k3",
+      "condition": "C2",
+      "snapshot_id": "sha256:f39fecbf85ea9dcf1ec52766fd45339285418e4a4f6bc927b37c3a0a629cedc7",
+      "pool_id": "sha256:a564292074b72c1599d57123af2bec61ea824fc4b0cfd4fd712cd7f116a5d92d",
+      "eligible_cards": 2,
+      "selected_cards": 0,
+      "local_tokens": 0,
+      "actual_injection_events": 0,
+      "selected_outcomes": {},
+      "receipt_sha256": "f21f74e54b671f9e5a1fb3016ec524d206345a7aaf71b7a9320bcc560f1283ca",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/f92c47a4655a363d7a586a2b/paired-receipt.json"
+    },
+    {
+      "run_id": "matrix-v1-C-C3-L1_P49-held-k3",
+      "condition": "C3",
+      "snapshot_id": "sha256:5a9bb8902bfb5949310d92190404cda1f518874870acbf8ba85b346607933fbe",
+      "pool_id": "sha256:751ae7672d105029a8a4e7333dda6001da35e57e17eacfed546fc801fa330317",
+      "eligible_cards": 2,
+      "selected_cards": 2,
+      "local_tokens": 1536,
+      "actual_injection_events": 1,
+      "selected_outcomes": {
+        "success": 2
+      },
+      "receipt_sha256": "b5bf5b69d2af5f32cd28b003ca0e93622e212ed16d499ee03210de6f01778d24",
+      "receipt": "/data/weiruiyang2024/yjx_kernel/runs/integration/f94419459a06c72761a9d5ea/paired-receipt.json",
+      "same_cards_as_c2": true
+    }
+  ],
+  "nonempty_injections": 18,
+  "failure_card_injections": 0
+}

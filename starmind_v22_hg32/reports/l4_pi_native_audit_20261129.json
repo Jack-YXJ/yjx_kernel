@@ -1,0 +1,53 @@
+{
+  "timestamp": "2026-11-29 11:38:27 +0800",
+  "session": "g2_l4_97512",
+  "gpu": "L4",
+  "results": {
+    "L1_P48": {
+      "gpu_name": "NVIDIA L4",
+      "compute_capability": "8.9",
+      "torch_version": "2.14.1+cu130",
+      "cuda_version": "13.0",
+      "triton_version": "3.8.0",
+      "task_id": "L1_P48",
+      "all_pass": true,
+      "cases_passed": 9,
+      "cases_total": 9,
+      "candidate_ms": 33.635839,
+      "reference_ms": 39.277056,
+      "speedup_eager": 1.167714,
+      "roofline_gpu": "L4",
+      "roofline_bound": "MEM",
+      "roofline_ms": 28.633,
+      "cand_roofline_pct": 85.13,
+      "ref_roofline_pct": 72.9,
+      "promotions": 1,
+      "tokens": 5682101,
+      "candidate_source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/colab_g2_l4_l1_p48_opencode_go_off/L1_P48/workspace/kernel.py"
+    },
+    "L1_P51": {
+      "gpu_name": "NVIDIA L4",
+      "compute_capability": "8.9",
+      "torch_version": "2.14.1+cu130",
+      "cuda_version": "13.0",
+      "triton_version": "3.8.0",
+      "task_id": "L1_P51",
+      "all_pass": true,
+      "cases_passed": 9,
+      "cases_total": 9,
+      "candidate_ms": 33.636864,
+      "reference_ms": 39.28064,
+      "speedup_eager": 1.167785,
+      "roofline_gpu": "L4",
+      "roofline_bound": "MEM",
+      "roofline_ms": 28.64,
+      "cand_roofline_pct": 85.14,
+      "ref_roofline_pct": 72.91,
+      "promotions": 2,
+      "tokens": 5616832,
+      "candidate_source": "/data/weiruiyang2024/starmind_hardgate_v3_probe/runs/baseline1/colab_g2_l4_l1_p51_opencode_go_off/L1_P51/workspace/kernel.py"
+    }
+  },
+  "balance_after_cu": 181.85,
+  "active_assignments_end": 0
+}

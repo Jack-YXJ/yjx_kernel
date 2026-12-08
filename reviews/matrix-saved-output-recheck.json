@@ -1,0 +1,301 @@
+{
+  "scope": "CPU numerical recheck of existing artifacts only; no new GPU execution, no independent reviewer",
+  "torch_version": "2.9.1+cu128",
+  "tasks": [
+    {
+      "run_id": "matrix-v1-A-C1-L1_P23-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/00dbf673d3866bd975d93999/execution/evaluations/db27f7a8523e4d96bf0c9da9f85a2d2a/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C1-L1_P48-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/0bd78015d5938adfff1672d7/execution/evaluations/5a324c9b30114e12a660c5dc0cfcfefd/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C3-L1_P23-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/0bd94f3621e7bcfb98f3571f/execution/evaluations/59d683fe6ec04a9a85674992e8606111/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-baseline-C0-L1_P48-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/0c7762c5629e4b7b83ff6aa8/execution/evaluations/cadc450b56054742a426da7c2a75fb07/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C3-L1_P48-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/0caa5e253e525f71c88626e9/execution/evaluations/2d3ec9a31985428985a946a6fd0773ea/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-baseline-C0-L1_P47-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/1c6f9caada5827cc454e5508/execution/evaluations/443e611972f64b978d41acd8aaada310/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C2-L1_P47-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/337c3028765b4924383aef68/execution/evaluations/77ea13fb9bfb4b99b8118ff2a48c6a44/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C3-L1_P23-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/3ca5e94709a48ec90e2cef36/execution/evaluations/fa14d2dc8f354789b55fc68d2840e3be/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C2-L1_P23-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/3efe34a2ac99dc72e46fae85/execution/evaluations/5239d0ec6ebc4608bbf6ced7d1a82d94/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C1-L1_P25-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/3f967b36da93fbc90f8cbaef/execution/evaluations/fb61931c058b4dca92fcc96f7bd15687/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C2-L1_P25-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/4d54f36e5cbe03969f0190be/execution/evaluations/8544d43039e646cfaa08d48e0a4bf5bb/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C3-L1_P49-held-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/534847f197c19966906d9775/execution/evaluations/44ccc1366c584c3086ae6178002421f0/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C3-L1_P47-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/58d167c7a0d3f002e6d017d9/execution/evaluations/28b25d52bdd143a99c86339df5f73ba2/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C2-L1_P47-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/5f1720fa0a8b7ed6da8f8aea/execution/evaluations/2af3fa5dcd2a411991f908402dd055e0/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C1-L1_P47-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/616a73145b132caf10d28a96/execution/evaluations/f964c9963c1e49a19214f93bfd5282ad/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-baseline-C0-L1_P24-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/671b1753ba8c4f5c2bf688bc/execution/evaluations/d0f7cc7b10f84053844e56e0e098fab1/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C3-L1_P48-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/72b28a061f70d01336924a10/execution/evaluations/f8b1f613407a4637ad0b3f2fa247878b/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C1-L1_P23-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/74a09fdadf5dc8205237d59e/execution/evaluations/71588d8776e649b6b8fb5a083cae8581/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C2-L1_P47-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/7942b3586240e50203f0b343/execution/evaluations/5da0e4d37fd846148e121c610ce1efdb/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C1-L1_P48-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/79abe67fa88d072f61991783/execution/evaluations/9c943246dba348ea8148df11a1ffdff9/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C1-L1_P23-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/7e245e18fcbd27c6c31177e2/execution/evaluations/92eddc388a334b49a0045cf3327ce70e/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C2-L1_P48-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/7fb8476c60142a1a270d4502/execution/evaluations/a2a4af1db5bd4aec8dbb7247ece62cb8/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C3-L1_P48-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/8bb15d436464f77e616a0c8d/execution/evaluations/f5fa24544470433d8bdffa0ad3d8f5af/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C2-L1_P49-held-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/952ef4309c5d49e78386f0a9/execution/evaluations/fca475bcc24f45b59cad040560f08cad/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C3-L1_P23-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/998cdc345d9f4df7cb1033c5/execution/evaluations/7b537292da9741aea309ffe22cbd2fec/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C1-L1_P24-held-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/9a2d8df7431bf8afb074d33a/execution/evaluations/0f189bb90f6c46c39a61baa96436c59e/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C3-L1_P49-held-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/9bfe071d7273758ea2134284/execution/evaluations/1ca21380503a4aee90cd08b9b4f98ca3/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C1-L1_P47-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/9e0229c742bade94e205442e/execution/evaluations/cb49714dbbaa414f93b86c1c9cd052f5/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C1-L1_P48-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/a27ba73636e52857ed8991eb/execution/evaluations/c2920321071544f88725631d3fe83a14/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C2-L1_P49-held-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/ae462c3b896a4fdca7a9534e/execution/evaluations/68dcf9858a624dafa5c94877ff8af9fb/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C2-L1_P23-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/ae8154bac202bfbbaf1d6bc9/execution/evaluations/e3be9b6ad114408b921cf7c6fa7c92c2/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-baseline-C0-L1_P49-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/aeb4806ff970704572dc98af/execution/evaluations/4ad82428facd4dad8925aaa9501b3b27/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C1-L1_P47-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/b2315ce72f529c530b5a84b7/execution/evaluations/b52090db52da4d6cbc6675055be36405/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-baseline-C0-L1_P25-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/bccd14f55f0d935e695941b3/execution/evaluations/580234644f964da5bf00f7c75e46614d/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C2-L1_P25-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/bf60e6960aa8c077805ec547/execution/evaluations/e136a298bf694778b3964e751f5ce067/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C3-L1_P25-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/c1a5242ea196326000db90bf/execution/evaluations/300c66dc5af8460e8e3ea436f86109b6/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C2-L1_P49-held-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/c4c98d2c4c5089a38c40da2f/execution/evaluations/2455d315ea7b4bdba504fefcaa37972a/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-baseline-C0-L1_P23-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/c96d239b8d556eb2983744af/execution/evaluations/0884fd49c40c4ef89fedacd3da087ede/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C2-L1_P48-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/cc1f9b632fecb3d3705c6ae3/execution/evaluations/b7e3e45a37a242ed8bdf612870b01e07/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C1-L1_P25-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/ce89c0ac81fdbbe9c6b84b25/execution/evaluations/d50497b90636430283f59320f57428a1/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C1-L1_P25-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/d99f9b02052d02c68aab48a7/execution/evaluations/02b230f7cbde485080b60ca6c642bfc8/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C2-L1_P48-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/da0a49402cae4bc04228aac6/execution/evaluations/9423b01ae80f4162a704967932f5f340/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C3-L1_P47-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/da10e72bd4421fb50c39f036/execution/evaluations/4d8715fde6da46758afab27aa58eca07/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C3-L1_P25-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/e1d3b583b2751a4c3b58f58b/execution/evaluations/34ed9244bbb742438936dcfe1149026a/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C3-L1_P25-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/f2925a432a80e61e7962e8e7/execution/evaluations/49e822e1f91d480e823315a5d531bfd1/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C2-L1_P23-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/f50bd4cf9574508c999b16a6/execution/evaluations/4f46cceaa9b3465e9d640494740d9ef0/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-A-C3-L1_P47-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/f53b8c4784dce9748b94e720/execution/evaluations/43404a923b9c4c88ac2e6ef01392bb8e/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-B-C2-L1_P25-train-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/f92c47a4655a363d7a586a2b/execution/evaluations/5c81172d5a354bf1a5dd3f9ab6ccce9a/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    },
+    {
+      "run_id": "matrix-v1-C-C3-L1_P49-held-k3",
+      "checked_pairs": 40,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/f94419459a06c72761a9d5ea/execution/evaluations/21cc41f809764e5b80a76e6ab7da566c/harness.json",
+      "status": "saved_outputs_numerically_equal"
+    }
+  ],
+  "errors": []
+}

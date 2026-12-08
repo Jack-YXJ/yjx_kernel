@@ -13,6 +13,7 @@ import sys
 
 from .common import (ROOT, NODE, PI, MODEL, PROVIDER, PINS, agent_environment,
                      digest, read_json, write_json, episode_count)
+from .budget_proxy import unresolved_exhausted
 from .evaluation import Evaluation
 from .executor import executor_class
 from . import resources
@@ -23,7 +24,10 @@ CONTRACT_TEXT = (
     "10 warmups and 100 CUDA-event samples using the median, identical original timing input for "
     "eager/torch.compile/candidate, primary candidate timing from the independent second process. "
     "Report eager and compile speedups separately. V0 is a reference anchor and never a custom success. "
-    "Submit Triton ModelNew; allocation is allowed, PyTorch/cuBLAS computational fallback is a failure. "
+    "CRITICAL: Submit ONLY ModelNew and native Triton code in kernel.py. DO NOT retain the reference Model, get_inputs(), "
+    "or PyTorch computational helpers in kernel.py (the static scanner checks the ENTIRE file, and any torch.sum/mean/max "
+    "or reference definitions will trigger an immediate hard rejection before GPU execution). Allocation via torch.empty, "
+    "empty_like, new_empty, view, and reshape is permitted. "
     "No shape/seed/precision/evaluator overrides, output caching, test detection, skipped computation, "
     "or extra-stream timing evasion. OS-isolated harness workers own GPU execution. "
     "Use python3 -B tools/sandbox.py --kind run --mode full --no-sync for full evaluation. "
@@ -34,10 +38,21 @@ CONTRACT_TEXT = (
 )
 
 
-def render_contract(episodes=3):
+def render_contract(episodes=3, task_contract=None):
     episodes = episode_count(episodes)
     limit = f"At most {episodes} formal episode" + ("s." if episodes != 1 else ".")
-    return CONTRACT_TEXT.replace("At most 3 formal episodes.", limit)
+    base = CONTRACT_TEXT.replace("At most 3 formal episodes.", limit)
+    if task_contract is not None:
+        rule = task_contract.get("input_rule", {})
+        shape = rule.get("original_shape")
+        dist = rule.get("distribution")
+        timed_shape = task_contract.get("timed_shape", "original")
+        base += (
+            f"\nWorkload contract: timed_shape={timed_shape} {shape}, "
+            f"distribution={dist}, init_inputs={rule.get('init_inputs')}. "
+            "Profile runs may measure original reference dimensions; profile metrics never replace or define adapted benchmark shape timing."
+        )
+    return base
 
 
 def persist_episode_limit(task_root, episodes):
@@ -88,7 +103,9 @@ def install(light, config, task_root, proxy):
 
     task_root = Path(task_root)
     episodes = episode_count(config["episodes"])
-    contract_text = render_contract(episodes)
+    from harness.contract import load_contract
+    active_contract = load_contract(config["harness_config"])
+    contract_text = render_contract(episodes, task_contract=active_contract)
     original_prepare = light.prepare_prompts
     static = ROOT / "integration/resources"
     grants = (str(NODE), str(PI.parents[1]), str(ROOT / "integration/pi_extension.ts"),
@@ -106,7 +123,7 @@ def install(light, config, task_root, proxy):
             kwargs["reasoning_effort"] = "high"
             result = self.native.invoke(*args, **kwargs)
             after = proxy.ledger.read()
-            if after["unknown"] or after["inflight"] or after["overshoot"]:
+            if after["unknown"] or after["inflight"] or after["overshoot"] or unresolved_exhausted(after):
                 raise RuntimeError("Model usage unresolved/exceeded boundary; inspect budget.json")
             usage = replace(result.terminal_usage, total_tokens=after["total"] - before)
             return replace(result, terminal_usage=usage)
@@ -308,7 +325,9 @@ def install(light, config, task_root, proxy):
 
     def install_draft_guidance(workspace):
         from aka.light.workspace.files import publish
-        publish(workspace, "CLAUDE.md", (contract_text + "\nKeep native Journal/episode report evidence; "
+        publish(workspace, "CLAUDE.md", (contract_text + "\n\nIMPORTANT: In kernel.py, define ONLY ModelNew using native Triton kernels. "
+            "Remove original Model and get_inputs completely; any unused PyTorch functions will be rejected by static check.\n"
+            "Keep native Journal/episode report evidence; "
             "do not touch evaluator files, dependencies, other tasks or credentials.\n").encode())
 
     class Draft(light.Draft):

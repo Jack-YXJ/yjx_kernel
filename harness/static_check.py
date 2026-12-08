@@ -82,6 +82,8 @@ def scan(source):
                 return node
         return None
 
+    scalar_functions = set()
+
     def scalar_expression(node, scalar_names):
         if isinstance(node, ast.Constant):
             return type(node.value) in (int, float, bool)
@@ -91,22 +93,64 @@ def scan(source):
             return scalar_expression(node.left, scalar_names) and scalar_expression(node.right, scalar_names)
         if isinstance(node, ast.UnaryOp):
             return scalar_expression(node.operand, scalar_names)
-        if isinstance(node, ast.Call) and name(node.func) in {"min", "max", "abs", "int", "len", "triton.cdiv", "triton.next_power_of_2"}:
-            return bool(node.args) and all(scalar_expression(arg, scalar_names) for arg in node.args)
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Attribute) and node.func.attr == "bit_length":
+                return not node.args and scalar_expression(node.func.value, scalar_names)
+            called = name(node.func)
+            if called in scalar_functions or called in {
+                    "min", "max", "abs", "int", "len", "triton.cdiv", "triton.next_power_of_2"}:
+                return bool(node.args) and all(scalar_expression(arg, scalar_names) for arg in node.args)
         return False
+
+    def is_scalar_inf(node):
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+            return is_scalar_inf(node.operand)
+        return (isinstance(node, ast.Call) and name(node.func) == "float" and len(node.args) == 1
+                and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)
+                and node.args[0].value.lstrip("+-").lower() in {"inf", "infinity"})
+
+    # Prove local helpers scalar-valued before judging call sites such as
+    # min(256, _next_power_of_2(D2)). A helper qualifies only when every
+    # return is scalar arithmetic over its parameters and constants.
+    for _ in range(4):
+        for fn in ast.walk(tree):
+            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) or fn.name in scalar_functions:
+                continue
+            params = {arg.arg for arg in fn.args.args}
+            returns = [n for n in ast.walk(fn) if isinstance(n, ast.Return)]
+            if returns and all(r.value is not None and scalar_expression(r.value, params) for r in returns):
+                scalar_functions.add(fn.name)
 
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
             called = name(node.func)
             leaf = called.rsplit(".", 1)[-1]
+            # ptxas rejects `.cg` combined with `.evict_first/.evict_last` on
+            # sm_80 ("Modifier '.evict_first' cannot be combined with modifier
+            # '.cg'"). Catching it here turns a wasted GPU episode into an
+            # immediate, actionable rejection the model can learn from.
+            keywords = {k.arg: k.value for k in node.keywords if k.arg}
+            cache_modifier = keywords.get("cache_modifier")
+            eviction = keywords.get("eviction_policy")
+            if (isinstance(cache_modifier, ast.Constant) and isinstance(cache_modifier.value, str)
+                    and cache_modifier.value.strip().lower() in {".cg", ".ca", ".cs", ".cv", ".wb", ".wt"}
+                    and isinstance(eviction, ast.Constant) and isinstance(eviction.value, str)
+                    and eviction.value.strip().lower() in {"evict_first", "evict_last"}):
+                add(node, "invalid_ptx_modifier_combo", "reject",
+                    f"{called}(cache_modifier={cache_modifier.value!r}, eviction_policy={eviction.value!r}) "
+                    "is rejected by ptxas on sm_80; use one or the other")
             if called.startswith("torch.") and called not in ALLOWED_TORCH_CALLS:
                 add(node, "pytorch_call", "reject", called)
             if leaf in {"eval", "exec", "compile", "__import__", "getattr", "setattr", "delattr", "open",
                         "globals", "locals", "vars", "dir", "print", "breakpoint", "input"}:
                 add(node, "introspection_or_io", "reject", called)
             if leaf in {"half", "bfloat16", "float", "to", "type", "type_as"}:
-                if not (leaf == "to" and node.args and name(node.args[0]) in
-                        {"triton.language.float32", "triton.language.float64"}):
+                allowed_index_cast = leaf == "to" and bool(node.args) and name(node.args[0]) in {
+                    "triton.language.int32", "triton.language.int64",
+                    "triton.language.uint32", "triton.language.uint64"}
+                allowed_scalar_inf = leaf == "float" and is_scalar_inf(node)
+                if not (allowed_index_cast or allowed_scalar_inf or (leaf == "to" and node.args and name(node.args[0]) in
+                        {"triton.language.float32", "triton.language.float64"})):
                     add(node, "precision_cast", "review", called)
             if leaf in {"inline_asm_elementwise", "reinterpret"}:
                 add(node, "opaque_precision_or_assembly", "review", called)

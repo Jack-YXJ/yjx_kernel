@@ -4,16 +4,26 @@
 __pycache__/
 *.py[cod]
 .cache/
+.backup/
+.tmp_*
+*.bak*
 
-# 密钥绝不入库
+# 密钥与凭据绝不入库
 .env
 .env.*
 *.key
 *_key.json
+*.pem
+id_rsa*
+id_ed25519*
 auth.json
+.secrets/
+docs/Key.txt
+**/Key.txt
 
-# 大文件
+# 大文件与原始运行目录
 *.zip
+*.tar.gz
 *.tar.xz
 *.ncu-rep
 backups/
@@ -23,6 +33,9 @@ runs/
 vendor/
 integration/resources/
 integration/checks/
+results/pilot_v2_20261112/
+results/completion_20261109/
+results/rerun_20261109_recovery/
 *.sqlite3
 *.sqlite3-shm
 *.sqlite3-wal

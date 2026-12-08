@@ -1,0 +1,30 @@
+{
+  "description": "Resume full-v2 Order_A on GPU 2 after A-C2-L1_P36 retry completes (with 7200s per-task timeout)",
+  "jobs": [
+    {
+      "job_id": "full-v2-order-a-resume-gpu2",
+      "module": "integration.run_matrix",
+      "arguments": [
+        "--lane",
+        "A",
+        "--device",
+        "2",
+        "--batch",
+        "full-v2",
+        "--deadline",
+        "2026-11-18T23:59:00+08:00",
+        "--mode",
+        "full",
+        "--episodes",
+        "3",
+        "--top-k",
+        "3",
+        "--token-budget-exp",
+        "1536",
+        "--seed",
+        "42"
+      ],
+      "deadline": "2026-11-18T23:59:00+08:00"
+    }
+  ]
+}

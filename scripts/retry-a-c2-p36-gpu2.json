@@ -1,0 +1,32 @@
+{
+  "description": "Clean retry of full-v2-A-C2-L1_P36-train-k3 on GPU 2 after 3600s timeout reconciliation",
+  "jobs": [
+    {
+      "job_id": "full-v2-a-c2-p36-r2-gpu2",
+      "module": "integration.direct_campaign",
+      "arguments": [
+        "--task",
+        "L1_P36",
+        "--run-id",
+        "full-v2-A-C2-L1_P36-train-k3-r2",
+        "--device",
+        "2",
+        "--condition",
+        "C2",
+        "--order",
+        "Order_A",
+        "--episodes",
+        "3",
+        "--top-k",
+        "3",
+        "--token-budget-exp",
+        "1536",
+        "--seed",
+        "42",
+        "--store-dir",
+        "/data/weiruiyang2024/yjx_kernel/runs/stores/full-v2/Order_A_C2"
+      ],
+      "deadline": "2026-11-18T23:59:00+08:00"
+    }
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "status": "passed_mechanical_checks",
+  "independent_review": false,
+  "scope": "Main-agent deterministic recomputation, no experimental rerun or safety proof",
+  "tasks": [
+    {
+      "task_id": "L1_P47",
+      "result_sha256": "2ca57d3a22b8e46bfc432f9c13a0ff59fa9a384e2deed6093267ed7ade699c8c",
+      "run_directory": "/data/weiruiyang2024/yjx_kernel/runs/integration/931d14292a2460827b188a0c",
+      "status": "completed",
+      "checks": [
+        "evidence_hash",
+        "candidate_source_hash",
+        "18_cases",
+        "distinct_processes",
+        "100_sample_medians"
+      ],
+      "gpu_uuid": "GPU-bc79ed2f-fa43-cb42-54c1-64cb2ca4c837",
+      "latency_ms": {
+        "candidate": 10.512752056121826,
+        "eager": 10.762752056121826,
+        "compile": 64.29081726074219
+      },
+      "speedup": {
+        "eager": 1.0237806426581153,
+        "compile": 6.115507805903603
+      },
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/931d14292a2460827b188a0c/execution/evaluations/4bc7544450084b5e94d5298cf53bad0c/harness.json",
+      "profile_artifacts": [
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/931d14292a2460827b188a0c/execution/profiles/74dc9dc89b39477b984a0823125d1a85/worker/report/profile.json",
+          "sha256": "dd37641b3ee5ac24822c7ee3509349e3b527b2f9397014f8a0f3e3736fedf42b",
+          "size": 11293
+        },
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/931d14292a2460827b188a0c/execution/profiles/74dc9dc89b39477b984a0823125d1a85/worker/report/ncu.ncu-rep",
+          "sha256": "bf207828a8f04dd10df4e49dcb268eb570f08f1aa8ad77d4e624623e0e88ec55",
+          "size": 2645639
+        },
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/931d14292a2460827b188a0c/execution/profiles/74dc9dc89b39477b984a0823125d1a85/worker/report/analysis/metrics.csv",
+          "sha256": "11d5e0309652c4e1e5f8e7ad4415a4d542567d145e98fd9a3efbfab4da554cd8",
+          "size": 129918
+        },
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/931d14292a2460827b188a0c/execution/profiles/74dc9dc89b39477b984a0823125d1a85/worker/report/analysis/metrics_key_run.json",
+          "sha256": "884b7493d21b90483bd692b70402b859de8757ae48576e1f8396057acd6996b8",
+          "size": 110834
+        },
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/931d14292a2460827b188a0c/execution/profiles/74dc9dc89b39477b984a0823125d1a85/worker/report/analysis/metrics_key_run.txt",
+          "sha256": "2ed5fb0713198fcd4f738d68ee2f486cf212014e85ee6e43a62673cb9dbd6fa6",
+          "size": 105703
+        }
+      ]
+    },
+    {
+      "task_id": "L1_P48",
+      "result_sha256": "c04c193ece8aff1e6f53b0b4f280b100a2356c9fd17663fe93ff0de87dbdf828",
+      "run_directory": "/data/weiruiyang2024/yjx_kernel/runs/integration/77c0fd335236df57b386f88d",
+      "status": "completed",
+      "checks": [
+        "evidence_hash",
+        "candidate_source_hash",
+        "18_cases",
+        "distinct_processes",
+        "100_sample_medians"
+      ],
+      "gpu_uuid": "GPU-afb049b5-c629-286e-b2bf-ffb431b50d3a",
+      "latency_ms": {
+        "candidate": 10.714192390441895,
+        "eager": 10.763263702392578,
+        "compile": 65.53907012939453
+      },
+      "speedup": {
+        "eager": 1.0045800290084823,
+        "compile": 6.117033159481229
+      },
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/77c0fd335236df57b386f88d/execution/evaluations/da98de3aa3e14b98a7c540379e0eb391/harness.json",
+      "profile_artifacts": [
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/77c0fd335236df57b386f88d/execution/profiles/df834efcee8a4e2da032087864431d83/worker/report/profile.json",
+          "sha256": "bafa71318a2ffac6db2e5a283359493b6a31c7539d20d1dba3409efef291d733",
+          "size": 11285
+        },
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/77c0fd335236df57b386f88d/execution/profiles/df834efcee8a4e2da032087864431d83/worker/report/ncu.ncu-rep",
+          "sha256": "acc1c2c52518a340c16eea54da56b1cfee3a666d6ecd9333268ade9a0e766ada",
+          "size": 2289229
+        },
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/77c0fd335236df57b386f88d/execution/profiles/df834efcee8a4e2da032087864431d83/worker/report/analysis/metrics.csv",
+          "sha256": "44d7bd5400b38645e93f764df12a7e03f5d6414e5d852c9598c9cd0a4b6adf5a",
+          "size": 130023
+        },
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/77c0fd335236df57b386f88d/execution/profiles/df834efcee8a4e2da032087864431d83/worker/report/analysis/metrics_key_run.json",
+          "sha256": "b345323c602edb4c3a9a9fe472514035f8f2aa91ef1ce0e9e315ed03ae4c7001",
+          "size": 110867
+        },
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/77c0fd335236df57b386f88d/execution/profiles/df834efcee8a4e2da032087864431d83/worker/report/analysis/metrics_key_run.txt",
+          "sha256": "2d8a77813fa0aa917731437437f0bf151be64dc8bb652695570b46ea2b63ff7a",
+          "size": 105736
+        }
+      ]
+    },
+    {
+      "task_id": "L1_P25",
+      "result_sha256": "37e0d1507abf772538b5d6020953f759ff1dd930540f927e60b185309abac085",
+      "run_directory": "/data/weiruiyang2024/yjx_kernel/runs/integration/84e77005486b21bb2e788966",
+      "status": "completed",
+      "checks": [
+        "evidence_hash",
+        "candidate_source_hash",
+        "18_cases",
+        "distinct_processes",
+        "100_sample_medians"
+      ],
+      "gpu_uuid": "GPU-9efc55a7-818a-3544-1f7a-a76450caa643",
+      "latency_ms": {
+        "candidate": 0.15292800217866898,
+        "eager": 0.07884799689054489,
+        "compile": 0.13516800105571747
+      },
+      "speedup": {
+        "eager": 0.5155890076849702,
+        "compile": 0.88386691207669
+      },
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/84e77005486b21bb2e788966/execution/evaluations/14970f105aa34df196a356c73cbe8abd/harness.json",
+      "profile_artifacts": [
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/84e77005486b21bb2e788966/execution/profiles/26bfb121284b4708b0bc04b9ab9838a7/worker/report/profile.json",
+          "sha256": "6d79104c0a3c99b255052a9367d8e011e55dc15bbf12732884643ae465c3e0cb",
+          "size": 5806
+        },
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/84e77005486b21bb2e788966/execution/profiles/26bfb121284b4708b0bc04b9ab9838a7/worker/report/ncu.ncu-rep",
+          "sha256": "6ee3237ae4ec0b34e938e31ae8f1c09c75a9e20e263a8e3c095a6b85fb7b0132",
+          "size": 1172871
+        },
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/84e77005486b21bb2e788966/execution/profiles/26bfb121284b4708b0bc04b9ab9838a7/worker/report/analysis/metrics.csv",
+          "sha256": "60ef2c42387b1d1236881d13d0f5e6baea0c813f764a56eaf23fe4c729539c17",
+          "size": 118623
+        },
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/84e77005486b21bb2e788966/execution/profiles/26bfb121284b4708b0bc04b9ab9838a7/worker/report/analysis/metrics_key_run.json",
+          "sha256": "a480e7c459271e4d0fd33a141b9f05edc10fd4991b104509131b25d1f2069ac2",
+          "size": 110804
+        },
+        {
+          "path": "/data/weiruiyang2024/yjx_kernel/runs/integration/84e77005486b21bb2e788966/execution/profiles/26bfb121284b4708b0bc04b9ab9838a7/worker/report/analysis/metrics_key_run.txt",
+          "sha256": "9fe770cc53001953f32765cf3a3f7879bf33b92ad0b57bbdd497d107ba88ed98",
+          "size": 105673
+        }
+      ]
+    },
+    {
+      "task_id": "L1_P23",
+      "result_sha256": "c5ec6177149cefeb46c1e85f82ce1531d0b0b9612eb89ba63332c015865775c4",
+      "run_directory": "/data/weiruiyang2024/yjx_kernel/runs/integration/d002deb7f28b365de527b145",
+      "status": "completed",
+      "checks": [],
+      "failure": {
+        "episode": 1,
+        "source": "/data/weiruiyang2024/yjx_kernel/runs/integration/d002deb7f28b365de527b145/candidate-1.py",
+        "sha256": "8768d1fd2fa29ce89ab5b8cc5d529ca01c2204eb2c3bc6221311af3919003562",
+        "failure": "RuntimeError",
+        "diagnostic": "Task-accounted static review failed; inspect trusted audit"
+      }
+    }
+  ]
+}

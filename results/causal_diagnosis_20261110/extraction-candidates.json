@@ -1,0 +1,631 @@
+{
+  "scope": "Recorded C2 training harness candidates only; no new experiment.",
+  "by_task": {
+    "L1_P23": {
+      "candidates": 9,
+      "all_required_flags_true": 9,
+      "eager_speedup_min": 0.26461900890234963,
+      "eager_speedup_max": 0.4579925480345199,
+      "above_eager": 0,
+      "eligible_success_cards": 0,
+      "eligible_failure_cards": 0,
+      "harness_statuses": {
+        "passed": 9
+      }
+    },
+    "L1_P25": {
+      "candidates": 9,
+      "all_required_flags_true": 9,
+      "eager_speedup_min": 0.45528453500747684,
+      "eager_speedup_max": 0.5506107037598476,
+      "above_eager": 0,
+      "eligible_success_cards": 0,
+      "eligible_failure_cards": 0,
+      "harness_statuses": {
+        "passed": 9
+      }
+    },
+    "L1_P47": {
+      "candidates": 9,
+      "all_required_flags_true": 9,
+      "eager_speedup_min": 1.000792930275518,
+      "eager_speedup_max": 1.0370623369927452,
+      "above_eager": 9,
+      "eligible_success_cards": 9,
+      "eligible_failure_cards": 0,
+      "harness_statuses": {
+        "passed": 9
+      }
+    },
+    "L1_P48": {
+      "candidates": 9,
+      "all_required_flags_true": 9,
+      "eager_speedup_min": 0.9982404276634043,
+      "eager_speedup_max": 1.035890410745149,
+      "above_eager": 7,
+      "eligible_success_cards": 7,
+      "eligible_failure_cards": 0,
+      "harness_statuses": {
+        "passed": 9
+      }
+    }
+  },
+  "candidates": [
+    {
+      "task": "L1_P47",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P47-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.0064053357126281,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/337c3028765b4924383aef68/execution/evaluations/2685d030dc654a1799eb3b53642eebfe/harness.json"
+    },
+    {
+      "task": "L1_P47",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P47-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.0211155754988948,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/337c3028765b4924383aef68/execution/evaluations/3fb63f504ae94adbaf893b1035d71f5c/harness.json"
+    },
+    {
+      "task": "L1_P47",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P47-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.0258682421027467,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/337c3028765b4924383aef68/execution/evaluations/77ea13fb9bfb4b99b8118ff2a48c6a44/harness.json"
+    },
+    {
+      "task": "L1_P23",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P23-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.437646179051075,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/3efe34a2ac99dc72e46fae85/execution/evaluations/5239d0ec6ebc4608bbf6ced7d1a82d94/harness.json"
+    },
+    {
+      "task": "L1_P23",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P23-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.33249024734193633,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/3efe34a2ac99dc72e46fae85/execution/evaluations/a3bbe0a8c9f9439ebd9f4fdb63cbf731/harness.json"
+    },
+    {
+      "task": "L1_P23",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P23-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.360189559731802,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/3efe34a2ac99dc72e46fae85/execution/evaluations/f96859c69faf4f069c0c990eefb1e5af/harness.json"
+    },
+    {
+      "task": "L1_P25",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P25-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.5053840444891582,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/4d54f36e5cbe03969f0190be/execution/evaluations/8544d43039e646cfaa08d48e0a4bf5bb/harness.json"
+    },
+    {
+      "task": "L1_P25",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P25-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.47000475121074153,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/4d54f36e5cbe03969f0190be/execution/evaluations/9d368545806a49d0bdba68fd0ef392bf/harness.json"
+    },
+    {
+      "task": "L1_P25",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P25-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.4795898066734286,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/4d54f36e5cbe03969f0190be/execution/evaluations/ba4adfb0fc0b47e0bfa7d5a059b588ef/harness.json"
+    },
+    {
+      "task": "L1_P47",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P47-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.0187770600555113,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/5f1720fa0a8b7ed6da8f8aea/execution/evaluations/26e96487eade441d82bb48a807efad8b/harness.json"
+    },
+    {
+      "task": "L1_P47",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P47-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.0249303098082023,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/5f1720fa0a8b7ed6da8f8aea/execution/evaluations/2af3fa5dcd2a411991f908402dd055e0/harness.json"
+    },
+    {
+      "task": "L1_P47",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P47-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.010347873290051,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/5f1720fa0a8b7ed6da8f8aea/execution/evaluations/5aa6bf557d574002b18d468693f822a7/harness.json"
+    },
+    {
+      "task": "L1_P47",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P47-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.0331664002477292,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/7942b3586240e50203f0b343/execution/evaluations/1800c5c2f560480db09fecdf28e611c8/harness.json"
+    },
+    {
+      "task": "L1_P47",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P47-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.0370623369927452,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/7942b3586240e50203f0b343/execution/evaluations/5da0e4d37fd846148e121c610ce1efdb/harness.json"
+    },
+    {
+      "task": "L1_P47",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P47-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.000792930275518,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/7942b3586240e50203f0b343/execution/evaluations/81acf1df4367458faf70f369e2fb7ed6/harness.json"
+    },
+    {
+      "task": "L1_P48",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P48-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.9982404276634043,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/7fb8476c60142a1a270d4502/execution/evaluations/4bc5fce2d9cd4744ac97db0892141ff2/harness.json"
+    },
+    {
+      "task": "L1_P48",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P48-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.035890410745149,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/7fb8476c60142a1a270d4502/execution/evaluations/a2a4af1db5bd4aec8dbb7247ece62cb8/harness.json"
+    },
+    {
+      "task": "L1_P48",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P48-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.0225363861823475,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/7fb8476c60142a1a270d4502/execution/evaluations/ed8a9fb6d71b43468e5dd0110d7a3002/harness.json"
+    },
+    {
+      "task": "L1_P23",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P23-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.3988519721376083,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/ae8154bac202bfbbaf1d6bc9/execution/evaluations/45e8780c50364d59af01d5be62a48e7e/harness.json"
+    },
+    {
+      "task": "L1_P23",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P23-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.4554306985464435,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/ae8154bac202bfbbaf1d6bc9/execution/evaluations/e3be9b6ad114408b921cf7c6fa7c92c2/harness.json"
+    },
+    {
+      "task": "L1_P23",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P23-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.3351708749403925,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/ae8154bac202bfbbaf1d6bc9/execution/evaluations/f1ea4fc567fd4b8596373919e880642e/harness.json"
+    },
+    {
+      "task": "L1_P25",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P25-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.45528453500747684,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/bf60e6960aa8c077805ec547/execution/evaluations/1194c7fa198a459e811db627a93f3287/harness.json"
+    },
+    {
+      "task": "L1_P25",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P25-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.4580037530020245,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/bf60e6960aa8c077805ec547/execution/evaluations/7c4b4882d3c24b1ea3ce90e65df8cde9/harness.json"
+    },
+    {
+      "task": "L1_P25",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P25-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.4755572888605239,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/bf60e6960aa8c077805ec547/execution/evaluations/e136a298bf694778b3964e751f5ce067/harness.json"
+    },
+    {
+      "task": "L1_P48",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P48-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.9993226543714778,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/cc1f9b632fecb3d3705c6ae3/execution/evaluations/2ca5983be8bc4ccda7f954cc448b8d7f/harness.json"
+    },
+    {
+      "task": "L1_P48",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P48-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.0028567378621966,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/cc1f9b632fecb3d3705c6ae3/execution/evaluations/47564cd9b3fe41d2a4714b3eba6d2efd/harness.json"
+    },
+    {
+      "task": "L1_P48",
+      "order": "Order_A",
+      "run_id": "matrix-v1-A-C2-L1_P48-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.023179271851514,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/cc1f9b632fecb3d3705c6ae3/execution/evaluations/b7e3e45a37a242ed8bdf612870b01e07/harness.json"
+    },
+    {
+      "task": "L1_P48",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P48-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.015147353560343,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/da0a49402cae4bc04228aac6/execution/evaluations/653ef68083a54d34977c084378d9eb45/harness.json"
+    },
+    {
+      "task": "L1_P48",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P48-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.0257930703050708,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/da0a49402cae4bc04228aac6/execution/evaluations/9423b01ae80f4162a704967932f5f340/harness.json"
+    },
+    {
+      "task": "L1_P48",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P48-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 1.0257190698363206,
+      "eligible_success_card": true,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/da0a49402cae4bc04228aac6/execution/evaluations/f4a3261cd08743a586c9f481b755d8ef/harness.json"
+    },
+    {
+      "task": "L1_P23",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P23-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.4451766295140612,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/f50bd4cf9574508c999b16a6/execution/evaluations/1f8d4968e85048769cb5595dd15870a9/harness.json"
+    },
+    {
+      "task": "L1_P23",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P23-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.4579925480345199,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/f50bd4cf9574508c999b16a6/execution/evaluations/4f46cceaa9b3465e9d640494740d9ef0/harness.json"
+    },
+    {
+      "task": "L1_P23",
+      "order": "Order_C",
+      "run_id": "matrix-v1-C-C2-L1_P23-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.26461900890234963,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/f50bd4cf9574508c999b16a6/execution/evaluations/982d8e99a80344ad9c8262739a238423/harness.json"
+    },
+    {
+      "task": "L1_P25",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P25-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.4966874849495238,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/f92c47a4655a363d7a586a2b/execution/evaluations/33a0d10f91f44987b6ad388c5e623662/harness.json"
+    },
+    {
+      "task": "L1_P25",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P25-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.5492412328235313,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/f92c47a4655a363d7a586a2b/execution/evaluations/4dd3d5a925ee44e99fa20e4e2d63dd18/harness.json"
+    },
+    {
+      "task": "L1_P25",
+      "order": "Order_B",
+      "run_id": "matrix-v1-B-C2-L1_P25-train-k3",
+      "harness_status": "passed",
+      "flags": {
+        "correct": true,
+        "all_pass": true,
+        "eligible_for_success": true,
+        "fresh_process_verified": true
+      },
+      "speedup_eager": 0.5506107037598476,
+      "eligible_success_card": false,
+      "eligible_failure_card": false,
+      "evidence": "/data/weiruiyang2024/yjx_kernel/runs/integration/f92c47a4655a363d7a586a2b/execution/evaluations/5c81172d5a354bf1a5dd3f9ab6ccce9a/harness.json"
+    }
+  ]
+}

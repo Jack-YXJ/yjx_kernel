@@ -70,6 +70,34 @@ class ModelNew(nn.Module):
         self.assertTrue(findings)
         self.assertTrue(all(item["severity"] == "review" for item in findings))
 
+    def test_native_index_widening_and_scalar_inf_are_allowed(self):
+        source = '''import triton.language as tl
+def indices(x):
+    return x.to(tl.int64)
+def mask():
+    return -float("inf")
+'''
+        self.assertEqual(scan(source), [])
+
+    def test_scalar_helper_is_proven_before_minmax(self):
+        source = '''def _next_power_of_2(n: int) -> int:
+    if n <= 1:
+        return 1
+    return 1 << (n - 1).bit_length()
+def width(n: int):
+    return min(256, _next_power_of_2(n))
+'''
+        self.assertEqual(scan(source), [])
+        unresolved = scan("def width(n):\n return min(256, helper(n))")
+        self.assertTrue(unresolved)
+        self.assertTrue(all(item["severity"] == "review" for item in unresolved))
+
+    def test_precision_casts_still_require_review(self):
+        findings = scan("import triton.language as tl\ndef cast(x):\n return x.to(tl.float16)")
+        self.assertIn("precision_cast", {item["code"] for item in findings})
+        findings = scan("def cast(x):\n return x.half()")
+        self.assertIn("precision_cast", {item["code"] for item in findings})
+
 
 if __name__ == "__main__":
     unittest.main()

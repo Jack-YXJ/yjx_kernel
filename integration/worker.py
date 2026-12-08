@@ -31,7 +31,9 @@ def main():
     write_json(directory / "adapted.json", result)
     print("[test_kernel] RESULT_JSON=" + json.dumps(result, allow_nan=False))
     anchor_ok = result["kind"] == "reference-anchor" and result["correct"] and result["reference_valid"]
-    raise SystemExit(0 if result["all_pass"] or anchor_ok else 1)
+    speed = (result.get("speedup") or {}).get("eager")
+    performance_ok = type(speed) in (int, float) and speed > 1.0
+    raise SystemExit(0 if anchor_ok or ((result["all_pass"] or result.get("inner_pass")) and performance_ok) else 1)
 
 
 if __name__ == "__main__":

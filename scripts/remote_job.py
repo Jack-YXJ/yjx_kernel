@@ -73,7 +73,7 @@ def launch(payload):
     elif environment_keys != {'YJX_BRIDGE_KEY'} or len(payload['environment']['YJX_BRIDGE_KEY']) < 24:
         raise ValueError('Expected the ephemeral bridge key only')
     deadline = datetime.datetime.fromisoformat(job['deadline'])
-    if deadline.utcoffset() is None or deadline > datetime.datetime(2026, 11, 11, 23, 59, tzinfo=PERTH):
+    if deadline.utcoffset() is None or deadline > datetime.datetime(2026, 11, 18, 23, 59, tzinfo=PERTH):
         raise ValueError('Deadline exceeds the project deadline')
     if deadline <= datetime.datetime.now(PERTH):
         raise ValueError('Job deadline has already passed')

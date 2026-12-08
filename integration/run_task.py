@@ -11,7 +11,7 @@ import shutil
 import subprocess
 import sys
 
-from .common import (ROOT, PYTHON, NODE, PI, MODEL, bootstrap, confined,
+from .common import (EPISODE_CHOICES, ROOT, PYTHON, NODE, PI, MODEL, bootstrap, confined,
                      digest, read_json, runtime_environment, write_json, episode_count)
 
 
@@ -84,14 +84,14 @@ def get_problem(identifier):
     if len(files) != 1:
         raise RuntimeError("Missing/ambiguous pinned reference file: " + identifier)
     problem = task(files[0].relative_to(ROOT / "vendor/KernelBench").as_posix())
-    from harness.contract import load_contract
-    expected = load_contract()["input_rule"]["references"].get(problem["reference_sha256"])
-    if expected != identifier:
-        raise RuntimeError("Reference does not match source-bound harness rule")
+    from harness.task_registry import build_contract
+    task_contract = build_contract(identifier)
+    if task_contract["input_rule"]["references"].get(problem["reference_sha256"]) != identifier:
+        raise RuntimeError("Reference does not match registry-bound harness rule")
     return problem
 
 
-def task_configuration(task_id, metadata, *, episodes=3):
+def task_configuration(task_id, metadata, *, episodes=3, contract_path=None):
     from .profiling import NCU
     return {"task_id": task_id, "token_budget": 512000, "episodes": episode_count(episodes), "seed": 42,
             "precision": "float32", "warmup": 10, "correctness_trials": 5, "timing_trials": 100,
@@ -100,18 +100,29 @@ def task_configuration(task_id, metadata, *, episodes=3):
             "runtime_static_review": {"enabled": True, "model": MODEL, "reasoning_effort": "high",
                 "budget": "shared_task_BudgetProxy", "scope": "static_ambiguities_only",
                 "cache": "this_task_source_reference_contract", "final_verifier_replaced": False},
-            "harness_config": str(ROOT / "harness/contract.json"), "metadata": metadata}
+            "harness_config": str(contract_path) if contract_path else str(ROOT / "harness/contract.json"), "metadata": metadata}
 
 
 def main():
+    from harness.task_registry import list_registered_tasks
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--task", choices=("L1_P47", "L1_P48", "L1_P49"))
+    parser.add_argument("--task", choices=tuple(list_registered_tasks()))
     parser.add_argument("--run-id")
     parser.add_argument("--device", type=int, default=0)
     parser.add_argument("--condition", choices=("C0", "C1", "C2", "C3"), default="C0")
     parser.add_argument("--order", default="pilot")
-    parser.add_argument("--episodes", type=int, choices=(1, 3), default=3,
-                        help="Formal episode limit; default 3, initial cost pilot explicitly uses 1")
+    parser.add_argument("--episodes", type=int, choices=EPISODE_CHOICES, default=3,
+                        help="Formal episode limit; default 3, cost pilot explicitly uses 1")
+    parser.add_argument("--store-dir", type=Path, default=None,
+                        help="Directory storing experience library state and snapshots")
+    parser.add_argument("--freeze-store", action="store_true",
+                        help="Held-out evaluation mode: store remains frozen and rejects writes")
+    parser.add_argument("--top-k", type=int, default=3,
+                        help="Maximum number of experience cards to inject")
+    parser.add_argument("--token-budget-exp", type=int, default=1536,
+                        help="Token budget for fixed-length experience injection")
+    parser.add_argument("--paired-c2-receipt", type=Path, default=None,
+                        help="Path to C2 raw retrieval audit receipt for C3 pairing")
     parser.add_argument("--check", action="store_true", help="CPU-only dependency/interface/resource checks")
     args = parser.parse_args()
     # The trusted proxy alone retains the upstream key in memory. Atrex/Pi
@@ -124,8 +135,10 @@ def main():
         return 2 if checks["problems"] else 0
     if not args.task or not args.run_id or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,95}", args.run_id):
         parser.error("--task and a simple --run-id are required")
-    if args.condition != "C0":
-        raise RuntimeError("Experience adapter not connected; refusing to mislabel C1/C2/C3 as C0")
+    if args.condition in ("C1", "C2", "C3") and not args.store_dir:
+        raise ValueError(f"--store-dir is required when running under condition {args.condition}")
+    if args.condition == "C3" and not args.paired_c2_receipt:
+        raise ValueError("--paired-c2-receipt is required when running under condition C3")
     if args.device < 0 or checks["problems"]:
         raise RuntimeError("Preflight blocked: " + json.dumps(checks["problems"]))
     if not bridge_key or len(bridge_key) < 24:
@@ -145,7 +158,11 @@ def main():
                 "condition": args.condition, "task_id": args.task, "order": args.order, "run_id": args.run_id,
                 "resource_limits": {"episodes": args.episodes, "token_boundary": 512000},
                 "budget_stratum": f"episodes-{args.episodes}_tokens-512000"}
-    config = task_configuration(args.task, metadata, episodes=args.episodes)
+    from harness.task_registry import build_contract
+    task_contract = build_contract(args.task, "final")
+    contract_file = task_root / "contract.json"
+    write_json(contract_file, task_contract)
+    config = task_configuration(args.task, metadata, episodes=args.episodes, contract_path=contract_file)
     write_json(task_root / "preflight.json", checks)
     write_json(task_root / "manifest.json", {"metadata": metadata, "configuration": config,
         "command": [sys.executable, "-B", "-m", "integration.run_task", *sys.argv[1:]],
@@ -154,10 +171,30 @@ def main():
         "initial_source": "mechanical reference plus ModelNew alias; no pilot candidate",
         "baseline_flow": "baseline.light.build / ManagedCampaign / PiAdapter / Executor"})
     from .adapters import render_contract, install
+    from .experience import prepare_task_experience, extract_and_store_experience
+
+    injection = prepare_task_experience(
+        condition=args.condition,
+        task_id=args.task,
+        order=args.order,
+        store_dir=args.store_dir,
+        task_root=task_root,
+        top_k=args.top_k,
+        token_budget_exp=args.token_budget_exp,
+        freeze_store=args.freeze_store,
+        paired_c2_receipt=args.paired_c2_receipt,
+    )
+
     # Common prompt contains no experiment transport labels, task ID, or run ID.
     environment_file = task_root / "environment.md"
-    environment_file.write_text("Target: NVIDIA A30, sm_80; Python 3.12, PyTorch 2.9.1, Triton 3.5.1.\n"
-        + render_contract(args.episodes) + "\nModel and reasoning are fixed across conditions.\n", encoding="utf-8")
+    base_env_text = (
+        "Target: NVIDIA A30, sm_80; Python 3.12, PyTorch 2.9.1, Triton 3.5.1.\n"
+        + render_contract(args.episodes, task_contract=task_contract)
+        + "\nModel and reasoning are fixed across conditions.\n"
+    )
+    if injection is not None and injection.text:
+        base_env_text += "\n" + injection.text + "\n"
+    environment_file.write_text(base_env_text, encoding="utf-8")
     # This query selects an actual physical identity; the Executor checks occupancy again.
     gpu_line = subprocess.check_output(["nvidia-smi", "-i", str(args.device),
         "--query-gpu=index,uuid,name,memory.total,memory.used,utilization.gpu,driver_version",
@@ -170,24 +207,37 @@ def main():
     gpu = dict(gpu_binding(gpu_line, args.device, xml), name=fields[2], driver_version=fields[6],
                identity_xml_sha256=digest(xml.encode()))
     write_json(task_root / "gpu.json", gpu)
-    from .budget_proxy import BudgetProxy, Ledger
+    from .budget_proxy import BudgetProxy, Ledger, unresolved_exhausted
     ledger = Ledger(task_root / "budget.json")
     campaign = agent = None
     result = {"task_id": args.task, "status": "failed", "run_directory": str(task_root),
               "episode_limit": args.episodes, "budget_stratum": metadata["budget_stratum"]}
     try:
         with BudgetProxy(ledger, bridge_key) as proxy:
+            proxy.injection = injection
             light = install(light, config, task_root, proxy)
             campaign, agent = light.build(problem, config, task_root, gpu, environment_file)
             try:
                 reason = campaign.run()  # the ONLY optimization loop; entirely native Atrex
                 budget = ledger.read()
-                if budget["unknown"] or budget["inflight"] or budget["overshoot"]:
+                if budget["unknown"] or budget["inflight"] or budget["overshoot"] or unresolved_exhausted(budget):
                     raise RuntimeError("Campaign stopped with unresolved/exceeded usage; no completion claim")
                 state = read_json(task_root / "workspace/.atrex_long_horizon/state.json")
                 result.update(status="completed", stop_reason=reason, budget=budget,
                               episodes=state["episodes"], promotions=state["accepted"],
                               attempts=state["attempts"], review_status="pending_independent_verification")
+                if args.store_dir:
+                    from harness.task_registry import get_task_definition
+                    new_cards = extract_and_store_experience(
+                        task_id=args.task,
+                        family=get_task_definition(args.task)["family"],
+                        task_root=task_root,
+                        store_dir=args.store_dir,
+                        freeze_store=args.freeze_store,
+                        condition=args.condition,
+                        injection=injection,
+                    )
+                    result["extracted_experience_cards"] = [c["record_id"] for c in new_cards]
             finally:
                 try:
                     if campaign is not None:

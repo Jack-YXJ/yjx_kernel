@@ -1,0 +1,13 @@
+{
+  "kind": "historical_candidate_for_recheck_only",
+  "source_candidate": "/data/weiruiyang2024/starmind/runs/continual20_route_20261014_a1/jobs/L1_P25-default-r1/trace/isolation/evaluations/c4acb91f0961492c8207c6872de6d19e/task/kernel.py",
+  "source_result": "/data/weiruiyang2024/starmind/runs/continual20_route_20261014_a1/jobs/L1_P25-default-r1/trace/isolation/evaluations/c4acb91f0961492c8207c6872de6d19e/result.json",
+  "source_candidate_sha256": "70b85d494c1479d8aa31bc0ccbc8687df94007cc211d97c5957e3ffa95a9d7b3",
+  "selection": "matches the archived final workspace kernel; recheck does not assert supervisor acceptance",
+  "memory_helper_source": "/data/weiruiyang2024/starmind/prev/src/adapters/kernelbench/kb_eval.py",
+  "memory_helper_source_sha256": "7d109e03f07cb45733ec665006fd22efeffdf61d3a608b40e3272570d67cc4d8",
+  "memory_helper_function": "bounded_allclose",
+  "memory_helper_sha256": "d2bdad0fa46c5b49dfba2e0fc4c29607e0ddf3d3f838af5814ef10aa851bfa3d",
+  "correctness_lifecycle_source": "same old adapter: release_iteration_outputs (end-of-trial deletion only)",
+  "scope": "E001 wiring/reproducibility check; not a new independent agent run or experience comparison"
+}

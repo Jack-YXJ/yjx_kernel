@@ -73,6 +73,56 @@ class RuntimeReviewTests(unittest.TestCase):
         self.assertEqual(record["model_call_id"], "offline-fixture")
         self.assertEqual(record["source_sha256"], digest)
 
+    def test_derivable_top_level_decision_and_bare_finding_codes_are_accepted(self):
+        # DeepSeek omits the redundant top-level decision and echoes bare codes.
+        lenient = response()
+        mutate_payload(lenient, lambda payload: payload.pop("decision"))
+        mutate_payload(lenient, lambda payload: [
+            item.update(finding=item["finding"].split(":", 1)[1]) for item in payload["findings"]])
+        result = self.run_review(call_model=Mock(return_value=lenient),
+                                 audit_dir=Path(self.temporary.name) / "lenient")
+        self.assertEqual(result["decision"], "approve")
+        self.assertEqual(result["review"]["approved_findings"], ["1:precision_cast", "2:shape_specialization"])
+
+    def test_bare_code_still_fails_when_it_is_ambiguous(self):
+        ambiguous = copy.deepcopy(FINDINGS)
+        ambiguous[1]["code"] = "precision_cast"
+        lenient = response()
+        mutate_payload(lenient, lambda payload: payload.pop("decision"))
+        mutate_payload(lenient, lambda payload: [
+            item.update(finding=item["finding"].split(":", 1)[1]) for item in payload["findings"]])
+        with self.assertRaises(ReviewError):
+            self.run_review(findings=ambiguous, call_model=Mock(return_value=lenient),
+                            audit_dir=Path(self.temporary.name) / "ambiguous")
+
+    def test_literal_newline_inside_rationale_is_recovered_not_dropped(self):
+        """deepseek-flash sometimes emits a raw newline inside a JSON string."""
+        lenient = response()
+        function = lenient["choices"][0]["message"]["tool_calls"][0]["function"]
+        payload = json.loads(function["arguments"])
+        payload["findings"][0]["rationale"] = "uses stride\n_oi inside the index expression"
+        function["arguments"] = json.dumps(payload).replace("\\n", "\n")
+        result = self.run_review(call_model=Mock(return_value=lenient),
+                                 audit_dir=Path(self.temporary.name) / "raw-control")
+        self.assertEqual(result["decision"], "approve")
+        self.assertIn("stride\n_oi", result["review"]["rationale"])
+
+    def test_truncated_arguments_are_still_rejected(self):
+        """Recovering control characters must not turn truncation into approval."""
+        truncated = response()
+        function = truncated["choices"][0]["message"]["tool_calls"][0]["function"]
+        function["arguments"] = function["arguments"][:-40]
+        with self.assertRaises(ReviewError):
+            self.run_review(call_model=Mock(return_value=truncated),
+                            audit_dir=Path(self.temporary.name) / "truncated")
+
+    def test_explicit_conflicting_top_level_decision_still_fails(self):
+        conflicting = response(("approve", "approve"))
+        mutate_payload(conflicting, lambda payload: payload.update(decision="reject"))
+        with self.assertRaises(ReviewError):
+            self.run_review(call_model=Mock(return_value=conflicting),
+                            audit_dir=Path(self.temporary.name) / "conflicting")
+
     def test_partial_unknown_missing_usage_wrong_model_and_bad_format_fail(self):
         cases = []
         partial = response()
@@ -175,10 +225,32 @@ class RuntimeReviewTests(unittest.TestCase):
         self.assertEqual(request["tool_choice"]["function"]["name"], "static_review")
         self.assertIn("untrusted", serialized)
 
+    def test_review_uses_the_active_solver_model(self):
+        answer = response()
+        answer["model"] = "deepseek-flash"
+        self.callback.return_value = answer
+        result = self.run_review(model="deepseek-flash")
+        self.assertEqual(self.callback.call_args.args[0]["model"], "deepseek-flash")
+        self.assertEqual(result["model"], "deepseek-flash")
+
+    def test_one_extra_closing_brace_does_not_block_review(self):
+        answer = response()
+        function = answer["choices"][0]["message"]["tool_calls"][0]["function"]
+        function["arguments"] += "}"
+        self.callback.return_value = answer
+        self.assertEqual(self.run_review()["decision"], "approve")
+
     def test_label_in_evidence_fails_before_call(self):
         with self.assertRaises(ReviewError):
             self.run_review(source="# C2 candidate\nx = 1")
         self.callback.assert_not_called()
+
+    def test_lowercase_kernel_variables_are_not_condition_labels(self):
+        # `c0 = pid_c * BLOCK_B` is ordinary kernel arithmetic, not a C0 label.
+        result = self.run_review(
+            source="c0 = pid_c * BLOCK_B\ncols = c0 + tl.arange(0, BLOCK_B)\n",
+            audit_dir=Path(self.temporary.name) / "lowercase")
+        self.assertEqual(result["decision"], "approve")
 
     def test_transport_failure_is_not_retried(self):
         self.callback.side_effect = TimeoutError("fixture")

@@ -1,0 +1,125 @@
+{
+  "protocol_id": "pi-direct-paired-c0-deepseek-v4-priceparity-20261112",
+  "status": "design_spec_requires_adapter_prep_before_launch",
+  "shared_setup": {
+    "engines": ["pi", "direct"],
+    "condition": "C0",
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "thinking": "high",
+    "per_task_token_limit": 4000000,
+    "price_parity_basis": {
+      "gpt_6_1_sol_usd_per_1m": {"uncached_in": 2.0, "cached_in": 0.1, "out": 10.0, "source": "https://developers.openai.com/api/docs/changelog"},
+      "deepseek_flash_peak_usd_per_1m": {"uncached_in": 0.3, "cached_in": 0.006, "out": 1.2, "source": "https://api-docs.deepseek.com/quick_start/pricing/"},
+      "identical_mix_price_ratio": 7.39,
+      "direct_pilot_v2_avg_usd_per_task": 0.2196,
+      "pi_4m_peak_est_usd_at_observed_cache_rate": 0.1888
+    },
+    "max_episodes": 3,
+    "task_timeout_seconds": 2700,
+    "wiki_enabled": false,
+    "cross_task_memory": false,
+    "abba_in_search": false,
+    "ncu_profile_max_per_run": 1,
+    "gpu_policy": "one_idle_A30_24GB_sequential_per_pair_alternate_order",
+    "software_pin": {
+      "python": "3.12.14",
+      "torch": "2.9.1+cu128",
+      "cuda": "12.8",
+      "triton": "3.5.1",
+      "driver": "580.105.08",
+      "pi_package": "@earendil-works/pi-coding-agent@0.85.1",
+      "node": "v22.23.2"
+    }
+  },
+  "eval_contract": {
+    "tier": "final",
+    "dtype": "float32",
+    "distribution": "torch.rand_cuda_uniform_0_1",
+    "atol": 0.0001,
+    "rtol": 0.0001,
+    "finite_only": true,
+    "random_trials": 5,
+    "boundary_trials": 4,
+    "fresh_candidate_processes": 2,
+    "score_process": "candidate_1",
+    "warmup": 10,
+    "measure": 100,
+    "statistic": "median",
+    "l2_flush_bytes": 268435456,
+    "baselines": ["eager", "torch_compile_inductor_fullgraph"],
+    "allow_tf32": false,
+    "large_output_rule": "full_elementwise_required_no_compact_digest",
+    "post_selection_final_eval": true
+  },
+  "tasks": {
+    "L1_P47": {
+      "family": "Reduction",
+      "reference": "level1/47_Sum_reduction_over_a_dimension.py",
+      "reference_sha256": "537d2ff381740bdb54b5208f82187564f6733a30df918edbbf7a49d64bef17ab",
+      "original_shape": [128, 4096, 4095],
+      "init_inputs": [1],
+      "boundary_shapes": [[1, 1, 1], [2, 1, 33], [2, 33, 31], [2, 257, 33]]
+    },
+    "L1_P36": {
+      "family": "Norm",
+      "reference": "level1/36_RMSNorm_.py",
+      "reference_sha256": "8f6ee1b9ee212f3cee1069eff2b7935482713c99596b1024801868065e5a2b1d",
+      "original_shape": [112, 64, 512, 512],
+      "init_inputs": [64],
+      "boundary_shapes": [[1, 2, 3, 5], [2, 4, 17, 33], [2, 8, 33, 65], [3, 16, 31, 37]]
+    },
+    "L1_P89": {
+      "family": "Scan",
+      "reference": "level1/89_cumsum.py",
+      "reference_sha256": "24eea19436dc41aa36ae3364b422d784c4f20175903f894e06beeb9cff15c02d",
+      "original_shape": [32768, 32768],
+      "init_inputs": [1],
+      "boundary_shapes": [[1, 1], [2, 33], [4, 257], [7, 1023]]
+    }
+  },
+  "stages": {
+    "smoke": {
+      "pairs": [
+        {"task": "L1_P47", "search_seed": 42, "final_seed": 1042, "order": ["pi", "direct"]}
+      ],
+      "total_runs": 2,
+      "max_admission_tokens": 8000000,
+      "credit_check_gate": "Record actual DeepSeek Credits deducted before starting formal stage."
+    },
+    "formal_core": {
+      "pairs": [
+        {"task": "L1_P47", "search_seed": 42, "final_seed": 1042, "order": ["pi", "direct"]},
+        {"task": "L1_P36", "search_seed": 42, "final_seed": 1042, "order": ["direct", "pi"]},
+        {"task": "L1_P89", "search_seed": 42, "final_seed": 1042, "order": ["pi", "direct"]}
+      ],
+      "total_runs": 6,
+      "max_admission_tokens": 24000000
+    },
+    "formal_optional_second_seed": {
+      "condition": "Run only if remaining Credits after smoke comfortably cover 12 formal runs.",
+      "pairs": [
+        {"task": "L1_P47", "search_seed": 43, "final_seed": 1043, "order": ["direct", "pi"]},
+        {"task": "L1_P36", "search_seed": 43, "final_seed": 1043, "order": ["pi", "direct"]},
+        {"task": "L1_P89", "search_seed": 43, "final_seed": 1043, "order": ["direct", "pi"]}
+      ],
+      "total_runs": 6,
+      "max_admission_tokens": 24000000
+    }
+  },
+  "prep_gates": [
+    "full_elementwise_check_for_large_outputs_pass_signflip_test",
+    "bind_ncu_profile_by_candidate_sha256",
+    "pi_budget_aware_early_handoff_within_4m_same_reserve_rule",
+    "disable_pi_wiki_and_abba_for_c0_pair",
+    "expose_seed_and_post_selection_final_eval_in_both_runners"
+  ],
+  "deliverables": [
+    "frozen_config.json",
+    "source_hashes.json",
+    "per_run_manifest_budget_credits_and_eval_logs",
+    "comparison.csv",
+    "report.md",
+    "SHA256SUMS"
+  ]
+}

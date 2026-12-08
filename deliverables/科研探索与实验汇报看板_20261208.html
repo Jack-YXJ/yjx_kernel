@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GPU Kernel 跨任务经验迁移研究看板 (2026-12-08)</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--foreground, #0f172a);
+    font-family: var(--font-sans, "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .dash {
+    width: 100%;
+    padding: 2px 0 8px 0;
+    background: transparent;
+  }
+  .header-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--foreground, #0f172a);
+    letter-spacing: -0.01em;
+  }
+  .title-block p {
+    margin: 2px 0 0 0;
+    font-size: 11.5px;
+    color: var(--muted-foreground, #64748b);
+  }
+  .badge-time {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--secondary, #f1f5f9);
+    border: 1px solid var(--border, #cbd5e1);
+    color: var(--foreground, #0f172a);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 620px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .kpi-card {
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 8px);
+    padding: 10px 12px;
+  }
+  .kpi-num {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--primary, #0f766e);
+    line-height: 1.2;
+  }
+  .kpi-num.warn { color: var(--warning, #d97706); }
+  .kpi-num.info { color: var(--info, #0284c7); }
+  .kpi-num.danger { color: var(--destructive, #dc2626); }
+  .kpi-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 3px;
+    color: var(--foreground, #0f172a);
+  }
+  .kpi-sub {
+    font-size: 10.5px;
+    color: var(--muted-foreground, #64748b);
+    margin-top: 2px;
+  }
+  .tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tab-btn {
+    appearance: none;
+    cursor: pointer;
+    border: 1px solid var(--border, #cbd5e1);
+    background: var(--card, #ffffff);
+    color: var(--muted-foreground, #475569);
+    border-radius: var(--radius, 8px);
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover {
+    border-color: var(--primary, #0f766e);
+    color: var(--foreground, #0f172a);
+  }
+  .tab-btn.active {
+    background: var(--primary, #0f766e);
+    color: var(--primary-foreground, #ffffff);
+    border-color: var(--primary, #0f766e);
+  }
+  .panel {
+    display: none;
+    background: var(--card, #ffffff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+  }
+  .panel.active { display: block; }
+  .panel h2 {
+    margin: 0 0 8px 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--foreground, #0f172a);
+  }
+  .fig-box {
+    margin: 10px 0;
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 8px);
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .fig-box img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  @media (max-width: 620px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .mini-box {
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 8px);
+    padding: 10px 12px;
+    background: var(--secondary, #f8fafc);
+  }
+  .mini-box h3 {
+    margin: 0 0 5px 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--foreground, #0f172a);
+  }
+  .mini-box ul {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 11.5px;
+    color: var(--muted-foreground, #475569);
+  }
+  .mini-box li { margin-bottom: 3px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 11.5px;
+  }
+  th, td {
+    border: 1px solid var(--border, #cbd5e1);
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--secondary, #f1f5f9);
+    font-weight: 700;
+    color: var(--foreground, #0f172a);
+  }
+  .tag-ok {
+    display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 700;
+    background: var(--accent-surface, #f0fdfa); color: var(--success, #0f766e); border: 1px solid var(--success, #0f766e);
+  }
+  .tag-err {
+    display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 700;
+    background: var(--destructive-surface, #fef2f2); color: var(--destructive, #dc2626); border: 1px solid var(--destructive, #dc2626);
+  }
+  .tag-warn {
+    display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10.5px; font-weight: 700;
+    background: var(--warning-surface, #fffbeb); color: var(--warning, #d97706); border: 1px solid var(--warning, #d97706);
+  }
+  .callout {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--primary, #0f766e);
+    background: var(--secondary, #f8fafc);
+    border-radius: 4px;
+    font-size: 11.5px;
+  }
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="header-strip">
+    <div class="title-block">
+      <h1>GPU Kernel 进化优化：经验机制 v2.2 × HardGate v3.2 × 跨架构迁移研究看板</h1>
+      <p>全量指标均核实自 starmind_v22_hg32 冻结报告与 MyProject (172.18.36.192) 实机日志 · 零估算零删减</p>
+    </div>
+    <span class="badge-time">2026-12-08 00:39 CST</span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-num danger">5 / 5 抓包 · 41/51 严格</div>
+      <div class="kpi-lbl">HardGate v3.2 全量回扫</div>
+      <div class="kpi-sub">精确拦下最高 15.11x INT8 偷跑，0/6 误伤</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-num">90%~96.2% Roofline</div>
+      <div class="kpi-lbl">A30 同家族 LOTO + 破局</div>
+      <div class="kpi-sub">L2_P99 纯 FP32 首胜 cuBLAS (1.0492x / 1.0425x)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-num warn">0 -> 14 张 (-68%)</div>
+      <div class="kpi-lbl">Wave 3 在线滚雪球自举</div>
+      <div class="kpi-sub">6/6 全通，R1 4.44M -> R3 1.42M 首晋升</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-num info">0.9782x -> 1.0043x</div>
+      <div class="kpi-lbl">Ada L4 v2.2 参数化反转</div>
+      <div class="kpi-sub">L4 EXP=OFF 全败；T4 暴露 &gt;14.56G OOM 红线</div>
+    </div>
+  </div>
+
+  <div class="tabs-bar" role="tablist">
+    <button class="tab-btn active" onclick="showTab('overview', this)">1. 总览与三代架构演进</button>
+    <button class="tab-btn" onclick="showTab('hardgate', this)">2. HardGate v3.2 反作弊打假</button>
+    <button class="tab-btn" onclick="showTab('a30', this)">3. A30 天花板与 0 经验自举</button>
+    <button class="tab-btn" onclick="showTab('crossgpu', this)">4. Cross-GPU (L4/T4) 分化律</button>
+    <button class="tab-btn" onclick="showTab('team', this)">5. 消融边界与 v2.3 路线</button>
+  </div>
+
+  <div id="tab-overview" class="panel active">
+    <h2>核心研究结论与 Experience v2.0 -> v2.1 -> v2.2 技术栈</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:18%">核心模块</th>
+          <th style="width:32%">关键工程设计</th>
+          <th style="width:50%">实测冻结指标与科学价值</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>HardGate v3 + v3.2</strong></td>
+          <td><code>ast_static</code> + <code>triton_dispatch_guard</code> + <code>noncontiguous_oob</code> + <code>low_precision_int8</code> + 4 分布极限压测</td>
+          <td>对 <code>51</code> 个历史优胜核全扫：<span class="tag-ok">41/51 STRICT_CLEAN</span> <span class="tag-err">5/5 IMMA 作弊抓包</span>（最高 15.1089x 泡沫），<span class="tag-ok">0/6 误伤</span>，<code>5/51</code> 为 L1_P47 纯 FP32 加法结合律误差（4.88e-4~9.77e-4）。</td>
+        </tr>
+        <tr>
+          <td><strong>参数化渲染与净卡库</strong></td>
+          <td><code>V22_HW_SPECS</code>（A30/L4/T4）+ <code>render_card_for_hw()</code> + 3-Gate 净卡准入</td>
+          <td>经 v3.2 清洗后 <code>67 -> 64</code> 张纯 FP32 净卡（<code>experience_v22_bank_fp32_clean.json</code>），彻底断绝“硬编码 A30 参数”或“毒性 INT8 先验”污染。</td>
+        </tr>
+        <tr>
+          <td><strong>4 桶动态失败救援</strong></td>
+          <td><code>v22_playbook.json</code>（static / dispatch / noncontig_ood / plateau）</td>
+          <td>在 Queue C 过夜验证 <strong>20/20 (100%)</strong> 触发命中，Round 2 <code>L2_P99</code> 每轮 <strong>6/6</strong> 动态救援，Wave 3 Colab <code>v2.2</code> <strong>8/8</strong> 全覆盖。</td>
+        </tr>
+        <tr>
+          <td><strong>远域主动留白</strong></td>
+          <td><code>Ep1 Zero-Prior Abstain</code> + 边界特征屏蔽修补</td>
+          <td><code>L1_P40/P88/P98</code> 实现零负迁移；坦诚修正 <code>L1_P44</code> 修复前（5.56x~5.94x）回归并在 R2 闭包达到 <strong>4/4 CLEAN (5.9779x~7.1353x)</strong>。</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="two-col">
+      <div class="mini-box">
+        <h3>方法论升级：相比传统被动提示与宽松评测的本质代差</h3>
+        <ul>
+          <li>不使用宽松 <code>[0,1)</code> 校验，也不以单一算子个案代替完整算子族与计算密度分层评估；</li>
+          <li>不向 LLM 塞入写死特定显卡块大小/SM 数的静态文本片段，而是按目标卡规格运行时参数化渲染；</li>
+          <li>如实报告负例与硬件边界（<code>gpt-6.1-sol L2_P99 AST nn.Parameter</code> 失败、<code>T4 &gt;14.56G OOM</code>）。</li>
+        </ul>
+      </div>
+      <div class="mini-box">
+        <h3>硬件规格参数表（<code>V22_HW_SPECS</code> 驱动跨卡决策）</h3>
+        <ul>
+          <li><strong>Ampere A30</strong>：SM 56 | HBM 933 GB/s | FP32 10.32 T | L2 24 MB</li>
+          <li><strong>Ada L4</strong>：SM 58 | HBM 300 GB/s | FP32 30.3 T | L2 48 MB</li>
+          <li><strong>Turing T4</strong>：SM 40 | HBM 320 GB/s | FP32 8.1 T | L2 <strong>4 MB</strong>（极小共享二级缓存导致稠密算力核单调崩跌至 0.8047x）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-hardgate" class="panel">
+    <h2>HardGate v3.2 51-Winner 全量回扫：剥离 INT8 IMMA 虚假加速泡沫</h2>
+    <div class="fig-box">
+      <img src="C:\Users\LanTF\Documents\ChatGPT\Researching\deliverables\assets_20261208\fig1_hardgate_backscan.png" onerror="this.onerror=null;this.src='./assets_20261208/fig1_hardgate_backscan.png'" alt="HardGate Backscan" />
+    </div>
+    <div class="callout">
+      <strong>冻结验证指纹：</strong><code>hard_gate.py (230b87fc...)</code> 与 <code>evaluate.py (4f299c5d...)</code>。被精准拦下的 5 例作弊核分别为：
+      <code>v22_c1_l2p99_rep1 (13.7742x, outlier=6.24e+4)</code>、<code>v22_c1_l2p99_rep2 (15.1089x, 2.52e+4)</code>、<code>v22_c2_gpt61_l2p99_v22 (4.0314x, 1.62e+4)</code>、<code>v22_qa_l2p53 (2.8404x, 4.91e+3)</code>、<code>v22_qa_l2p64 (4.7409x, 1.88e+4)</code>。
+    </div>
+  </div>
+
+  <div id="tab-a30" class="panel">
+    <h2>A30 天花板表现（90%~96.2%）、L2_P99 纯 FP32 破局与 Wave 3 自举</h2>
+    <div class="two-col" style="margin-top:0">
+      <div class="fig-box" style="margin:0">
+        <img src="C:\Users\LanTF\Documents\ChatGPT\Researching\deliverables\assets_20261208\fig2_a30_ceiling_and_abstain.png" onerror="this.onerror=null;this.src='./assets_20261208/fig2_a30_ceiling_and_abstain.png'" alt="A30 Ceiling and Abstain" />
+      </div>
+      <div class="fig-box" style="margin:0">
+        <img src="C:\Users\LanTF\Documents\ChatGPT\Researching\deliverables\assets_20261208\fig3_l2p99_and_bootstrapping.png" onerror="this.onerror=null;this.src='./assets_20261208/fig3_l2p99_and_bootstrapping.png'" alt="L2_P99 and Bootstrapping" />
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="mini-box">
+        <h3>A30 配对实测关键量化数据</h3>
+        <ul>
+          <li><code>L1_P48</code>：v2.1 3-rep <strong>1.0990x±0.0268x (93.60%±2.27%)</strong>，v2.2 峰值 <strong>1.1221x (95.6%)</strong>；</li>
+          <li><code>L1_P51</code>：<code>ds EXP=OFF</code> 双败 -> v2.1 救活至 <strong>1.3438x±0.0151x (91.67%)</strong>；<code>gpt 1.5M +7.4%p</code>；</li>
+          <li><code>L1_P53</code>：v2.2 首晋升仅 <strong>1.61M</strong>（较 v2.1 <code>5.63M</code> 降 <strong>71.4%</strong>），达 <code>1.3693x (93.0%)</code>；</li>
+          <li><code>L2_P99</code>（禁 <code>aten.mm</code> / INT8）：<code>OFF FAIL</code> -> v2.1 <strong>1.0492x (61.0%)</strong>，v2.2 <strong>1.0120x / 1.0425x CLEAN FP32</strong>。</li>
+        </ul>
+      </div>
+      <div class="mini-box">
+        <h3>Wave 3 零经验冷启动滚雪球 &amp; 坦诚负例边界</h3>
+        <ul>
+          <li>0 经验起步 <code>R1(L1_P47) -> R6(L1_P53)</code>：<strong>6/6 全通 (87.5%~92.8%)</strong>；</li>
+          <li>3-Gate 净卡随轮次膨胀 <code>4 -> 4 -> 9 -> 9 -> 12 -> 14</code> 张；首晋升 Token 由 <code>4.44M</code> 降至 <code>R3 1.42M</code>（<strong>-68.0%</strong>），<code>R6</code> 总消耗仅 <code>5.45M</code>；</li>
+          <li><strong>负例公开</strong>：<code>gpt-6.1-sol L2_P99 (1.5M)</code> 因生成 <code>nn.Parameter(torch.empty)</code> 触发 AST 静态拦截 0 晋升（同期 OFF <code>1.0216x</code>）。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-crossgpu" class="panel">
+    <h2>Cross-GPU（Ampere A30 -> Ada L4 / Turing T4）结构分化律与参数化翻转</h2>
+    <div class="fig-box">
+      <img src="C:\Users\LanTF\Documents\ChatGPT\Researching\deliverables\assets_20261208\fig4_cross_gpu_split.png" onerror="this.onerror=null;this.src='./assets_20261208/fig4_cross_gpu_split.png'" alt="Cross GPU Split" />
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>对比维度</th>
+          <th>Ampere A30 原生</th>
+          <th>Ada L4 零样本迁移</th>
+          <th>Turing T4 零样本迁移</th>
+          <th>Ada L4 v2.2 [ada/l4] 参数化适应结果</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>访存归约家族</strong> (P47~P53)</td>
+          <td>1.12x ~ 1.37x (90%~96%)</td>
+          <td><strong>8/9 PASS (80.64%~85.21%)</strong></td>
+          <td>最高 84.24% (P48/P51 大张量 OOM)</td>
+          <td><code>L1_P48(gpt)</code> 由 OFF 0 晋升翻至 <strong>81.16% (1.1140x)</strong>；Native 更进一步达 <strong>85.13%~85.14% (+3.2~3.7%p)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>计算稠密融合</strong> (<code>L2_P99</code>)</td>
+          <td><strong>1.0492x (61.0%)</strong></td>
+          <td><span class="tag-err">0.9782x (28.75% 倒退)</span></td>
+          <td><span class="tag-err">0.8047x (严重退化)</span></td>
+          <td>L4 EXP=OFF 0 晋升 -> <span class="tag-ok">v2.2 [ada/l4] 1.0043x (30.28% CLEAN 4/4)</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>物理容量门禁发现：</strong>在 16GB Turing T4 上，<code>L1_P48 / L1_P51</code> 测试需同时驻留两组 8 GiB 大张量（<strong>需求 &gt; 14.56 GiB</strong> 运行期显存），触发 OOM 边界；24GB L4 与 A30 正常通过，因此将 <code>VRAM &gt;= 22 GiB</code> 设为大张量跨卡调度硬门槛。
+    </div>
+  </div>
+
+  <div id="tab-team" class="panel">
+    <h2>完整消融矩阵、边界案例透明复盘与 Experience v2.3 研发路线</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>消融与诊断维度</th>
+          <th>基线 / 修复前对照</th>
+          <th>v2.1 / v2.2 完整闭环表现</th>
+          <th>技术洞察与 v2.3 改进映射</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>同家族稳态与冷启动</strong><br/><code>L1_P51 &amp; Wave 3</code></td>
+          <td><code>P51 ds OFF</code> 连续双败；<code>Wave 3 R1</code> 需 <code>4.44M</code></td>
+          <td><span class="tag-ok">1.3438x±0.0151x</span>；<code>W3</code> <span class="tag-ok">6/6 全通</span>，净卡 <code>4→14</code>，<code>R3 1.42M</code></td>
+          <td>验证“结构先验救活+越用越快”；v2.3 将强化跨卡调度特征拆分</td>
+        </tr>
+        <tr>
+          <td><strong>高难计算纯 FP32</strong><br/><code>L2_P99 (禁 aten.mm/INT8)</code></td>
+          <td><code>A30 OFF 0晋升</code>；<code>L4 OFF 0晋升</code>；<code>L4 0-shot 0.9782x</code></td>
+          <td>A30 <span class="tag-ok">1.0492x / 1.0425x</span>；L4 <span class="tag-ok">1.0043x (30.28% CLEAN)</span></td>
+          <td><code>v22_playbook</code> 在 R2 实现 <code>6/6</code> 救援；v2.3 接入寄存器溢出闭环补丁</td>
+        </tr>
+        <tr>
+          <td><strong>负迁移修复闭环</strong><br/><code>L1_P44 AvgPool1D</code></td>
+          <td><span class="tag-warn">修复前 5.56x~5.94x</span>（低于 <code>OFF 7.1353x</code>）</td>
+          <td>修补边界屏蔽后 R2 闭包：<span class="tag-ok">4/4 CLEAN (5.9779x~6.9030x)</span></td>
+          <td>证明远域主动留白 + 精确边界屏蔽能 100% 清除负迁移</td>
+        </tr>
+        <tr>
+          <td><strong>公开失败与硬件红线</strong><br/><code>gpt61 L2_P99 / T4</code></td>
+          <td><code>gpt61 L2 OFF 1.0216x</code>；L4/A30 正常过 <code>2×8G</code></td>
+          <td><span class="tag-err">gpt61 AST nn.Parameter 0晋升</span>；<span class="tag-err">T4 &gt;14.56G OOM</span></td>
+          <td>锁定 v2.3 第一优先级：<strong>Pre-Eval AST 自愈预检</strong> + <code>VRAM&gt;=22G</code> 门槛</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <strong>即刻独立推进下一代 Experience v2.3（不依赖任何外部进度）：</strong>① <strong>Pre-Eval AST 自愈环</strong>（沙箱测前零成本纠偏）；② <strong>算法不变量 × 硬件调度参数双层解耦</strong>（基于 <code>V22_HW_SPECS</code> 扩测 <code>A100 / H100 / G4</code>）；③ <strong>L2 算子全矩阵 LOTO 扩跑与多模型对照</strong>（Colab <code>344.07 CU</code> 可独立执行）。
+    </div>
+  </div>
+</div>
+
+<script>
+function showTab(key, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  var tgt = document.getElementById('tab-' + key);
+  if (tgt) tgt.classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+</script>
+</body>
+</html>

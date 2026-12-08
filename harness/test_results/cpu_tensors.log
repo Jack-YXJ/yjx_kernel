@@ -3,10 +3,11 @@ test_changed_values_same_storage_reject_cached_output (test_torch_cpu.TensorTest
 test_dynamic_fallback_guard_catches_operators_and_aliases (test_torch_cpu.TensorTests.test_dynamic_fallback_guard_catches_operators_and_aliases) ... ok
 test_finite_tolerance_and_missing_element (test_torch_cpu.TensorTests.test_finite_tolerance_and_missing_element) ... ok
 test_integer_comparison_is_exact (test_torch_cpu.TensorTests.test_integer_comparison_is_exact) ... ok
+test_large_output_full_raw_catches_single_element_sign_flip (test_torch_cpu.TensorTests.test_large_output_full_raw_catches_single_element_sign_flip) ... ok
 test_nan_and_both_signs_of_inf_fail_even_when_matching (test_torch_cpu.TensorTests.test_nan_and_both_signs_of_inf_fail_even_when_matching) ... ok
 test_stealth_dtype_downgrade_and_shape_change (test_torch_cpu.TensorTests.test_stealth_dtype_downgrade_and_shape_change) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.007s
+Ran 8 tests in 1.467s
 
 OK

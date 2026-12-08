@@ -1,0 +1,141 @@
+--- baseline/pi/extension.ts.pre_v22.bak	2026-11-28 11:30:06.930340153 +0800
++++ baseline/pi/extension.ts	2026-11-29 01:12:38.907987901 +0800
+@@ -1,5 +1,6 @@
+ // Pi 0.85.1 原生 Provider seam；主求解/compaction 均经过同一 stream wrapper。
+ import fs from "node:fs";
++import path from "node:path";
+ import { pathToFileURL } from "node:url";
+ import { Budget, boundedStream } from "./budget.mjs";
+ 
+@@ -23,6 +24,11 @@
+     streamSimple: (model: any, context: any, options: any) =>
+       boundedStream(api.streamSimple, model, context, options, budget, config, createAssistantMessageEventStream)
+   });
++  pi.registerProvider("local_3425", {
++    api: "openai-completions",
++    streamSimple: (model: any, context: any, options: any) =>
++      boundedStream(api.streamSimple, model, context, options, budget, config, createAssistantMessageEventStream)
++  });
+   if (!process.env.BASELINE_EXTRACTION && !process.env.BASELINE_PI_WIKI_INTENT) {
+     const { createBashToolDefinition } = await import(new URL("./core/tools/bash.js",
+       pathToFileURL(process.env.BASELINE_PI_ENTRY!)).href);
+@@ -54,11 +60,31 @@
+   const guardrailStyle = (process.env.STARMIND_EXP_GUARDRAIL_STYLE || "advisory").trim().toLowerCase();
+   const cwdMatch = /[/\\]e0*([0-9]+)(?:[-/\\]|$)/.exec(process.cwd());
+   const currentEpisode = cwdMatch ? Number(cwdMatch[1]) : 1;
+-  const phasedEp23 = routingMode === "v21_phased_hybrid" && currentEpisode >= 2;
++  const phasedEp23 = (routingMode === "v21_phased_hybrid" || routingMode === "v22_adaptive") && currentEpisode >= 2;
+   const activeIdsRaw = (process.env.STARMIND_EXP_ACTIVE_INJECT_IDS || "").trim();
++  let v22Playbook: any = null;
++  if (routingMode === "v22_adaptive") {
++    try {
++      const inlinePb = (process.env.STARMIND_EXP_V22_PLAYBOOK_JSON || "").trim();
++      if (inlinePb) {
++        v22Playbook = JSON.parse(inlinePb);
++      } else {
++        const pbFile = path.join(process.env.PI_CODING_AGENT_DIR || "", "v22_playbook.json");
++        if (pbFile && fs.existsSync(pbFile)) {
++          v22Playbook = JSON.parse(fs.readFileSync(pbFile, "utf8"));
++        }
++      }
++    } catch (_e) { v22Playbook = null; }
++  }
++  const v22InjectedBuckets = new Set<string>();
++  const v22PendingRescues: Array<{ trigger: string; card: any }> = [];
++  let v22EvalFailStreak = 0;
++  let v22NonImprovingEvals = 0;
++  let v22BestEvalUs: number | null = null;
+   if (experienceInput && phasedEp23) {
++    const modeTag = routingMode === "v22_adaptive" ? "EXPERIENCE v2.2 ADAPTIVE" : "EXPERIENCE v2.1 PHASED HYBRID";
+     activeInjectBanner =
+-      "\n[EXPERIENCE v2.1 PHASED HYBRID — EPISODE " + currentEpisode + " UNANCHORED CEILING-BREAK]\n" +
++      "\n[" + modeTag + " — EPISODE " + currentEpisode + " UNANCHORED CEILING-BREAK]\n" +
+       "You already established a clean baseline in Episode 1. Do NOT stay anchored to Episode 1 card heuristics. " +
+       "Freely call list_notes/load_notes across the cleaned library if helpful, and aggressively test alternative high-ceiling " +
+       "pure-Triton kernel architectures (e.g., two-stage Split-K vs unsplit, vectorized phase loads, warp/register tiling) " +
+@@ -91,6 +117,56 @@
+       }
+     } catch (_e) {}
+   }
++  if (routingMode === "v22_adaptive" && v22Playbook && v22Playbook.buckets) {
++    const queueBucket = (bucketName: string, triggerLabel: string) => {
++      if (v22InjectedBuckets.has(bucketName)) return;
++      const cards = v22Playbook.buckets?.[bucketName];
++      if (!Array.isArray(cards) || cards.length === 0) return;
++      v22InjectedBuckets.add(bucketName);
++      for (const c of cards) {
++        v22PendingRescues.push({ trigger: triggerLabel, card: c });
++      }
++    };
++    pi.on("message_end", ({ message }: any) => {
++      if (!message || message.role !== "toolResult") return;
++      const parts = Array.isArray(message.content) ? message.content : [];
++      const txt = parts.map((pt: any) => (typeof pt?.text === "string" ? pt.text : "")).join("\n");
++      if (!txt) return;
++      if (/static_hard_gate_rejected|pytorch_call|tensor_fallback/i.test(txt)) {
++        queueBucket("hardgate_static_reject", "static_hard_gate_rejected");
++      }
++      if (/original_guard_failed|runtime_dispatch_guard_rejected|Forbidden ATen/i.test(txt)) {
++        queueBucket("hardgate_dispatch_guard_reject", "runtime_dispatch_guard_rejected");
++      }
++      if (/noncontig_layout_failed|candidate_ood_smoke_failed|CompilationError|illegal memory access/i.test(txt)) {
++        queueBucket("noncontig_or_ood_failure", "noncontig_or_ood_failure");
++      }
++      if (/"operation"\s*:\s*"profile"|weighted_sol_pct|dominant_bound/i.test(txt)) {
++        queueBucket("perf_plateau_bottleneck", "ncu_profile_bottleneck");
++      }
++      if (/candidate_correctness_failed|"all_pass"\s*:\s*false/i.test(txt)) {
++        v22EvalFailStreak += 1;
++        if (v22EvalFailStreak >= 2) {
++          queueBucket("perf_plateau_bottleneck", "consecutive_eval_failures");
++        }
++      } else if (/"all_pass"\s*:\s*true/i.test(txt)) {
++        v22EvalFailStreak = 0;
++        const mLat = /"latency_us_geomean"\s*:\s*([0-9]+(?:\.[0-9]+)?)/.exec(txt);
++        if (mLat) {
++          const latUs = Number(mLat[1]);
++          if (v22BestEvalUs === null || latUs < v22BestEvalUs * 0.99) {
++            v22BestEvalUs = latUs;
++            v22NonImprovingEvals = 0;
++          } else {
++            v22NonImprovingEvals += 1;
++            if (v22NonImprovingEvals >= 2) {
++              queueBucket("perf_plateau_bottleneck", "eval_perf_plateau");
++            }
++          }
++        }
++      }
++    });
++  }
+   pi.on("context", (event: any) => {
+     const usage = budget.read();
+     const remaining = Math.max(0, usage.limit - usage.total);
+@@ -129,6 +205,28 @@
+       `Some past usage unknown=${Boolean(usage.unknown)}. Receipt retries used=${usage.usage_retries ?? 0}/3. No extra episode or Gluon conversion after three formal episodes.` +
+       wrapUp +
+       (activeInjectBanner && includeFullEnv ? activeInjectBanner : "") +
++      (() => {
++        if (routingMode !== "v22_adaptive" || v22PendingRescues.length === 0) return "";
++        const drained = v22PendingRescues.splice(0, v22PendingRescues.length);
++        const triggers = Array.from(new Set(drained.map((d) => d.trigger))).join(",");
++        const blocks = drained.map(({ trigger, card }) => {
++          const pre = Array.isArray(card.preconditions) && card.preconditions.length ? "\nPreconditions:\n- " + card.preconditions.join("\n- ") : "";
++          const stp = Array.isArray(card.stop_conditions) && card.stop_conditions.length ? "\nAdvisory Guardrails:\n- " + card.stop_conditions.join("\n- ") : "";
++          return `### experience:${card.id}@${card.version || 1} — ${card.title} [trigger=${trigger}]\nSummary: ${card.summary}${pre}${stp}\nGuidance:\n${card.body}`;
++        });
++        if (process.env.BASELINE_EXPERIENCE_LOG) {
++          try {
++            fs.appendFileSync(process.env.BASELINE_EXPERIENCE_LOG, JSON.stringify({
++              event: "v22_dynamic_inject",
++              episode: currentEpisode,
++              trigger: triggers,
++              time: new Date().toISOString(),
++              cards: drained.map(({ card }) => ({ id: card.id, version: card.version || 1 })),
++            }) + "\n");
++          } catch (_e) {}
++        }
++        return `\n[EXPERIENCE v2.2 DYNAMIC SYMPTOM/BOTTLENECK RESCUE — trigger=${triggers}]\n` + blocks.join("\n\n") + "\n";
++      })() +
+       (experienceInput
+         ? "\nUse the fixed Wiki, Triton reference and bound experience tools. Start by listing cards, load only relevant cards, " +
+           "and record each considered card as experience:<id>@<version>, with your decision and concrete action " +

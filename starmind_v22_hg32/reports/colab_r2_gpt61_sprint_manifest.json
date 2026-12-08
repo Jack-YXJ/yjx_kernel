@@ -1,0 +1,55 @@
+{
+  "mode": "l4_gpt61_sprint",
+  "started_at": "2026-11-29 15:58:41 +0800",
+  "bal_start_cu": 177.33,
+  "session": "r2_l4_39121",
+  "runs": {
+    "l4_pair_p48_v22": {
+      "task_id": "L1_P48",
+      "exp_mode": "on",
+      "hw_scope": "nvidia/ada/l4",
+      "status": "timeout",
+      "rc": 124,
+      "timed_out": true,
+      "elapsed_s": 1802.0,
+      "promotions": null,
+      "tokens": 1327938,
+      "inject_cards": [
+        "multi-row-window-rotation-reduction",
+        "overread-removal-breakeven",
+        "split-and-row-tile-for-strided-column-sum"
+      ],
+      "experience_usage": {
+        "list_notes_calls": 1,
+        "load_notes_calls": 3,
+        "active_inject_calls": 1,
+        "loaded_cards": [
+          "hardgate-ast-compliance@1",
+          "reduce-axis-inside-thread@1",
+          "split-and-row-tile-for-strided-column-sum@1"
+        ],
+        "injected_cards": [
+          "multi-row-window-rotation-reduction@2",
+          "overread-removal-breakeven@2",
+          "split-and-row-tile-for-strided-column-sum@1"
+        ],
+        "v22_dynamic_inject_calls": 1,
+        "v22_dynamic_triggers": [
+          "ncu_profile_bottleneck"
+        ],
+        "v22_dynamic_cards": [
+          "v22-rescue-perf-plateau@1"
+        ]
+      },
+      "finished_at": "2026-11-29 16:29:12 +0800"
+    }
+  },
+  "audits": {},
+  "stopped_cleanly": true,
+  "status": "failed",
+  "error": "Command '['/data/weiruiyang2024/starmind_hardgate_v3_probe/scripts/colab_cli.sh', 'exec', '-s', 'r2_l4_39121', '-f', '/data/weiruiyang2024/starmind_hardgate_v3_probe/audits/experience_v2_20261125/colab_cross_gpu/_r2_bench_r2_l4_39121_L1_P48.py', '--timeout', '240']' timed out after 270.0 seconds",
+  "bal_end_cu": 176.06,
+  "cu_spent_sprint": 1.27,
+  "active_assignments_end": 0,
+  "finished_at": "2026-11-29 16:33:47 +0800"
+}

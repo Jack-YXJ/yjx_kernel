@@ -1,0 +1,8 @@
+{
+  "status": "rejected_unreliable_subagent_audit",
+  "independent_verification_complete": false,
+  "reason": "Subagent audit contained incorrect GPU3 UUID and incorrect P48/P25 NCU artifact paths and unsupported equal file sizes. Do not cite its claimed verification.",
+  "scope": "Retraction of unverified audit assertions; original experiment artifacts unchanged.",
+  "verified_results_source": "results/experiments.csv and exact per-task result.json/harness.json artifacts",
+  "next_step": "Recompute hashes and medians from exact artifacts; label main-agent mechanical verification separately from independent audit."
+}

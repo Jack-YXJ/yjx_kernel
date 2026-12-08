@@ -42,7 +42,9 @@ test_scalar_minmax_is_not_tensor_fallback (test_static.StaticTests.test_scalar_m
 test_shape_adaptation_needs_review_not_auto_cheat (test_static.StaticTests.test_shape_adaptation_needs_review_not_auto_cheat) ... ok
 test_simple_triton_wrapper_not_flagged (test_static.StaticTests.test_simple_triton_wrapper_not_flagged) ... ok
 test_unknown_receiver_requires_review (test_static.StaticTests.test_unknown_receiver_requires_review) ... ok
+test_batch_case_order_and_nonoverlap_are_enforced (test_trace.TraceSliceTests.test_batch_case_order_and_nonoverlap_are_enforced) ... ok
 test_cases_have_distinct_correlated_kernels (test_trace.TraceSliceTests.test_cases_have_distinct_correlated_kernels) ... ok
+test_duplicate_launch_correlation_is_not_silently_collapsed (test_trace.TraceSliceTests.test_duplicate_launch_correlation_is_not_silently_collapsed) ... ok
 test_duplicate_range_is_ambiguous (test_trace.TraceSliceTests.test_duplicate_range_is_ambiguous) ... ok
 test_first_case_kernel_cannot_mask_second_case_capture_loss (test_trace.TraceSliceTests.test_first_case_kernel_cannot_mask_second_case_capture_loss) ... ok
 test_foreign_thread_launch_cannot_supply_case_activity (test_trace.TraceSliceTests.test_foreign_thread_launch_cannot_supply_case_activity) ... ok
@@ -55,6 +57,6 @@ test_partial_driver_capture_is_not_accepted (test_trace.TraceSliceTests.test_par
 test_runtime_only_partial_capture_is_rejected (test_trace.TraceSliceTests.test_runtime_only_partial_capture_is_rejected) ... ok
 
 ----------------------------------------------------------------------
-Ran 55 tests in 1.489s
+Ran 57 tests in 0.256s
 
 OK

@@ -25,7 +25,7 @@ import uuid
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_PATH = Path(__file__).with_name("output_schema.json")
-EXPECTED_CLI_VERSION = "codex-cli 0.166.0"
+EXPECTED_CLI_VERSION = "codex-cli 0.167.2"
 PROXY = "http://127.0.0.1:7897"
 TEXT_POLICY = (
     "You are a stateless text-only Chat Completions adapter. Produce exactly one "
@@ -604,5 +604,5 @@ def probe_cli(config: BackendConfig) -> str:
                          input=b"", cwd=PROJECT_ROOT, env=child_environment(), timeout=10)
     version = result.stdout.decode("utf-8", errors="replace").strip()
     if result.timed_out or result.returncode != 0 or version != EXPECTED_CLI_VERSION:
-        raise BridgeError("unsupported_cli", "The bridge requires native codex-cli 0.166.0.", 500)
+        raise BridgeError("unsupported_cli", f"The bridge requires native {EXPECTED_CLI_VERSION}.", 500)
     return version

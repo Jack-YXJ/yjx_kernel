@@ -68,7 +68,7 @@ def prepare(directory, source, incumbent, gates, problem, config, gpu, *, schedu
     command, mounts = build_command(bwrap=require_bwrap()["executable"], python_executable=sys.executable,
         prefixes=list(dict.fromkeys((sys.prefix, sys.base_prefix))),
         libraries=[p for p in ("/lib", "/lib64", "/lib32") if Path(p).exists()],
-        harness_files=sorted((ROOT / "harness").glob("*.py")), source=inputs / "source.py",
+        harness_files=sorted((ROOT / "harness").glob("*.py")) + [ROOT / "harness/contract.json"], source=inputs / "source.py",
         contract=inputs / "contract.json", request_path=inputs / "request.json", output_directory=work,
         gpu_nodes=nodes, environment=environment,
         runtime_paths=[path for path in ("/etc/ld.so.cache", "/etc/alternatives", "/etc/localtime")

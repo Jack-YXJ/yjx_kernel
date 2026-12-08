@@ -1,5 +1,15 @@
 # 决策记录
 
+## 2026-11-08执行补充（优先解释下方历史计划）
+
+- 06:54：正式matrix-v1采用direct-measure-revise-v1，原生Atrex两题pilot04均0晋升且invalid_handoff；不是宣称两引擎算法等价。正式比较统一direct，旧原生仅工程成本与失败分析。
+- 任务清单72次：6个C0；每顺序4个C1训练、4个C2训练、4个C3配对、6个冻结评测、4个k容量消融。三顺序独立库，C3仅用对应C2任务前快照，不把C3输出回写C2。
+- C0同一结果跨顺序引用不增加独立样本数。P49是已查看的开发暴露任务，不据此声称完全未见泛化；P24冻结评测单独报告。
+- 新增P23/P24/P25基准采用已批准playbook的[64,32768]，显式adapted；源码get_inputs实际[4096,393216]，SHA与init已核对。Profile原shape与计时adapted分开，不能混称。
+- 流程缓存短TTL且来源绑定；不永久缓存基准延迟、不用抽样指纹替代完整最终输入校验、不把本地o200k等长伪报provider已核实。
+- 子智能体code-auto/medium已严格执行；发现其未核实hash与代码错误均拒收纠正，模型选择约束不是质量保证，仍需实机验证。
+- 07:00：本线程自动续跑gpu每5分钟ACTIVE；长期goal工具无恢复接口，状态paused不能由工具改成active。续跑自动化承接后续工作，不能保证机器离线仍执行。
+
 | 时间（Perth） | 决定 | 依据与备选 |
 | --- | --- | --- |
 | 2026-11-08 | 在现有 yjx_kernel 继续；本地同名目录作为协作副本 | 用户指定目录。远端已有实验和未提交修改，不新建替代仓库、不覆盖历史。 |
@@ -9,5 +19,13 @@
 | 2026-11-08 | 与队友保持统一；明确错误留证后在本项目修正 | 用户补充。设置差异不等于错误；纠错与合同变化分别记录，影响可比性时重跑。 |
 | 2026-11-08 03:13 | 正式通道固定 gpt-6.1-sol / high / 官方已登录 Codex；不继承全局代理配置 | 显式模型检查及结构化桥调用均成功。gpt-5.4日期版与别名被当前账号拒绝，均留有失败日志。模型服务端日期快照未公开，不假称已固定内部revision。 |
 | 2026-11-08 03:13 | 选择固定独立复测轮作为候选主分数，取消单边max-of-two | 与 Verifier 的 reviews/freeze-review.md 对齐，避免候选取较慢两次而基线只测一次的不对称。正式数据尚未运行，不虚报重跑。 |
-| 2026-11-08 03:13 | 采用同一C2池、一次随机抽样、固定长度render及中性padding的C3实现路线 | Verifier已认可设计，见 reviews/c3-fixed-protocol-review.md；真实模型tokenizer映射仍待核实，不能把软件夹具计数冒充模型实测。 |
+| 2026-11-08 03:13 | 采用同一C2池、一次随机抽样、固定长度render及中性padding的C3实现路线 | Verifier已认可设计，见 reviews/c3-fixed-protocol-review.md。 |
 | 2026-11-08 03:13 | 旧三题候选按新合同源码审查拒收；Max越界问题登记且只修本项目副本 | reviews/fallback-review.md独立证据。不能由静态拒收3/3推断新合同GPU成功率0/3。 |
+| 2026-11-08 05:45 | **【用户最高裁决】冻结 `bwrap` 沙箱、Kineto Trace 切片与静态检查逻辑** | `P47 v5` 18/18 cases 及 NCU profiling 已在远端 A30 验证通过，严禁再做任何隔离或 trace 切片层面的功能扩写（详见 `LEADER_PLAYBOOK.md`）。 |
+| 2026-11-08 05:45 | **【用户最高裁决】C3 固定长度注入锁定 `tiktoken.get_encoding("o200k_base")` + API `input_tokens` 双口径审计** | OpenAI 未公开 `gpt-6.1-sol` 专属本地 BPE 词表名；锁定 `o200k_base` 保证本地 C2/C3 注入 token 数 100% 精确相等，并记录 API 真实 `usage.input_tokens`，禁止因此阻塞 C1/C2/C3 实验。 |
+| 2026-11-08 05:45 | **【用户最高裁决】实施 Reference 持久缓存 (`runs/ref_cache/`) + GPU 端固定 seed 生成输入 + `inner/final` 两级评测** | 解决单次评测 769 秒的墙钟瓶颈，将内层迭代评测压至 ≤25s、终审评测压至 ≤75s，同时保证同题跨条件对比的 `eager`/`compile` 基线分母严格恒定。 |
+| 2026-11-08 05:45 | **【用户最高裁决】采用 Tier-1 保底 6 题（4 训练 + 2 留出）+ Tier-2 扩展 6 题（3 训练 + 3 留出）双层多算子族任务矩阵** | 覆盖 Reduction、Norm/Softmax、Elementwise、Fused L2 四大算子族；必须先 100% 跑完 Tier-1 的 C0–C3 × 3 Orders (`Order_A/B/C`) + 冻结留出集 + 2 组消融，再扩展 Tier-2。 |
+| 2026-11-08 05:45 | **【用户最高裁决】全面启用 4× NVIDIA A30 并行调度 + 双引擎防卡死机制 + Verifier 事后批次审计制** | GPU 0/1/2 并行跑 `Order_A/B/C`，GPU 3 并行跑 `C3`/留出/消融；若原生 `Pi` Node CLI 超时或挂起，立即切换同协议的 `integration/direct_campaign.py`；Verifier 仅在完整批次落盘后做事后审计。 |
+| 2026-11-08 05:50 | **【用户最高裁决】所有子智能体 (spawn_agent) 强制显式绑定 model="code-auto" 且 reasoning_effort="medium"** | 用户直接指定使用 ECPA 提供的 code-auto 模型作为全体子智能体执行模型，兼具速度与精准度且避免过度思考；严禁省略 model 继承慢速父模型。 |
+
+
