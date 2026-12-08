@@ -1,6 +1,7 @@
 # yjx_kernel — 大模型进化式 GPU Triton Kernel 优化研究仓库
 
-> **同步与核查口径**：`2026-12-08 21:00 CST`（远端 SSH 清理对齐 → 本地 → GitHub `main` 一致）  
+> **同步与核查口径**：`2026-12-09`（已清理 68 份过时 10–11 月过程文档，全库 37 篇保留文档逐篇核验完毕；远端 SSH ↔ 本地 ↔ GitHub `main` 一致）  
+> **核心导航**：🗺️ **[全量 35 项要求映射与演进路线图 (`ROADMAP.md`)](ROADMAP.md)** ｜ 🔎 **[全库文档逐篇核验与清理台账 (`docs/DOCUMENT_AUDIT_20261208.md`)](docs/DOCUMENT_AUDIT_20261208.md)** ｜ 📊 **[15 页终版汇报 PPTX](deliverables/GPU_Kernel进化优化_完整实验历程与全量成果汇报_20261208.pptx)** ｜ 🎤 **[逐页完整讲稿](deliverables/GPU_Kernel进化优化_15页PPT逐页完整讲稿_20261208.md)**  
 > **评测核心纪律**：纯 IEEE FP32（`allow_tf32=False`）· `64 MiB` L2 Flush（16M × int32）· 严格 LOTO（Leave-One-Task-Out）· 零选择性报喜（同步公开全部失败边界与集群锁频排查）
 
 ---
