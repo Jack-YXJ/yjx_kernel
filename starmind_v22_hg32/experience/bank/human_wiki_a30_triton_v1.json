@@ -1,0 +1,1569 @@
+{
+  "schema": 1,
+  "v2_schema": "2.3-human-gpu-wiki-fp32-clean",
+  "generated_at": "2026-12-11 15:05:59 +0800",
+  "round": 0,
+  "cards": {
+    "human-wiki-coalescing-before-vector-width": {
+      "id": "human-wiki-coalescing-before-vector-width",
+      "version": 1,
+      "title": "Coalesce accesses before widening loads and stores",
+      "summary": "Map adjacent lanes to adjacent FP32 elements and verify vectorization on the aligned path.",
+      "preconditions": [
+        "A tiled global-memory access has a unit-stride axis.",
+        "The main path can establish alignment for wider accesses."
+      ],
+      "stop_conditions": [
+        "The access has no suitable unit-stride axis.",
+        "Widening leaves runtime unchanged or slows it."
+      ],
+      "body": "Map adjacent lanes to consecutive FP32 addresses on the unit-stride axis. Choose tile starts that preserve alignment and mask tail elements. Supply alignment hints only when the pointer and stride arithmetic prove them. Inspect generated loads and stores for vector width, then profile memory sectors and elapsed time to check whether widening helps.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton",
+          "memory_layout"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "amd.generic.any.kernel-opt.coalesced-access-load-store-width.relationship-with-other-optimizations",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-profile-shared-memory-swizzles": {
+      "id": "human-wiki-profile-shared-memory-swizzles",
+      "version": 1,
+      "title": "Verify shared-memory swizzles for layout conversions",
+      "summary": "Check the compiler-selected shared layout when a transpose or layout conversion incurs bank conflicts.",
+      "preconditions": [
+        "The generated kernel stages the relevant layout conversion through shared memory.",
+        "Profiling identifies bank conflicts on that path."
+      ],
+      "stop_conditions": [
+        "The conversion lowers without shared-memory staging.",
+        "Fewer conflicts fail to improve runtime."
+      ],
+      "body": "For a transpose or layout conversion with measured shared-memory bank conflicts, inspect the shared encoding in Triton GPU IR. Test tile shapes or warp counts that change the compiler-selected XOR swizzle and reprofile the affected loads and stores. Check global coalescing and runtime alongside conflict counts.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "memory_layout"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "amd.generic.any.kernel-opt.lds-bank-conflict-optimization.xor-swizzle-for-conflict-elimination",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-expert-gemm-silu-epilogue": {
+      "id": "human-wiki-expert-gemm-silu-epilogue",
+      "version": 1,
+      "title": "Fuse SiLU into the expert GEMM epilogue",
+      "summary": "Apply SiLU to the complete FP32 accumulator to eliminate an intermediate write and read.",
+      "preconditions": [
+        "Expert GEMM inputs and accumulators are FP32.",
+        "The graph consumes the activated result and does not require the raw GEMM output."
+      ],
+      "stop_conditions": [
+        "The fused epilogue fails numerical checks against the reference.",
+        "Register spills or lower occupancy erase the end-to-end latency gain."
+      ],
+      "body": "Accumulate each expert output tile with tl.dot(..., input_precision=\"ieee\"). After the full K reduction, apply SiLU in FP32 with x * tl.sigmoid(x) and store the activated tile with boundary masks. For split-K, apply SiLU in the final merge after summing every partial tile.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "algorithmic_invariant",
+        "level_scope": [
+          "L2"
+        ],
+        "op_families": [
+          "gemm_epilogue",
+          "matmul_fusion"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "amd.generic.any.kernel-opt.moe-2stage-fusion.pattern-expert-gemm-silu-activation-fusion",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-diagnose-register-limited-occupancy": {
+      "id": "human-wiki-diagnose-register-limited-occupancy",
+      "version": 1,
+      "title": "Diagnose register-limited occupancy",
+      "summary": "Use compiled register and spill measurements to guide tile and warp-count changes.",
+      "preconditions": [
+        "Representative inputs and compiled kernel resource metrics are available."
+      ],
+      "stop_conditions": [
+        "Profiling identifies a different occupancy limit and no relevant spill traffic.",
+        "The tested configurations fail to improve runtime."
+      ],
+      "body": "For each tile and warp configuration, record registers per thread and local-memory spill traffic. Use Nsight Compute to check whether registers limit resident blocks per SM and whether achieved occupancy is low. Compare runtime after changing the tile or warp count, since higher occupancy can come at the cost of reuse.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "amd.generic.any.kernel-opt.occupancy-optimization.inspecting-register-usage",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-shorten-register-live-ranges": {
+      "id": "human-wiki-shorten-register-live-ranges",
+      "version": 1,
+      "title": "Shorten live ranges in register-heavy kernels",
+      "summary": "Reduce simultaneously live FP32 values and measure the impact on spills and runtime.",
+      "preconditions": [
+        "Profiling shows material spills or a register-limited launch.",
+        "Moving operations preserves dependencies and FP32 semantics."
+      ],
+      "stop_conditions": [
+        "Spill traffic and runtime show no material improvement.",
+        "The change violates the numerical tolerance."
+      ],
+      "body": "Consume intermediates close to their producers and delay epilogue loads until their operands are needed. If pressure persists, test a smaller per-CTA tile or less loop unrolling. Recompile and compare registers, spill traffic, and runtime on representative shapes, since smaller tiles can reduce data reuse.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "gemm_epilogue",
+          "general_triton",
+          "matmul_fusion"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "amd.generic.any.kernel-opt.occupancy-optimization.tips-for-reducing-register-pressure",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-prepack-reused-gemm-weights": {
+      "id": "human-wiki-prepack-reused-gemm-weights",
+      "version": 1,
+      "title": "Prepack reused FP32 weights for coalesced GEMM loads",
+      "summary": "Choose a persistent weight layout to match the consumer tile's lane mapping.",
+      "preconditions": [
+        "The FP32 weight matrix can be repacked and reused across launches.",
+        "The existing weight layout causes inefficient loads or requires a separate runtime layout conversion."
+      ],
+      "stop_conditions": [
+        "The packed layout fails correctness checks for K or N tails.",
+        "Packing, padding, or any remaining layout conversion erases the amortized latency gain."
+      ],
+      "body": "Pack reused FP32 weights once so the B tile axis traversed by adjacent lanes is contiguous in memory. Load the packed tile directly with stride-based offsets, preserving the logical K and N coordinates. Mask the tails or zero-fill during packing, and benchmark the savings over the expected number of uses.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "matmul_fusion",
+          "memory_layout"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "amd.generic.any.kernel-opt.preshuffle-b-layout.pattern-pre-permute-weight-matrix-to-avoid-runtime-layout-conversion",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-trace-layout-costs-to-sass": {
+      "id": "human-wiki-trace-layout-costs-to-sass",
+      "version": 1,
+      "title": "Trace costly layout conversions to emitted instructions",
+      "summary": "Connect Triton GPU IR layout conversions to the actual instructions and measured cost.",
+      "preconditions": [
+        "Comparable kernel variants, compiler IR, and machine-code disassembly are available."
+      ],
+      "stop_conditions": [
+        "The suspected conversion folds away or has no measurable cost.",
+        "Profiling attributes the regression to another bottleneck."
+      ],
+      "body": "When a tile change regresses runtime, compare Triton GPU IR for new layout conversions, then inspect SASS for extra shuffles, shared-memory traffic, or barriers. Some conversions fold away during lowering. Use profiler evidence to locate the cost before changing tile order or warp count.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton",
+          "memory_layout"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "amd.generic.any.kernel-opt.profiling-tools-overview.isa-and-mlir-debugging",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-fp32-tile-roofline": {
+      "id": "human-wiki-fp32-tile-roofline",
+      "version": 1,
+      "title": "Estimate an FP32 tile roofline",
+      "summary": "Use arithmetic intensity and measured DRAM traffic to decide whether reducing HBM traffic is likely to help.",
+      "preconditions": [
+        "The kernel has estimable FP32 work and memory traffic.",
+        "The grid supplies enough work to approach device throughput."
+      ],
+      "stop_conditions": [
+        "Launch overhead, low grid concurrency, or a different execution bottleneck dominates.",
+        "Measured DRAM traffic invalidates the byte estimate until it is revised."
+      ],
+      "body": "Count executed FP32 FLOPs per tile, with two per FMA, and estimate HBM bytes for inputs, outputs, and materialized intermediates. Compare FLOPs per byte with AI_RIDGE = FP32 peak GFLOP/s divided by HBM_GBPS. Check the estimate against measured DRAM traffic and runtime, since cache reuse and repeated reads can change the effective intensity.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "amd.generic.any.kernel-opt.roofline-analysis-methodology.1-building-a-tile-level-roofline-model",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-increase-warps-to-test-for-fewer-spills": {
+      "id": "human-wiki-increase-warps-to-test-for-fewer-spills",
+      "version": 1,
+      "title": "Test more warps when a tile spills",
+      "summary": "A higher num_warps can distribute tile values across more lanes and reduce register pressure per thread.",
+      "preconditions": [
+        "The baseline has register spills in a performance-critical kernel.",
+        "The tile supports a larger num_warps setting."
+      ],
+      "stop_conditions": [
+        "Revert if measured latency fails to improve on representative shapes."
+      ],
+      "body": "When a Triton tile spills registers, compile the same tile with a higher num_warps. Compare registers per thread, spill loads and stores, resident CTAs per SM, and kernel time on representative shapes. More warps can spread live tile values across more lanes, but the larger CTA may reduce residency or add cross-warp communication.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "amd.generic.any.kernel-opt.scratch-elimination-vgpr-spill.increasing-warp-count-as-an-alternative",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-merge-attention-partition-states": {
+      "id": "human-wiki-merge-attention-partition-states",
+      "version": 1,
+      "title": "Merge attention partitions with online softmax state",
+      "summary": "Split the key axis to expose more CTAs when the query grid underfills the GPU.",
+      "preconditions": [
+        "Key partitions are disjoint and use consistent score scaling and masking.",
+        "The query grid underfills the GPU and the key axis is long enough to split."
+      ],
+      "stop_conditions": [
+        "Workspace traffic and merge latency erase the gain from added parallelism.",
+        "Partitioned results exceed the FP32 error tolerance."
+      ],
+      "body": "For each query row and key partition, emit the FP32 state (local max m_i, shifted exp sum l_i, shifted weighted-value sum a_i). Merge with m = max(m_i) and weights w_i = exp(m_i - m). Return sum(w_i * a_i) / sum(w_i * l_i). Use finite placeholders before subtraction for empty partitions, zero their weights, and use a safe denominator before applying the all-masked row convention.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "algorithmic_invariant",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "attention",
+          "softmax"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "generic.generic.any.kernel-opt.cascade-state-merge.pattern-distributed-attention-result-merging",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-fused-cross-entropy-forward": {
+      "id": "human-wiki-fused-cross-entropy-forward",
+      "version": 1,
+      "title": "Fuse hard-label cross-entropy over logits",
+      "summary": "Compute the forward loss with a stable row reduction and a target-logit gather.",
+      "preconditions": [
+        "Targets are hard class indices, with valid indices for all non-ignored rows.",
+        "Each active row has at least one finite logit and contains no positive infinity or NaN, or a separate path preserves the required nonfinite behavior."
+      ],
+      "stop_conditions": [
+        "The fused path changes target, ignore, or reduction semantics.",
+        "Register spills or row streaming make the fused path slower."
+      ],
+      "body": "For each row of logits z with target t, compute m = max(z) and return (m - z[t]) + log(sum(exp(z - m))) in FP32. Mask padded classes with negative infinity, guard the target gather for ignored rows, and apply the requested ignore and reduction semantics. For wide rows, stream tiles with an online log-sum-exp state to avoid materializing probabilities.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "algorithmic_invariant",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "row_reduction",
+          "softmax"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "generic.generic.any.kernel-opt.fused-kernel-patterns.pattern-cross-entropy-loss-fusion",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-fuse-elementwise-into-reduction": {
+      "id": "human-wiki-fuse-elementwise-into-reduction",
+      "version": 1,
+      "title": "Apply the elementwise transform inside the reduction",
+      "summary": "Keep transformed values in registers until they contribute to the reduction.",
+      "preconditions": [
+        "The producer is lane-local and the reduction admits a mergeable partial state.",
+        "The fused path preserves any required intermediate rounding and NaN behavior."
+      ],
+      "stop_conditions": [
+        "Live values cause spills or reduce occupancy enough to erase the traffic savings.",
+        "The transformed tensor has other consumers and duplicating its computation costs more than materializing it."
+      ],
+      "body": "Load a coalesced tile, apply the producer in FP32, select the reduction identity for invalid lanes, then reduce with tl.sum, tl.max, or tl.reduce. Supply safe operands to the transform on invalid lanes, especially for divisions or logs. For an axis that spans CTAs, write one partial state per tile and merge it in a second pass.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "algorithmic_invariant",
+        "level_scope": [
+          "L2"
+        ],
+        "op_families": [
+          "elementwise",
+          "reduction",
+          "row_reduction"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "generic.generic.any.kernel-opt.fused-kernel-patterns.pattern-element-wise-reduction-fusion",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-chunkwise-affine-ssm-scan": {
+      "id": "human-wiki-chunkwise-affine-ssm-scan",
+      "version": 1,
+      "title": "Scan affine SSM chunk summaries in time order",
+      "summary": "Expose time-axis parallelism by composing affine state updates across chunks.",
+      "preconditions": [
+        "The state update is affine in the incoming state and its coefficients are available independently of that state.",
+        "Sequence resets are represented explicitly in the composition when sequences are packed."
+      ],
+      "stop_conditions": [
+        "The scan and local output pass cost more than a sequential recurrence for the target sequence length.",
+        "Reassociation causes unacceptable FP32 error or nonfinite states."
+      ],
+      "body": "For a diagonal affine update h_t = a_t * h_prev + b_t, summarize each chunk as (A, B) with h_out = A * h_in + B. Compose adjacent summaries in time order as (A2 * A1, A2 * B1 + B2). Run an exclusive prefix scan over chunks, apply each prefix to the initial state, then use the resulting chunk input to compute local outputs. Accumulate in FP32.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "algorithmic_invariant",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "general_triton"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "generic.generic.any.kernel-opt.mamba-ssm-state-management.pattern-chunk-wise-ssm-state-update",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-specialize-full-tile-bounds": {
+      "id": "human-wiki-specialize-full-tile-bounds",
+      "version": 1,
+      "title": "Specialize away masks on provably full tile axes",
+      "summary": "Use launch-time divisibility checks to enable compile-time mask elimination.",
+      "preconditions": [
+        "The dispatch can prove that every index on the specialized axis is in range.",
+        "The proof applies separately to each affected tensor and access pattern."
+      ],
+      "stop_conditions": [
+        "A changed grid, shape, or offset invalidates the bounds proof.",
+        "Additional variants add compilation or dispatch cost without measurable benefit."
+      ],
+      "body": "Pass tl.constexpr flags for axes covered entirely by full tiles. For regular zero-based tiling, derive each flag from extent % tile_size == 0 and omit only that axis's bounds predicate in the corresponding loads and stores. Check reduction axes independently and retain predicates for other tails, indirect indices, and semantic masking.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "algorithmic_invariant",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton",
+          "memory_layout"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "generic.generic.any.kernel-opt.memory-access-optimization.pattern-even-m-even-n-bounds-check-elimination",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-prove-contiguity-and-alignment-hints": {
+      "id": "human-wiki-prove-contiguity-and-alignment-hints",
+      "version": 1,
+      "title": "Give Triton proven contiguity and alignment hints",
+      "summary": "Use compiler hints where index arithmetic hides a vectorizable access pattern.",
+      "preconditions": [
+        "Every hinted expression satisfies the stated property on every reachable launch path.",
+        "The access pattern and tail predicates allow vectorization at the proposed width."
+      ],
+      "stop_conditions": [
+        "A supported stride, slice, or wraparound breaks the proof.",
+        "The hints produce no useful code generation change or measured speedup."
+      ],
+      "body": "Map adjacent lanes to adjacent elements. Use tl.max_contiguous for proven runs of consecutive offsets and tl.multiple_of for proven divisibility of the corresponding run starts or base expression. Check base alignment, strides, slices, and wraparound on every dispatch path. Inspect generated loads or stores for vectorization and benchmark the hinted path.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton",
+          "memory_layout"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "generic.generic.any.kernel-opt.memory-access-optimization.pattern-tl-max-contiguous-tl-multiple-of-hints",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-schedule-causal-attention-tiles": {
+      "id": "human-wiki-schedule-causal-attention-tiles",
+      "version": 1,
+      "title": "Separate fully visible and boundary tiles in causal attention",
+      "summary": "Skip future key tiles and apply elementwise causal predicates only where the boundary crosses a tile.",
+      "preconditions": [
+        "Query and key positions follow a known monotone mapping within each tile.",
+        "Tile classification accounts for position offsets and true sequence lengths."
+      ],
+      "stop_conditions": [
+        "Irregular masks or nonmonotone positions invalidate the tile classification.",
+        "Separate loop regions add overhead without a measured gain on target shapes."
+      ],
+      "body": "For each query tile, use absolute query and key positions to bound the key loop. Skip tiles whose first key is later than every valid query. Run fully visible tiles without the causal predicate, then apply key_pos <= query_pos in each boundary tile. Retain sequence-tail masks and guard empty rows before online softmax subtraction and normalization.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "attention",
+          "softmax"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "generic.generic.any.kernel-opt.online-softmax-flash-attention.pattern-causal-mask-optimization",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-online-softmax": {
+      "id": "human-wiki-online-softmax",
+      "version": 1,
+      "title": "Stream Softmax Statistics and the Attention Output",
+      "summary": "Maintain a running maximum and normalizer in FP32 while streaming score tiles.",
+      "preconditions": [
+        "One Triton program can stream the tiles for its output rows and retain their running state in FP32.",
+        "The operator defines what to return for fully masked rows."
+      ],
+      "stop_conditions": [
+        "Stop if the output accumulator spills or the streaming schedule loses to the validated baseline.",
+        "Reject any candidate that fails fully masked or partially masked row tests."
+      ],
+      "body": "For each score tile, merge its maximum with the running maximum and rescale the old denominator by exp(old_max - new_max) before adding the new exponentials. Apply the same rescaling to the running attention numerator and divide once after the final tile. Use finite dummy maxima for empty states and zero their contributions to prevent NaNs. Standalone softmax needs the scores retained or reread for the final output.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "algorithmic_invariant",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "attention",
+          "softmax"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "generic.generic.any.kernel-opt.online-softmax-flash-attention.pattern-online-softmax-avoids-two-pass-computation",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-grouped-m-tile-order": {
+      "id": "human-wiki-grouped-m-tile-order",
+      "version": 1,
+      "title": "Group GEMM Output Tiles Along M for L2 Reuse",
+      "summary": "Map nearby program IDs to output tiles that share the same B panels.",
+      "preconditions": [
+        "The grid has multiple M tiles that reuse the same B panels.",
+        "Output tiles own disjoint regions and can execute in any order."
+      ],
+      "stop_conditions": [
+        "Keep the baseline ordering if grouped traversal fails to improve latency on representative shapes."
+      ],
+      "body": "Partition output tile rows into GROUP_SIZE_M groups. Within each group, map consecutive tl.program_id(0) values across M tiles before advancing N so nearby programs reuse B panels. Use the actual row count in the final group for the modulo and division. Sweep group size against row-major ordering and compare runtime, L2 hit rate, and DRAM bytes.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "gemm_epilogue",
+          "matmul_fusion"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "generic.generic.any.kernel-opt.persistent-kernel-tile-scheduling.pattern-group-size-m-swizzle-to-improve-l2-hit-rate",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-persistent-matmul": {
+      "id": "human-wiki-persistent-matmul",
+      "version": 1,
+      "title": "Benchmark a Fixed-Grid Persistent Matmul",
+      "summary": "Let each resident program compute several complete output tiles when the tile grid spans multiple waves.",
+      "preconditions": [
+        "Output tiles are independent and a program can complete each tile's full K reduction.",
+        "The output grid spans multiple waves and the tile resource footprint permits useful residency."
+      ],
+      "stop_conditions": [
+        "Keep the one-program-per-tile schedule if persistence reduces throughput or worsens tail latency."
+      ],
+      "body": "Start with G = min(num_tiles, SM) programs. Program p computes tile IDs p, p + G, and so on. Reset the FP32 accumulator for each output tile, complete its K reduction, then store it. Benchmark against one program per tile and check register spills, achieved occupancy, and tail latency before adopting the persistent schedule.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "gemm_epilogue",
+          "matmul_fusion"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 6,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "generic.generic.any.kernel-opt.persistent-kernel-tile-scheduling.pattern-persistent-matmul-fixed-cta-count",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-profile-decode-gemm-device-and-host": {
+      "id": "human-wiki-profile-decode-gemm-device-and-host",
+      "version": 1,
+      "title": "Separate decode GEMM device time from host overhead",
+      "summary": "Use a CPU/GPU timeline and measured DRAM traffic to identify where FP32 decode latency goes.",
+      "preconditions": [
+        "The decode path and Triton kernel can be measured at matching shapes after warmup.",
+        "The profiler provides a CPU/GPU timeline and per-kernel DRAM traffic counters."
+      ],
+      "stop_conditions": [
+        "Stop tile tuning when the timeline shows host work and launch gaps dominate request latency.",
+        "Reassess the bandwidth diagnosis if measured DRAM throughput is well below the sustained ceiling."
+      ],
+      "body": "For warmed-up FP32 decode GEMM at representative shapes, measure synchronized end-to-end latency and inspect the CPU/GPU timeline for host work, launch gaps, and GPU kernel duration. Divide measured DRAM bytes by kernel time and compare with HBM_GBPS. If device time dominates and DRAM throughput approaches the sustained bandwidth ceiling, focus tile and schedule changes on reducing DRAM traffic.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton",
+          "matmul_fusion"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.b200.any.ref-docs.orin-profiling-decode-gemm-b200",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-split-k-underfilled-grid": {
+      "id": "human-wiki-split-k-underfilled-grid",
+      "version": 1,
+      "title": "Split K when the CTA grid underfills the GPU",
+      "summary": "Increase grid parallelism when too few output tiles are available to occupy the SMs.",
+      "preconditions": [
+        "The unsplit grid has fewer CTAs than SMs.",
+        "The reduction has enough tiles to distribute and supports a correct FP32 merge."
+      ],
+      "stop_conditions": [
+        "Stop increasing the split count when end-to-end latency stops improving.",
+        "Reject configurations that exceed the workspace budget or miss the numerical tolerance."
+      ],
+      "body": "Compute grid_CTAs / SM for the unsplit launch. Below one wave, benchmark splitting the reduction axis across CTAs and merging FP32 partials in a second launch. For attention, merge partial maxima, denominator sums, and weighted numerators using a common row max. Sweep split count against total latency, including workspace traffic and the merge, and repeat after changing the tiling or fusion.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "attention",
+          "matmul_fusion",
+          "reduction"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.b200.triton.pitfalls.sm100-sparse-decode-split-k-pitfalls.1-split-k-flash-decoding-is-the-structural-win-on-sm-starved-grids",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-large-tile-radix-selection": {
+      "id": "human-wiki-large-tile-radix-selection",
+      "version": 1,
+      "title": "Benchmark radix selection against large tile sorts",
+      "summary": "Avoid paying for a full sort when the operation only needs top-K selection.",
+      "preconditions": [
+        "The selection path defines tie, signed-zero, and NaN behavior consistent with the operator contract."
+      ],
+      "stop_conditions": [
+        "Keep the full sort if radix selection fails the operator contract or costs more at representative shapes."
+      ],
+      "body": "When a large FP32 tile only needs top-K, compare tl.sort with radix selection. Map FP32 bit patterns to sortable integer keys, count radix buckets to find the cutoff, and recover selected indices with explicit tie handling. If sorted output is required, include ordering the selected results in the timing. Compare registers, spills, and latency across tile sizes and warp counts.",
+      "v2_meta": {
+        "role": "anti_strategy",
+        "card_layer": "algorithmic_invariant",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "row_reduction"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.b200.triton.pitfalls.sm100-sparse-decode-split-k-pitfalls.10-tl-sort-scales-badly-past-block-n-2048-radix-select-beats-it",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-benchmark-intrinsic-lowering": {
+      "id": "human-wiki-benchmark-intrinsic-lowering",
+      "version": 1,
+      "title": "Benchmark intrinsic lowering before committing to a kernel design",
+      "summary": "Test expensive intrinsics with production-like layouts and access patterns.",
+      "preconditions": [
+        "An intrinsic is central to the design and its compiled cost is uncertain."
+      ],
+      "stop_conditions": [
+        "Discard timing conclusions from unrepresentative shapes or index patterns.",
+        "Reconsider the design if the intrinsic loses against the baseline in the full kernel."
+      ],
+      "body": "Isolate a candidate intrinsic such as tl.gather in a Triton microkernel using the intended tile shape, layout, masks, and index distribution. Consume its output, warm up, and time repeated launches with GPU events. Inspect generated code and profile layout conversions, shared-memory traffic, and spills. Compare with a representative baseline and confirm the result in the fused kernel.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton",
+          "memory_layout",
+          "reduction"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.b200.triton.pitfalls.sm100-sparse-decode-split-k-pitfalls.11-verify-a-triton-intrinsic-s-compiled-throughput-before-designing-around-it",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-online-softmax-empty-tile-guard": {
+      "id": "human-wiki-online-softmax-empty-tile-guard",
+      "version": 1,
+      "title": "Guard empty states in online softmax",
+      "summary": "Prevent masked tiles and empty splits from creating NaNs during FP32 rescaling.",
+      "preconditions": [
+        "Valid logits are finite or -inf, and -inf contributes zero softmax weight.",
+        "Masking, padding, or splitting can produce an empty tile or row."
+      ],
+      "stop_conditions": [
+        "Reject the implementation if empty states contaminate a nonempty row or an all-masked row violates the operator contract."
+      ],
+      "body": "Keep empty FP32 states at max=-inf, sum=0, and numerator=0. Before an update or merge, use a finite substitute for a combined max of -inf in every exponent subtraction. Give empty states and masked logits zero weight while preserving the true running max. Guard the final denominator before division and apply the operator's empty-row convention.",
+      "v2_meta": {
+        "role": "anti_strategy",
+        "card_layer": "algorithmic_invariant",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "attention",
+          "softmax"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 10,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.b200.triton.pitfalls.sm100-sparse-decode-split-k-pitfalls.2-nan-landmine-exp2-inf-inf-in-online-softmax-over-maskable-tiles",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-pipeline-visible-tile-loads": {
+      "id": "human-wiki-pipeline-visible-tile-loads",
+      "version": 1,
+      "title": "Keep tile loads visible to the software pipeliner",
+      "summary": "A data-dependent scalar branch around tile loads can inhibit prefetching.",
+      "preconditions": [
+        "The hot loop has multiple tile iterations.",
+        "Hoisting or predication preserves the iteration bounds, safe memory accesses, and reduction semantics."
+      ],
+      "stop_conditions": [
+        "Reject the rewrite if predication adds more work than prefetching saves or the generated loop shows no useful overlap."
+      ],
+      "body": "If a scalar branch wraps loads in a hot tile loop, hoist any trip bound that is known before the loop and put tile loads on the main loop path. Predicate boundary accesses with tl.load and tl.store masks and select inactive values in registers. Compare generated code and latency across stage counts to verify load overlap and check for pressure regressions.",
+      "v2_meta": {
+        "role": "anti_strategy",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "attention",
+          "general_triton",
+          "matmul_fusion",
+          "reduction"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.b200.triton.pitfalls.sm100-sparse-decode-split-k-pitfalls.3-a-scalar-if-in-the-hot-loop-defeats-num-stages-prefetching",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-budget-static-range-unrolling": {
+      "id": "human-wiki-budget-static-range-unrolling",
+      "version": 1,
+      "title": "Budget static unrolling by tile footprint",
+      "summary": "Assess unrolling using the trip count, per-iteration work, and live values.",
+      "preconditions": [
+        "The trip count is known at compile time and the loop can be expressed in rolled and unrolled forms."
+      ],
+      "stop_conditions": [
+        "Reduce the unroll factor when spills, reduced residency, or instruction growth erase the measured gain."
+      ],
+      "body": "Use trip count times per-iteration tile bytes as a rough screening metric for full tl.static_range unrolling. Compare it with a rolled or partially unrolled loop on representative shapes. Check generated instruction count, registers per thread, local-memory spills, and runtime because unrolled copies can increase code size and keep several tiles live.",
+      "v2_meta": {
+        "role": "anti_strategy",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "attention",
+          "general_triton",
+          "matmul_fusion",
+          "reduction"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.b200.triton.pitfalls.sm100-sparse-decode-split-k-pitfalls.4-tl-static-range-unroll-blows-up-past-a-small-tile-bytes-threshold",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-stage-count-needs-iterations": {
+      "id": "human-wiki-stage-count-needs-iterations",
+      "version": 1,
+      "title": "Skip stage sweeps on loop-free kernels",
+      "summary": "Software pipelining needs loop iterations whose work can overlap.",
+      "preconditions": [
+        "The compiled specialization has no tile loop, or the tuning decision concerns adding a multi-iteration loop."
+      ],
+      "stop_conditions": [
+        "Stop sweeping stage count when the compiled schedule and resource usage are unchanged.",
+        "Reject higher stage counts when extra buffering increases latency."
+      ],
+      "body": "For a straight-line FP32 kernel with no tile loop after specialization, hold num_stages fixed when comparing launch configurations. Revisit stage count when a multi-iteration tile loop can overlap future loads with current computation. Verify the generated loop and compare latency and resource use because extra buffering can reduce CTA residency.",
+      "v2_meta": {
+        "role": "anti_strategy",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "elementwise",
+          "general_triton",
+          "matmul_fusion"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 6,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.b200.triton.pitfalls.sm100-sparse-decode-split-k-pitfalls.5-num-stages-is-codegen-ignored-on-loop-free-single-dot-kernels",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-cross-cta-spin-barrier-deadlock": {
+      "id": "human-wiki-cross-cta-spin-barrier-deadlock",
+      "version": 1,
+      "title": "Check forward progress before using a cross-CTA barrier",
+      "summary": "Resident CTAs can deadlock while waiting for CTAs that have yet to be scheduled.",
+      "preconditions": [
+        "A fused design requires consumers to wait for partial results from other CTAs."
+      ],
+      "stop_conditions": [
+        "Reject the spin barrier if scheduling, memory ordering, or counter reuse across concurrent launches cannot be guaranteed."
+      ],
+      "body": "A cross-CTA spin barrier needs a forward-progress guarantee for every participant, GPU-scope release/acquire ordering for the published data, and an isolated counter lifecycle across launches. Treat a grid within the estimated resident CTA capacity as a screening check. Use a separate merge launch when the scheduling guarantee is unavailable and measure the full producer-plus-merge latency.",
+      "v2_meta": {
+        "role": "anti_strategy",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "attention",
+          "general_triton",
+          "reduction"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.b200.triton.pitfalls.sm100-sparse-decode-split-k-pitfalls.6-cross-cta-atomic-barrier-works-in-triton-with-strict-preconditions",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-benchmark-cache-hints-per-load": {
+      "id": "human-wiki-benchmark-cache-hints-per-load",
+      "version": 1,
+      "title": "Benchmark cache hints per load",
+      "summary": "Tune streaming and reused input loads independently. Check the emitted cache level before interpreting eviction results. [Triton load documentation](https://triton-lang.org/main/python-api/generated/triton.language.load.html) [NVIDIA backend lowering](https://github.com/triton-la",
+      "preconditions": [
+        "The kernel has identifiable streaming and reused load sites."
+      ],
+      "stop_conditions": [
+        "Restore defaults if the hint regresses workloads with reuse or gives no repeatable speedup."
+      ],
+      "body": "Keep a default-cache baseline. On a streaming load that competes with reused data, test `tl.load` with `cache_modifier=\".cg\"` to bypass L1. For an L1-cached streaming load, test `evict_first` separately and inspect the generated PTX for its cache-level qualifier. Retain hints only where representative reuse patterns and grid sizes show a repeatable kernel-time gain.",
+      "v2_meta": {
+        "role": "anti_strategy",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.b200.triton.pitfalls.sm100-sparse-decode-split-k-pitfalls.8-cache-modifier-and-eviction-policy-are-orthogonal-levers-with-strict-conditions",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-avoid-device-scalar-launch-sync": {
+      "id": "human-wiki-avoid-device-scalar-launch-sync",
+      "version": 1,
+      "title": "Keep device scalar reads off the launch path",
+      "summary": "Dispatch from host-known tensor metadata and handle device-dependent work bounds inside the kernel.",
+      "preconditions": [
+        "Host metadata provides a dispatch predicate or a safe upper bound on the grid."
+      ],
+      "stop_conditions": [
+        "Retune the grid if excess empty programs erase the end-to-end latency gain.",
+        "Reject the variant if skipped splits can leave partial results undefined."
+      ],
+      "body": "Use host-known shape and stride metadata to select specialized launch configurations. If a split count depends on device data, launch a bounded grid and let programs skip empty splits on-device. Ensure the final merge excludes skipped splits or receives their identity values. Measure end-to-end latency to capture the cost of host synchronization from `.item()`.",
+      "v2_meta": {
+        "role": "anti_strategy",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "attention",
+          "general_triton",
+          "reduction"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.b200.triton.pitfalls.sm100-sparse-decode-split-k-pitfalls.9-item-is-a-structural-barrier-and-cupti-does-see-it-tensor-shape-is-free",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-diagnose-load-hint-no-gain": {
+      "id": "human-wiki-diagnose-load-hint-no-gain",
+      "version": 1,
+      "title": "Diagnose load hints that leave runtime unchanged",
+      "summary": "Check whether the scheduler has enough eligible warps to hide memory latency.",
+      "preconditions": [
+        "The hint changes generated code and profiling shows unresolved memory latency."
+      ],
+      "stop_conditions": [
+        "Move on from load hints if they leave runtime unchanged.",
+        "Revert smaller tiles if they increase runtime."
+      ],
+      "body": "If PTX confirms a cache or vector-load change and kernel time stays flat, profile long-scoreboard stalls and eligible warps on the compiled kernel. Compare the grid size with `SM` and check residency limits from registers and shared memory. If few warps are eligible during memory stalls, test a smaller tile and remeasure runtime and memory throughput.",
+      "v2_meta": {
+        "role": "symptom",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "elementwise",
+          "general_triton",
+          "normalization"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.blackwell-geforce.triton.pitfalls.sm120-fused-rmsnorm-gated-pitfalls.1-cache-modifier-cg-ldg-128-hints-can-land-in-ptx-with-zero-performance-gain",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-verify-spills-after-assembly": {
+      "id": "human-wiki-verify-spills-after-assembly",
+      "version": 1,
+      "title": "Verify spills after register allocation",
+      "summary": "Use assembler spill reports to distinguish register spills from occupancy limits. [NVIDIA register spill diagnostics](https://developer.nvidia.com/blog/how-to-improve-cuda-kernel-performance-with-shared-memory-register-spilling)",
+      "preconditions": [
+        "The generated kernel shows slowdowns or resource pressure after changing its tile or fusion."
+      ],
+      "stop_conditions": [
+        "If spill counts are zero, assess register-limited residency separately.",
+        "Keep a resource change only if runtime improves."
+      ],
+      "body": "Check verbose PTX assembler output for registers per thread and spill-load and spill-store bytes for each launch configuration. The compiler can reuse registers across Triton intermediates, and the assembler can introduce spills after PTX generation. Use SASS or profiler local-memory traffic to locate the cost, then sweep tile size or warp count and remeasure.",
+      "v2_meta": {
+        "role": "anti_strategy",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.blackwell-geforce.triton.pitfalls.sm120-fused-rmsnorm-gated-pitfalls.2-per-thread-register-count-255-register-spill-reasoning-is-unreliable-on-triton",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-sweep-rows-per-program": {
+      "id": "human-wiki-sweep-rows-per-program",
+      "version": 1,
+      "title": "Sweep rows per program",
+      "summary": "Balance row packing against grid size and resource-limited residency.",
+      "preconditions": [
+        "Each program handles one or more independent rows.",
+        "The variants preserve the row reduction and mask the final partial row group."
+      ],
+      "stop_conditions": [
+        "Stop increasing row packing once lost grid coverage or resource pressure consistently raises runtime."
+      ],
+      "body": "Benchmark a manual sweep of `BLOCK_M`, starting at one row per program and increasing in powers of two. For each candidate, compute `ceil_div(rows, BLOCK_M)` and compare it with `SM`. Check register and shared-memory usage to estimate resident blocks per SM. Use measured runtime across representative row widths and counts to choose the tile.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "elementwise",
+          "normalization",
+          "row_reduction"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.blackwell-geforce.triton.pitfalls.sm120-fused-rmsnorm-gated-pitfalls.3-block-m-sweep-can-show-27-max-min-spread-at-the-same-shape",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-match-bandwidth-baseline-to-traffic": {
+      "id": "human-wiki-match-bandwidth-baseline-to-traffic",
+      "version": 1,
+      "title": "Match bandwidth baselines to kernel traffic",
+      "summary": "Use a streaming reference with comparable read and write traffic.",
+      "preconditions": [
+        "The kernel is suspected to be limited by memory throughput."
+      ],
+      "stop_conditions": [
+        "Rebuild the reference if cache residency or traffic patterns differ materially."
+      ],
+      "body": "Benchmark a streaming reference with the kernel's DRAM read-to-write ratio, access pattern, and working-set size relative to `L2_MIB`. Use profiled DRAM read and write bytes to estimate achieved HBM bandwidth. Treat logical bytes divided by elapsed time as effective bandwidth, since cache hits and redundant traffic can separate it from actual HBM throughput.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "elementwise",
+          "general_triton",
+          "normalization"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.blackwell-geforce.triton.pitfalls.sm120-fused-rmsnorm-gated-pitfalls.4-of-memcpy-ceiling-100-is-real-not-a-measurement-artifact-when-r-w-1-1",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-stage-only-pipelineable-loops": {
+      "id": "human-wiki-stage-only-pipelineable-loops",
+      "version": 1,
+      "title": "Tune pipeline depth for loops with overlap",
+      "summary": "Prioritize tile size and warp count for short programs with little loop work.",
+      "preconditions": [
+        "The kernel has short per-program work or a tiled loop whose staging is under evaluation."
+      ],
+      "stop_conditions": [
+        "Stop the stage sweep if code generation is unchanged or added buffering gives no repeatable speedup."
+      ],
+      "body": "For straight-line elementwise kernels and short row kernels, benchmark tile shape and `num_warps` first. Sweep `num_stages` only when a supported loop can overlap tile loads with independent computation across iterations. Inspect generated code and shared-memory usage, then measure whether deeper staging improves runtime at the resulting occupancy.",
+      "v2_meta": {
+        "role": "anti_strategy",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "elementwise",
+          "general_triton",
+          "normalization"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.blackwell-geforce.triton.pitfalls.sm120-fused-rmsnorm-gated-pitfalls.5-triton-num-stages-is-a-near-no-op-for-memory-bound-elementwise-on-sm-120",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-static-stride-persistent-tiles": {
+      "id": "human-wiki-static-stride-persistent-tiles",
+      "version": 1,
+      "title": "Statically stride persistent tile assignments",
+      "summary": "Assign independent tiles to persistent Triton programs with a grid-stride loop.",
+      "preconditions": [
+        "Output tiles are independent and each tile has a single writer.",
+        "There are enough tiles for programs to process multiple tiles."
+      ],
+      "stop_conditions": [
+        "Use the ordinary tile grid if static assignment increases tail latency or loses throughput."
+      ],
+      "body": "For T independent output tiles, start with P = min(T, SM) Triton programs. In program p, iterate over tile IDs p, p + P, p + 2P, up to T. Use the existing tile mapping and mask boundary tiles. Compare against one program per tile on representative shapes, including tail-heavy shapes where uneven tile cost can leave a few programs running after the others finish.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "gemm_epilogue",
+          "general_triton"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 6,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.blackwell.any.kernel-opt.persistent-kernels.comparison-clc-vs-static-stride-hopper",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-profile-shared-memory-bank-conflicts": {
+      "id": "human-wiki-profile-shared-memory-bank-conflicts",
+      "version": 1,
+      "title": "Profile shared-memory bank conflicts",
+      "summary": "Use Nsight Compute to identify shared-memory contention and time layout changes.",
+      "preconditions": [
+        "The compiled Triton kernel issues shared-memory loads or stores.",
+        "Compare the same input shape and strides across variants."
+      ],
+      "stop_conditions": [
+        "Shared-memory accesses show no material excess wavefronts.",
+        "The candidate fails correctness checks or yields no repeatable latency improvement."
+      ],
+      "body": "In Nsight Compute, compare actual and ideal shared-memory wavefronts for loads and stores on the same FP32 workload. Use source or SASS attribution when available to locate the access with excess wavefronts. Try a Triton tile shape or axis order that changes the compiled shared-memory layout, then compare wavefronts and kernel latency.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton",
+          "memory_layout"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.blackwell.any.kernel-opt.swizzling.verification-detecting-bank-conflicts",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-aligned-vectorized-fp32-loads": {
+      "id": "human-wiki-aligned-vectorized-fp32-loads",
+      "version": 1,
+      "title": "Vectorize aligned FP32 loads",
+      "summary": "Expose contiguous, aligned FP32 accesses and verify the generated load width.",
+      "preconditions": [
+        "The input has a unit-stride axis, and the layout permits adjacent lanes to access adjacent elements.",
+        "Base alignment, outer strides, and tile offsets satisfy the intended vector width on the vectorized path."
+      ],
+      "stop_conditions": [
+        "Alignment cannot be established for the intended path.",
+        "Generated loads remain scalar or the measured kernel time does not improve."
+      ],
+      "body": "Map adjacent lanes to adjacent FP32 elements on the unit-stride axis. Make vector-width alignment provable for each row and tile start. Keep bounds masks for partial tiles, and use alignment hints only when valid for every supported input on that path. Inspect generated PTX for vector loads and benchmark end-to-end kernel time.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton",
+          "memory_layout"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.blackwell.any.kernel-opt.vectorized-loads.wide-vectorized-loads",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-nsight-triton-schedule-diagnostics": {
+      "id": "human-wiki-nsight-triton-schedule-diagnostics",
+      "version": 1,
+      "title": "Diagnose Triton schedule bottlenecks with Nsight Compute",
+      "summary": "Use launch, occupancy, scheduler, and memory counters to choose which Triton launch setting to test. [NVIDIA Nsight Compute Profiling Guide](https://docs.nvidia.com/nsight-compute/ProfilingGuide/)",
+      "preconditions": [
+        "Use a warmed-up pure-FP32 Triton kernel with representative shapes and strides.",
+        "Hold inputs and precision settings fixed across variants."
+      ],
+      "stop_conditions": [
+        "Revert variants that fail numerical checks or provide no repeatable latency improvement."
+      ],
+      "body": "Use LaunchStats and Occupancy to check grid size and whether registers or shared memory limit resident CTAs. If SchedulerStats shows few eligible warps and resources cap residency, test smaller tiles or fewer pipeline stages. If MemoryWorkloadAnalysis shows excess sectors per request for the access width and active lanes, inspect lane-to-address mapping. Change one setting at a time and benchmark outside profiler replay.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.generic.any.kernel-opt.profiling-tools-by-arch.key-nsight-compute-sections",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-split-paged-decode-attention": {
+      "id": "human-wiki-split-paged-decode-attention",
+      "version": 1,
+      "title": "Split long paged KV sequences to fill the decode grid",
+      "summary": "Use independent KV chunks to increase parallelism when the query-head grid underfills the GPU.",
+      "preconditions": [
+        "Paged KV decode has too few independent query-head programs to fill the GPU.",
+        "The kernel has an FP32 attention path and defined semantics for fully masked rows."
+      ],
+      "stop_conditions": [
+        "The unsplit grid already supplies sufficient parallelism.",
+        "Partial-state traffic and the merge launch erase the latency gain."
+      ],
+      "body": "When the decode grid has fewer programs than SM, split long KV sequences on page boundaries. Give each Triton program a query head and a KV chunk, and load K and V through the page table with contiguous feature offsets. Emit each chunk's FP32 maximum, exponential sum, and weighted value sum. Merge by rescaling nonempty chunks to the global maximum, then divide by the merged sum. Handle fully masked rows before subtracting maxima.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "attention",
+          "softmax"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.generic.any.ref-docs.flashinfer-efficient-attention-engine",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-hierarchical-fp32-reduction": {
+      "id": "human-wiki-hierarchical-fp32-reduction",
+      "version": 1,
+      "title": "Reduce coalesced tiles into compact partial states",
+      "summary": "Use program-local reductions and merge partials only when the reduction axis must be split.",
+      "preconditions": [
+        "The reduction has a compact, mergeable state.",
+        "The input offers a contiguous axis that can be used for coalesced loads."
+      ],
+      "stop_conditions": [
+        "Partial-state traffic and launch overhead outweigh the parallelism from splitting.",
+        "The chosen merge order fails the numerical tolerance."
+      ],
+      "body": "Map contiguous input elements to adjacent lanes, mask tail loads with the reduction identity, and reduce each tile within a Triton program. If a row fits and the row grid supplies enough parallel work, finish in one program per row. For a wide axis with too few rows, split the axis, write one compact FP32 partial state per tile, and merge the states in a second kernel. Use the merge rule for the statistic being reduced.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "algorithmic_invariant",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "normalization",
+          "reduction",
+          "row_reduction",
+          "softmax"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.generic.any.ref-docs.hierarchical-reduction-memory-bound",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-profile-triton-bottlenecks": {
+      "id": "human-wiki-profile-triton-bottlenecks",
+      "version": 1,
+      "title": "Distinguish launch gaps, memory stalls, and compute limits",
+      "summary": "Use timeline, roofline, and scheduler measurements to choose which Triton change to test.",
+      "preconditions": [
+        "The representative workload can be profiled and timed reproducibly.",
+        "The roofline uses the FP32 compute ceiling and the matching DRAM bandwidth ceiling."
+      ],
+      "stop_conditions": [
+        "Unprofiled timings fail to confirm the gain.",
+        "The suspected bottleneck disappears on representative shapes."
+      ],
+      "body": "Use Nsight Systems to separate launch gaps from GPU execution, then profile the dominant kernel with Nsight Compute. Compare measured DRAM throughput with HBM_GBPS and FP32 arithmetic intensity at DRAM with AI_RIDGE. With low throughput, check eligible warps, memory sectors per request, and spill traffic before changing tile size. Compare one change at a time using warmed, unprofiled latency.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.generic.any.ref-docs.nsight-profiling-practice",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-budget-registers-for-resident-warps": {
+      "id": "human-wiki-budget-registers-for-resident-warps",
+      "version": 1,
+      "title": "Reduce FP32 register pressure when it limits latency hiding",
+      "summary": "Use register counts, spill traffic, and eligible warps to guide tile and pipeline changes.",
+      "preconditions": [
+        "Profiling shows spills or register-limited residency with too few eligible warps."
+      ],
+      "stop_conditions": [
+        "The revised variant loses more reuse or pipeline overlap than it gains in latency hiding.",
+        "Higher occupancy fails to improve representative latency."
+      ],
+      "body": "Check registers per thread, shared memory per CTA, achieved occupancy, and local-memory spill traffic for each Triton variant. If register allocation limits resident CTAs and eligible warps are scarce, shrink the accumulator tile, shorten the lifetime of FP32 intermediates, or reduce num_stages. Sweep num_warps for the revised tile and keep the fastest measured variant.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "attention",
+          "conv_fusion",
+          "gemm_epilogue",
+          "general_triton",
+          "matmul_fusion"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 9,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.generic.any.ref-docs.register-pressure-warp-occupancy",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-diagnose-shared-memory-bank-conflicts": {
+      "id": "human-wiki-diagnose-shared-memory-bank-conflicts",
+      "version": 1,
+      "title": "Select Triton tile layouts with fewer shared-memory bank conflicts",
+      "summary": "Check compiler-generated shared layouts and measure conflicts after changing tile geometry.",
+      "preconditions": [
+        "The compiled kernel uses shared memory for the hot transpose or layout conversion.",
+        "Profiling shows bank conflicts on the relevant shared-memory instructions."
+      ],
+      "stop_conditions": [
+        "The new tile layout loses global coalescing or residency and increases runtime.",
+        "Lower conflict counts fail to improve representative latency."
+      ],
+      "body": "If a Triton transpose or layout conversion shows shared-memory bank conflicts, inspect its generated shared layout. Distinct FP32 words mapped to the same bank within a transaction can serialize. Try alternate tile dimensions or num_warps to change the compiler-selected layout and XOR swizzle. Check the resulting bank-conflict counters and preserve coalesced global loads and stores.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "general_triton",
+          "memory_layout"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 7,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.generic.any.ref-docs.smem-swizzling-bank-conflicts",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-tune-software-pipeline-depth": {
+      "id": "human-wiki-tune-software-pipeline-depth",
+      "version": 1,
+      "title": "Tune software pipeline depth",
+      "summary": "Test whether staging future loads hides latency without sacrificing too much residency.",
+      "preconditions": [
+        "The loop has enough iterations and independent memory loads for overlap.",
+        "The compiler can stage the candidate loads on the target."
+      ],
+      "stop_conditions": [
+        "Additional stages yield no repeatable speedup.",
+        "Register spills or reduced CTA residency erase the latency-hiding gain."
+      ],
+      "body": "For a tiled Triton loop with independent loads for future iterations, sweep supported `num_stages` values at fixed tile size and warp count. Compare elapsed time, memory dependency stalls, and achieved occupancy. Inspect compiled register and shared-memory usage. Choose the shallowest depth within timing noise of the fastest candidate.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "general_triton"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.generic.any.ref-docs.software-pipeline-depth-optimization",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-group-gemm-tiles-for-l2-reuse": {
+      "id": "human-wiki-group-gemm-tiles-for-l2-reuse",
+      "version": 1,
+      "title": "Group GEMM tiles for L2 reuse",
+      "summary": "Map neighboring Triton program IDs to output tiles that share an operand panel.",
+      "preconditions": [
+        "Multiple output CTAs reuse A or B panels across the K loop.",
+        "The reuse working set is plausible relative to L2_MIB."
+      ],
+      "stop_conditions": [
+        "Grouping provides no repeatable speedup on representative shapes.",
+        "Ragged group indexing fails to cover output tiles exactly once."
+      ],
+      "body": "At fixed GEMM tile sizes, group nearby `tl.program_id(0)` values over M tiles at fixed N to favor reuse of B panels. Group over N at fixed M when A reuse is more valuable. Clamp the last group to the remaining tile count so every output tile is assigned once. Sweep group sizes against a linear mapping and compare runtime, L2 hit rate, and HBM read bytes.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2",
+          "L3"
+        ],
+        "op_families": [
+          "gemm_epilogue",
+          "matmul_fusion",
+          "memory_layout"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.generic.any.ref-docs.tile-rasterization-l2-locality",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    },
+    "human-wiki-split-kv-decode": {
+      "id": "human-wiki-split-kv-decode",
+      "version": 1,
+      "title": "Split KV for SM-starved decode attention",
+      "summary": "Partition the KV sequence to add independent Triton programs, then merge FP32 online-softmax state.",
+      "preconditions": [
+        "The unsplit decode grid underfills the GPU and the KV sequence has enough work per span.",
+        "Scratch space is available for the FP32 partial states."
+      ],
+      "stop_conditions": [
+        "Use the unsplit kernel if the extra launch and scratch traffic erase the latency improvement at representative shapes."
+      ],
+      "body": "When the unsplit decode grid has fewer programs than SM and KV is long, assign each query tile and KV span to a separate Triton program. Store FP32 local max, exponential sum, and unnormalized weighted value. In a merge kernel, rescale each nonempty span's sum and value by exp(local_max - global_max), sum them, and divide. Guard empty spans before subtracting maxima and handle fully masked rows according to the operator contract.",
+      "v2_meta": {
+        "role": "technique",
+        "card_layer": "microarch_schedule",
+        "level_scope": [
+          "L1",
+          "L2"
+        ],
+        "op_families": [
+          "attention",
+          "softmax"
+        ],
+        "arch_scope": "nvidia/generic",
+        "priority": 8,
+        "source_origin": "human_gpu_wiki",
+        "source_wiki_id": "nvidia.hopper.any.kernel-opt.split-kv-tile-scheduler.split-kv-approach",
+        "source_tasks": [],
+        "fp32_clean_verified": true
+      }
+    }
+  },
+  "sources": {
+    "gpu_wiki_total_raw": 852
+  },
+  "materials": {}
+}

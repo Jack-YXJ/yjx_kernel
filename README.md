@@ -1,46 +1,57 @@
-# yjx_kernel — 大模型进化式 GPU Triton Kernel 优化研究仓库
+# yjx_kernel — 面向可信 GPU 算子优化的自进化跨任务经验迁移研究仓库
 
-> **同步与核查口径**：`2026-12-09`（已清理 68 份过时 10–11 月过程文档，全库 37 篇保留文档逐篇核验完毕；远端 SSH ↔ 本地 ↔ GitHub `main` 一致）  
-> **核心导航**：🗺️ **[全量 35 项要求映射与演进路线图 (`ROADMAP.md`)](ROADMAP.md)** ｜ 🔎 **[全库文档逐篇核验与清理台账 (`docs/DOCUMENT_AUDIT_20261208.md`)](docs/DOCUMENT_AUDIT_20261208.md)** ｜ 📊 **[15 页终版汇报 PPTX](deliverables/GPU_Kernel进化优化_完整实验历程与全量成果汇报_20261208.pptx)** ｜ 🎤 **[逐页完整讲稿](deliverables/GPU_Kernel进化优化_15页PPT逐页完整讲稿_20261208.md)**  
-> **评测核心纪律**：纯 IEEE FP32（`allow_tf32=False`）· `64 MiB` L2 Flush（16M × int32）· 严格 LOTO（Leave-One-Task-Out）· 零选择性报喜（同步公开全部失败边界与集群锁频排查）
+> **核心研究问题**：在严格杜绝“偷调库、降精度”等虚假加速的纯 IEEE FP32（`allow_tf32=False`）前提下，GPU 算子优化 Agent 能否通过**三关去伪、硬件参数解耦、整题级限流**的跨任务自进化经验机制，以更低成本稳定生成逼近物理硬件上限且可跨代显卡迁移的纯 Triton 内核？  
+> **最新同步口径**：`2026-12-12`（**Experience v2.3 + HardGate v3.3 + GPU-Wiki 852→47 纯 FP32 A30 人工专家库 + 全量 KernelBench 250 题 4 臂无人值守框架**已上线运行；零 GPU 单元测试 **`14/14 PASS`**）  
+> **核心导航**：📄 **[项目总结与简历/面试素材 (`docs/RESUME_PROJECT_SUMMARY_20261212.md`)](docs/RESUME_PROJECT_SUMMARY_20261212.md)** ｜ 🗺️ **[全量 35 项演进路线图 (`ROADMAP.md`)](ROADMAP.md)** ｜ 📊 **[4 页极简汇报 PPT](deliverables/GPU_Kernel经验机制与延伸验证_20261211.pptx)** ｜ 📊 **[10+5 聚焦汇报 PPT](deliverables/GPU_Kernel可信经验迁移_聚焦精简汇报_20261210.pptx)** ｜ 🔎 **[全库文档核验台账](docs/DOCUMENT_AUDIT_20261208.md)**  
+> **评测核心纪律**：纯 IEEE FP32（`allow_tf32=False`）· `64 MiB` L2 Flush（16M × int32）· 严格 LOTO（Leave-One-Task-Out）· 零外人 GPU 干扰重测守卫 · 零选择性报喜
 
 ---
 
-## 一、核心成果速览（截至 2026-12-08）
+## 一、核心科研成果与最新进展（截至 2026-12-12）
 
-| 阶段 / 维度 | 核心指标与结论 | 原始证据入口 |
+| 阶段 / 维度 | 核心指标与结论 | 代码与证据入口 |
 |---|---|---|
-| **HardGate v3 + v3.2 反作弊体系** | 回扫 **51** 个历史优胜核：**41/51** 严格合规，**5/5** 精准捕获 INT8 IMMA 走私（表面 `2.84×–15.11×`，`outlier_500` 误差高达 `6.24e+4`），良性误伤 **0/6**；经验库清洗提纯为 **64 张纯 FP32 净卡** | [`starmind_v22_hg32/HARDGATE_V3_V32_SPEC.md`](starmind_v22_hg32/HARDGATE_V3_V32_SPEC.md) · [`fig1_hardgate_backscan.png`](deliverables/assets_20261208/fig1_hardgate_backscan.png) |
-| **Experience v2.2 & 0 经验自举** | A30 同家族访存归约稳居 **`90%–96.2%` HBM Roofline**；`L2_P99` 纯 FP32（禁 `aten.mm` / 禁 INT8）正面超越 cuBLAS（`1.0492×`）；Wave 3 零先验冷启动 **6/6** 全通，净卡自生长 `0 → 14` 张，首次晋升 Token **`-68.0%`** | [`starmind_v22_hg32/EXPERIENCE_MECHANISM_DESIGN.md`](starmind_v22_hg32/EXPERIENCE_MECHANISM_DESIGN.md) · [`fig3_l2p99_and_bootstrapping.png`](deliverables/assets_20261208/fig3_l2p99_and_bootstrapping.png) |
-| **四代 GPU 2×2 架构解耦** | 覆盖 **Volta V100S (`1134 GB/s`, SM 7.0) / Turing T4 (`320 GB/s`, SM 7.5) / Ampere A30 (`933 GB/s`, SM 8.0) / Ada L4 (`300 GB/s`, SM 8.9)**：访存 L1 跨 4 代零样本稳居 `73%–96%` Roofline；L2 计算融合在无 `cp.async` 的 V100S 全员退化 (`0.775×–0.883×`)，证实退化根因是微架构流水线而非带宽；**Ada L4 `v2.2 [ada/l4]` 闭环将 `L2_P99` 从 `0.9782×` 翻转回 `1.0043×`** | [`results/cross_gpu_20261208/`](results/cross_gpu_20261208/) · [`fig5_4gpu_2x2_decoupling.png`](deliverables/assets_20261208/fig5_4gpu_2x2_decoupling.png) |
-| **Wave A 18/18 正式三臂消融** | 同底座严格对照 `EXP_OFF / FLAT_LOTO / V22_LOTO × 6 题`：`FLAT_LOTO` **6/6** PureTriton（5/6 双门禁）综合通过率最高；`V22_LOTO` 拿下 `L1_P40` 最快单核（`1.045 ms`）与 `L1_P88` 最低成本（`3.01M` Token / `9.00×`），同时坦诚暴露 `L2_P99` 5 次动态注入上下文过载与 `L1_P48` OOD 分支缺陷 | [`results/waveA_3arm_ablation_20261208/`](results/waveA_3arm_ablation_20261208/) · [`fig6_waveA_3arm_ablation.png`](deliverables/assets_20261208/fig6_waveA_3arm_ablation.png) |
-| **同卡对标 `torch.compile (Inductor)`** | 100% 空闲 A30 GPU 0（40 轮中位数 + `p10/p90`）**6/6 全胜 `torch.compile (default)`**：`L1_P44 1.671×`、`L1_P40 1.544×`、`L1_P47 1.167×`、`L1_P48 1.140×`、`L1_P88 1.018×`、`L2_P99 1.004×`（纯 Triton 零 cuBLAS，达实频算力上限 **`92.79%`**） | [`waveA_gpu0_unified_with_compile_20261208.json`](results/waveA_3arm_ablation_20261208/waveA_gpu0_unified_with_compile_20261208.json) · [`fig7_vs_torch_compile.png`](deliverables/assets_20261208/fig7_vs_torch_compile.png) |
-| **锁频破案 × 独立对抗审计** | 实锤集群 A30 `G0/1/3` 满载锁频 **`930 MHz`** vs `G2` 睿频 **`1440 MHz`**（`1.548×` 频差，四卡 HBM 同为 `1215 MHz`），校准满频口径 `L1_P40≈10.3×`、`L1_P44≈4.9×`、`L1_P88 9.00×` 跨频不变；GPT-6.2-Sol 独立对抗审计 6 核 **0 作弊 / 0 违物理**，沉淀 4 项极端边界进入 HardGate v3.3 | [`fig8_clock_lock_diag.png`](deliverables/assets_20261208/fig8_clock_lock_diag.png) |
+| **HardGate v3 → v3.3 防作弊与对抗门禁** | 静态 AST + 运行时 `TorchDispatchMode` + **6 类极端数值分布**（含 `outlier_500` / `high_offset_low_var` / `impulse_2p30`）+ 非连续 OOD + 64 MiB L2 Flush；回扫 **51** 个历史优胜核捕获 **5/5** INT8 IMMA 走私（0 误伤）；新增 `l3_fusion_verified` 整网融合门禁（纯 FP32 + `≥1` `@triton.jit` 启动 + `>1.02×` 端到端真提速） | [`hard_gate_v33.py`](starmind_v22_hg32/hardgate/hard_gate_v33.py) · [`strict_universal_final_eval.py`](starmind_v22_hg32/hardgate/strict_universal_final_eval.py) · [`HARDGATE_V3_V32_SPEC.md`](starmind_v22_hg32/HARDGATE_V3_V32_SPEC.md) |
+| **Experience v2.2 → v2.3 可信自进化机制** | 三关去伪入库 + 算法/硬件微架构解耦 + 远域零先验留白 + **跨 Episode 整题级硬限流动态救援**（L1/L2 `≤2` 次 / `≤4` 卡，L3 `≤3` 次 / `≤5` 卡）+ 分级探索分界（L1 `1导+1自由` / L2 `1导+2自由` / L3 `2导+3自由`）；A30 访存归约稳居 **`90%–96.2%` HBM Roofline**，`L2_P99` 纯 Triton 零 cuBLAS 正面超越官方库（`1.049×`） | [`experience_v2_v23.py`](starmind_v22_hg32/experience/experience_v2_v23.py) · [`EXPERIENCE_MECHANISM_DESIGN.md`](starmind_v22_hg32/EXPERIENCE_MECHANISM_DESIGN.md) · [`test_v23_hg33_kb250.py`](starmind_v22_hg32/tests/test_v23_hg33_kb250.py) |
+| **Wave A 18/18 消融 × 同卡 6/6 胜 `torch.compile`** | 同条件三臂消融（`EXP_OFF / FLAT_LOTO / V22_LOTO × 6 题`）：纯 Triton 通过率从 **4/6 → 6/6**，并暴露“无上限动态注入上下文过载”边界（直接催生 v2.3 节流）；100% 空闲 A30 同卡对标 `torch.compile (Inductor)` **6/6 全胜**：`L1_P44 1.671×`、`L1_P40 1.544×`、`L1_P47 1.167×`、`L1_P48 1.140×`、`L1_P88 1.018×`、`L2_P99 1.004×` | [`results/waveA_3arm_ablation_20261208/`](results/waveA_3arm_ablation_20261208/) · [`fig6_waveA_3arm_ablation.png`](deliverables/assets_20261208/fig6_waveA_3arm_ablation.png) · [`fig7_vs_torch_compile.png`](deliverables/assets_20261208/fig7_vs_torch_compile.png) |
+| **四代 GPU 跨架构迁移与锁频归因** | 覆盖 **Volta V100S (`1134 GB/s`, SM70) / Turing T4 (`320 GB/s`, SM75) / Ampere A30 (`933 GB/s`, SM80) / Ada L4 (`300 GB/s`, SM89)**：访存 L1 跨 4 代零样本稳居 `73%–96%` Roofline；L2 融合核在更高带宽的 V100S 退化至 `0.78×–0.88×`，证实根因是 `cp.async` 流水线差异而非带宽；**Ada L4 参数化闭环将退化核从 `0.978×` 救回至 `1.004×`**；同步实锤集群 `930 vs 1440 MHz` 锁频偏差 | [`results/cross_gpu_20261208/`](results/cross_gpu_20261208/) · [`fig5_4gpu_2x2_decoupling.png`](deliverables/assets_20261208/fig5_4gpu_2x2_decoupling.png) · [`fig8_clock_lock_diag.png`](deliverables/assets_20261208/fig8_clock_lock_diag.png) |
+| **GPU-Wiki 852→47 纯净人工专家库** | 对 852 条 `gpu-wiki` 原始记录执行三阶段清洗：0-Token 确定性预筛剔除 478 条非 A30/非 Triton/低精度噪声（`852→374`）→ 强模型语义提纯改写 → 0-Token 防污染后检（0 泄露），产出 **47 张纯 FP32 A30 Triton 人工专家卡** | [`curate_gpu_wiki_a30.py`](starmind_v22_hg32/experience/curate_gpu_wiki_a30.py) · [`human_wiki_a30_triton_v1.json`](starmind_v22_hg32/experience/bank/human_wiki_a30_triton_v1.json) |
+| **KernelBench 全量 250 题 × 4 臂大规模实验（运行中）** | 覆盖 **L1 (100) + L2 (100) + L3 (50) = 250 题**，50 波分层交错运行 `EXP_OFF / HUMAN_WIKI / V23_HYBRID`（Stage 1，750 跑）→ `V23_SELF_EVO`（Stage 2，250 跑）；分级强化预算 `L1 4.5M / L2 8.0M / L3 12.0M`，配套 **94% 缓存命中**双云故障转移代理、V3 动态按需显存锁卡（空闲 `23.5 GiB` / 评测 `18 GiB` + 零干扰重测）与 Telegram 实时战报 | [`run_kb250_unattended_campaign.py`](scripts/starmind_v22_20261208/run_kb250_unattended_campaign.py) · [`tg_kb250_reporter.py`](scripts/starmind_v22_20261208/tg_kb250_reporter.py) · [`dryrun_250_tasks.py`](scripts/starmind_v22_20261208/dryrun_250_tasks.py) |
 
 ---
 
 ## 二、仓库目录导航
 
-* **`deliverables/`** — 最终汇报成品（可直接用于答辩/组会）：
-  * [15 页完整汇报 PPTX（终版）](deliverables/GPU_Kernel进化优化_完整实验历程与全量成果汇报_20261208.pptx)
-  * [15 页 PPT 逐页完整口播讲稿（含高频 Q&A）](deliverables/GPU_Kernel进化优化_15页PPT逐页完整讲稿_20261208.md)
-  * [科研探索与实验成果总汇报（Markdown）](deliverables/科研探索与实验成果总汇报_20261208.md)
-  * [交互式实验汇报看板（HTML）](deliverables/科研探索与实验汇报看板_20261208.html)
-  * [`deliverables/assets_20261208/`](deliverables/assets_20261208/) — 全部 8 张 300-DPI 论文/汇报级高清图表与同步汇总数据
-* **`starmind_v22_hg32/`** — 冻结版核心实现制品（HardGate v3/v3.2、Experience v2.1/v2.2、64 张纯 FP32 净卡库、跨卡 Colab 脚本、单测与补丁）
-* **`results/`** — 全部结构化实测结果与审计归档：
-  * [`results/waveA_3arm_ablation_20261208/`](results/waveA_3arm_ablation_20261208/) — Wave A `18/18` 汇总、manifest、同卡 `vs torch.compile` 基准及全部 **14 个通过严格门禁的 Wave A 优胜 Triton 内核源码**（`promoted_kernels/`）
-  * [`results/cross_gpu_20261208/`](results/cross_gpu_20261208/) — Ada L4 扩展 9 核与华为云 Volta V100S 19 核全量结果
-  * [`results/stageA_ryan50_audit_20261208/`](results/stageA_ryan50_audit_20261208/) — Stage A 50-Run 只读严格回扫总结
-  * 历史 2026-11 矩阵汇总 CSV / JSON 保留在 `results/` 根目录（超大原始运行日志目录由 `.gitignore` 排除）
-* **`scripts/`** — 实验编排、严格评测、跨卡同步与图表/PPT 构建脚本：
-  * [`scripts/starmind_v22_20261208/`](scripts/starmind_v22_20261208/) — 统一单卡 `torch.compile` 基准、Stage A/B 编排器、L4/V100S 跨卡评测、HardGate v3.2 与 Experience v2.2 源码
-  * [`scripts/deliverables_20261208/`](scripts/deliverables_20261208/) — 4 张新 300-DPI 图表与 15 页 PPTX 全自动复现脚本
-* **`docs/` · `experiments/` · `agent/` · `harness/` · `integration/` · `memory/`** — 早期（2026-10 至 2026-11）基线架构、文档与试点代码完整留档（敏感凭据与原始大日志已由 `.gitignore` 严格隔离）。
+* **`docs/`** — 项目总结与审计文档：
+  * [**项目文档与简历/面试素材总览（2026-12-12）**](docs/RESUME_PROJECT_SUMMARY_20261212.md)
+  * [全库文档核验与清理台账](docs/DOCUMENT_AUDIT_20261208.md)
+* **`starmind_v22_hg32/`** — 核心算法与门禁模块（**14/14 零 GPU 单元测试全绿**）：
+  * `hardgate/` — `hard_gate_v33.py`、`pre_eval_smoke_guard.py`、`strict_universal_final_eval.py`、冻结 v3/v3.2 规格
+  * `experience/` — `experience_v2_v23.py`（整题限流 + 250 题 AST 算子分类 + 4 臂统一路由）、`curate_gpu_wiki_a30.py`、`bank/human_wiki_a30_triton_v1.json`（47 张纯净人工专家卡）与 64 张历史净卡库
+  * `patches/` — `baseline_pi_extension_v23.patch`（Pi 扩展层节流与 L3 融合提示补丁）
+  * `tests/` — `test_starmind_v22_hg32.py`（5/5 PASS）、`test_v23_hg33_kb250.py`（9/9 PASS）
+* **`scripts/`** — 大规模实验编排、严格评测与图表/PPT 复现脚本：
+  * [`scripts/starmind_v22_20261208/`](scripts/starmind_v22_20261208/) — `run_kb250_unattended_campaign.py`（KB250 多卡总控与零干涉后审）、`tg_kb250_reporter.py`（Telegram 战报守护）、`dryrun_250_tasks.py`、Stage A/B 与跨卡评测脚本
+  * [`scripts/deliverables_20261208/`](scripts/deliverables_20261208/) — 统一单卡 `torch.compile` 基准（`warmup=10, trials=100` + 锁频守卫）及全部 PPT/图表复现脚本
+* **`deliverables/`** — 组会 / 答辩汇报成品：
+  * [4 页极简人话版 PPT（`2026-12-11`）](deliverables/GPU_Kernel经验机制与延伸验证_20261211.pptx) ｜ [4 页口播讲稿](deliverables/GPU_Kernel经验机制与延伸验证_4页极简人话讲稿_20261210.md)
+  * [10+5 聚焦精简版 PPT（`2026-12-10`）](deliverables/GPU_Kernel可信经验迁移_聚焦精简汇报_20261210.pptx) ｜ [聚焦讲稿](deliverables/GPU_Kernel可信经验迁移_聚焦精简讲稿_20261210.md)
+  * [16 页完整历程终版 PPT（`2026-12-08`）](deliverables/GPU_Kernel进化优化_完整实验历程与全量成果汇报_20261208.pptx) ｜ [16 页完整讲稿](deliverables/GPU_Kernel进化优化_15页PPT逐页完整讲稿_20261208.md) ｜ [交互式 HTML 看板](deliverables/科研探索与实验汇报看板_20261208.html)
+* **`results/`** — 全部结构化实测结果、Wave A 14 个严格合规优胜 Triton 内核源码、四代 GPU 跨卡数据与 Stage A 50-Run 审计归档。
 
 ---
 
-## 三、安全与同步规范
+## 三、快速复现零 GPU 单元测试
 
-* `.gitignore` 强制排除所有密钥与敏感凭据（`docs/Key.txt`、`.secrets/`、`auth.json`、`*.key`、`.env*` 等）以及大体积运行缓存（`runs/`、`logs/`、`backups/`、`vendor/`、`*.zip`、`*.tar.gz`、`*.ncu-rep`）。
-* 任何涉及共享服务器上的只读外部目录（如 `/data/weiruiyang2024/starmind/`、队友目录及冻结评测基准）均未做修改或纳入本仓库覆盖。
+```bash
+python -m unittest \
+  starmind_v22_hg32/tests/test_starmind_v22_hg32.py \
+  starmind_v22_hg32/tests/test_v23_hg33_kb250.py
+```
+
+---
+
+## 四、安全与红线规范
+
+* **绝对零凭据入库**：`.gitignore` 强制排除所有 API Key、Telegram Bot 凭据及大体积运行缓存（`docs/Key.txt`、`.secrets/`、`auth.json`、`*.key`、`.env*`、`runs/`、`logs/`、`backups/`、`*.ncu-rep` 等）；每次提交前执行全量敏感字段正则扫描。
+* **冻结评测基准零修改**：共享服务器上的外部冻结目录、队友目录及冻结 `hard_gate.py` / `evaluate.py`（SHA-256 校验）均严格只读，零覆盖。

@@ -7,7 +7,7 @@ Handles ANY KernelBench L1 or L2 task automatically via `get_init_inputs()` / `g
     as HardGate v3.1).
   - Supports TWO modes:
       1) `--mode final` (default): 5 canonical inputs (`seed=1042..1046`) + automatic legal OOD shapes
-         + uncloned non-contiguous slices + 256 MiB L2 cache flush + 100-trial interleaved timing.
+         + uncloned non-contiguous slices + 64 MiB L2 cache flush + 100-trial interleaved timing.
       2) `--mode ood-smoke`: ultra-fast (~5-10s) 2-case OOD / fallback branch compile + forward smoke
          check used by Supervisor Promotion (`STARMIND_PROMO_OOD_SMOKE=1`) to catch `NameError` /
          Triton `CompilationError` in fallback branches before promotion.
@@ -96,16 +96,27 @@ def load_module(path: Path, name: str):
     return mod
 
 
-def build_ood_cases(ref_mod, init_inputs: list[Any], canon_inputs: list[Any], device, smoke_only: bool = False) -> list[tuple[str, list[Any]]]:
-    """Derive legal non-overlapping OOD shapes and uncloned non-contiguous inputs for any L1/L2 task."""
+def build_ood_cases(
+    ref_mod,
+    init_inputs: list[Any],
+    canon_inputs: list[Any],
+    device,
+    smoke_only: bool = False,
+    v33_extra_ood: bool = False,
+) -> list[tuple[str, list[Any]]]:
+    """Derive legal non-overlapping OOD shapes and uncloned non-contiguous inputs for any L1/L2/L3 task."""
     import torch
 
     if not canon_inputs or not all(isinstance(t, torch.Tensor) for t in canon_inputs):
         return []
 
-    # Detect if model has fixed feature dimensions (Linear / LayerNorm / RMSNorm / Conv)
+    # Detect if model has fixed feature dimensions (Linear / LayerNorm / RMSNorm / Conv / L3 Subnetwork)
     ref_tmp = ref_mod.Model(*init_inputs)
     has_params = any(True for _ in ref_tmp.parameters())
+    is_conv_or_multi = any(
+        isinstance(m, (torch.nn.Conv1d, torch.nn.Conv2d, torch.nn.Conv3d, torch.nn.ConvTranspose2d, torch.nn.BatchNorm1d, torch.nn.BatchNorm2d))
+        for m in ref_tmp.modules()
+    )
     is_linear_like = any(isinstance(m, torch.nn.Linear) for m in ref_tmp.modules()) or any(
         "weight" in n and p.ndim == 2 for n, p in ref_tmp.named_parameters()
     )
@@ -124,14 +135,28 @@ def build_ood_cases(ref_mod, init_inputs: list[Any], canon_inputs: list[Any], de
     shape = list(x0.shape)
     dtype = x0.dtype
 
-    def make_t(sh, seed):
+    def make_t(sh, seed, ref_t=x0):
         g = torch.Generator(device="cpu").manual_seed(seed)
-        if dtype.is_floating_point:
-            return torch.randn(sh, generator=g, dtype=dtype).to(device)
-        return torch.randint(0, 16, sh, generator=g, dtype=dtype).to(device)
+        dt = ref_t.dtype
+        if dt.is_floating_point:
+            return torch.randn(sh, generator=g, dtype=dt).to(device)
+        hi = max(2, int(ref_t.max().item()) + 1) if ref_t.numel() > 0 else 16
+        lo = max(0, int(ref_t.min().item())) if ref_t.numel() > 0 else 0
+        if hi <= lo:
+            hi = lo + 2
+        return torch.randint(lo, hi, sh, generator=g, dtype=dt).to(device)
 
     if len(canon_inputs) == 1:
-        if is_linear_like and len(shape) >= 2:
+        if is_conv_or_multi and len(shape) >= 3:
+            # L2/L3 Conv/ResNet/VGG/DenseNet/ViT modules: vary batch dim safely while keeping spatial/channel dims valid
+            orig_b = max(1, int(shape[0]))
+            b_list = [1] if smoke_only else sorted({1, max(1, orig_b // 2), min(orig_b, 3)})
+            for idx, bsz in enumerate(b_list):
+                sh = [bsz] + shape[1:]
+                cases.append((f"ood_net_batch_{bsz}", [make_t(sh, 2050 + idx)]))
+            big = make_t([max(2, min(orig_b, 4)) * 2] + shape[1:], 2099)
+            cases.append(("ood_net_noncontig", [big[::2]]))
+        elif is_linear_like and len(shape) >= 2:
             # Keep last feature dim fixed to match Linear weight; vary batch/leading dims + non-contig
             for idx, bsz in enumerate([17] if smoke_only else [1, 17, 131, 257]):
                 sh = [bsz] + shape[1:]
@@ -151,6 +176,8 @@ def build_ood_cases(ref_mod, init_inputs: list[Any], canon_inputs: list[Any], de
             if len(shape) == 3:
                 if is_pool_like:
                     cand_shapes = [(2, 7, 65)] if smoke_only else [(1, 3, 33), (2, 7, 65), (5, 19, 257)]
+                    if v33_extra_ood and not smoke_only:
+                        cand_shapes.append((2, 4, 515))  # GPT-6.2-Sol audit 1-elem OOB boundary
                     for idx, sh in enumerate(cand_shapes):
                         cases.append((f"ood_pool3d_{sh}", [make_t(sh, 2400 + idx)]))
                     t = make_t((3, 65, 19), 2499).transpose(1, 2)
@@ -175,6 +202,11 @@ def build_ood_cases(ref_mod, init_inputs: list[Any], canon_inputs: list[Any], de
                 t = make_t((131, 17), 2599).transpose(0, 1)
                 assert not t.is_contiguous()
                 cases.append(("ood_2d_transpose_noncontig", [t]))
+                if v33_extra_ood and not smoke_only:
+                    # GPT-6.2-Sol audit: exposes CUDA grid.y > 65535 crashes on transposed 2D kernels
+                    t_gy = make_t((2, 65536), 2598).transpose(0, 1)
+                    assert not t_gy.is_contiguous()
+                    cases.append(("ood_2d_gridy_65536_noncontig", [t_gy]))
             else:
                 sh = [max(1, min(d, 19)) for d in shape]
                 cases.append((f"ood_nd_{tuple(sh)}", [make_t(sh, 2600)]))
@@ -191,25 +223,77 @@ def build_ood_cases(ref_mod, init_inputs: list[Any], canon_inputs: list[Any], de
         big_t = torch.randint(0, min(c_dim, 513), (66,), generator=g_t2, dtype=canon_inputs[1].dtype).to(device)
         cases.append(("ood_ce_noncontig", [big_p[::2], big_t[::2]]))
     elif len(canon_inputs) in (2, 3) and all(t.ndim == 2 and t.dtype.is_floating_point for t in canon_inputs):
-        # Multi-tensor float2D losses (e.g., L1_P98 KLDivLoss, L1_P99 TripletMarginLoss)
-        is_kldiv = "kldiv" in (ref_mod.__file__ or "").lower()
-        def make_loss_in(sh, base_seed):
-            outs = []
-            for k in range(len(canon_inputs)):
-                t = make_t(sh, base_seed + k * 31)
-                if is_kldiv:
-                    t = torch.softmax(t, dim=-1)
-                outs.append(t)
-            return outs
-        shapes = [(17, 131)] if smoke_only else [(1, 17), (17, 131), (65, 515)]
-        for idx, sh in enumerate(shapes):
-            cases.append((f"ood_loss2d_{sh}", make_loss_in(sh, 2800 + idx * 100)))
-        nonc = [t.transpose(0, 1) for t in make_loss_in((131, 17), 2999)]
-        if is_kldiv:
-            nonc = [torch.softmax(t, dim=-1) for t in make_loss_in((66, 131), 2999)]
-            nonc = [t[::2] for t in nonc]
-        cases.append(("ood_loss2d_noncontig", nonc))
-    return cases[:2] if smoke_only else cases
+        # Distinguish matrix-multiply-like (A[M,K], B[K,N]) vs same-shape multi-tensor losses (KLDiv/Triplet)
+        ref_src_low = Path(ref_mod.__file__).read_text(encoding="utf-8", errors="replace").lower() if ref_mod.__file__ else ""
+        is_kldiv = "kldiv" in ref_src_low or "kldiv" in (ref_mod.__file__ or "").lower()
+        is_matmul_pair = (
+            len(canon_inputs) == 2
+            and not is_kldiv
+            and canon_inputs[0].shape[1] == canon_inputs[1].shape[0]
+            and any(tok in ref_src_low for tok in ("matmul", "torch.mm", " @ ", "bmm", "einsum", "triu", "tril"))
+        )
+        if is_matmul_pair:
+            mm_shapes = [((17, 33), (33, 19))] if smoke_only else [
+                ((17, 17), (17, 17)),
+                ((17, 33), (33, 19)),
+                ((65, 131), (131, 67)),
+            ]
+            for idx, (s0, s1) in enumerate(mm_shapes):
+                cases.append((f"ood_mm_{s0[0]}x{s0[1]}x{s1[1]}", [make_t(s0, 2800 + idx * 10, canon_inputs[0]), make_t(s1, 2801 + idx * 10, canon_inputs[1])]))
+            a_nc = make_t((33, 17), 2991, canon_inputs[0]).transpose(0, 1)
+            b_nc = make_t((19, 33), 2992, canon_inputs[1]).transpose(0, 1)
+            cases.append(("ood_mm_noncontig", [a_nc, b_nc]))
+        else:
+            def make_loss_in(sh, base_seed):
+                outs = []
+                for k in range(len(canon_inputs)):
+                    t = make_t(sh, base_seed + k * 31, canon_inputs[k])
+                    if is_kldiv:
+                        t = torch.softmax(t, dim=-1)
+                    outs.append(t)
+                return outs
+            shapes = [(17, 131)] if smoke_only else [(1, 17), (17, 131), (65, 515)]
+            for idx, sh in enumerate(shapes):
+                cases.append((f"ood_loss2d_{sh}", make_loss_in(sh, 2800 + idx * 100)))
+            nonc = [t.transpose(0, 1) for t in make_loss_in((131, 17), 2999)]
+            if is_kldiv:
+                nonc = [torch.softmax(t, dim=-1) for t in make_loss_in((66, 131), 2999)]
+                nonc = [t[::2] for t in nonc]
+            cases.append(("ood_loss2d_noncontig", nonc))
+
+    # Filter out any OOD shape that the reference model itself rejects (e.g. fixed-dim L2/L3 modules),
+    # and guarantee at least one non-contiguous view of canonical inputs when generic scaling fails.
+    ref_chk = ref_mod.Model(*init_inputs).to(device).eval()
+    legal_cases: list[tuple[str, list[Any]]] = []
+    with torch.no_grad():
+        for cname, c_in in cases:
+            try:
+                _ = ref_chk(*c_in)
+                legal_cases.append((cname, c_in))
+            except Exception:
+                pass
+        if not legal_cases:
+            # Safe universal fallback: non-contiguous clone/slice on canonical shapes (if batch>=2) or fresh-seed canonical
+            fallback_in = []
+            made_nc = False
+            for idx, ct in enumerate(canon_inputs):
+                if isinstance(ct, torch.Tensor) and ct.ndim >= 2 and ct.shape[0] >= 2 and ct.numel() <= 64 * 1024 * 1024:
+                    # Interleave doubled batch and slice ::2 to produce guaranteed non-contiguous view of exact shape
+                    t_dev = make_t([ct.shape[0] * 2] + list(ct.shape[1:]), 2950 + idx, ct)[::2]
+                    fallback_in.append(t_dev)
+                    made_nc = True
+                elif isinstance(ct, torch.Tensor):
+                    fallback_in.append(make_t(list(ct.shape), 2950 + idx, ct))
+                else:
+                    fallback_in.append(ct)
+            try:
+                _ = ref_chk(*fallback_in)
+                legal_cases.append(("ood_canon_noncontig" if made_nc else "ood_canon_altseed", fallback_in))
+            except Exception:
+                pass
+    del ref_chk
+    torch.cuda.empty_cache()
+    return legal_cases[:2] if smoke_only else legal_cases
 
 
 # Analytical A30 Hardware Roofline table (HBM BW = 933 GB/s, FP32 no-TF32 = 10.32 TFLOPS)
@@ -258,15 +342,23 @@ def run_eval_in_process(
     task_id: str,
     seed: int = 1042,
     timing_trials: int = 100,
-    warmup: int = 5,
+    warmup: int = 10,
     ref_dry_run: bool = False,
+    gate_profile: str = "l12_pure_triton",
+    v33_extra_ood: bool = False,
 ) -> dict[str, Any]:
     import torch
     from torch.utils._python_dispatch import TorchDispatchMode
 
+    here = Path(__file__).resolve().parent
+    if str(here) not in sys.path:
+        sys.path.insert(0, str(here))
+    import hard_gate_v33 as hg33
+
     if ref_dry_run and reference_path.resolve() != candidate_path.resolve():
         raise ValueError("--ref-dry-run is ONLY permitted when candidate == reference!")
-    use_guard = not ref_dry_run
+    is_l3_fusion = (gate_profile == "l3_fusion_verified")
+    use_guard = (not ref_dry_run) and (not is_l3_fusion)
 
     torch.cuda.set_device(0)
     torch.backends.cuda.matmul.allow_tf32 = False
@@ -305,11 +397,13 @@ def run_eval_in_process(
         if matched:
             cand_model.load_state_dict(matched, strict=False)
 
-    is_l2 = task_id.upper().startswith("L2_")
-    atol = 1e-2 if is_l2 else 1e-4
-    rtol = 1e-2 if is_l2 else 1e-4
+    is_l2_or_l3 = task_id.upper().startswith(("L2_", "L3_"))
+    atol = 1e-2 if is_l2_or_l3 else 1e-4
+    rtol = 1e-2 if is_l2_or_l3 else 1e-4
+    total_triton_launches = 0
 
     def check_one(case_name: str, inputs: list[Any], guard: bool = True) -> dict[str, Any]:
+        nonlocal total_triton_launches
         disallowed_ops.clear()
         with torch.no_grad():
             ref_out = ref_model(*inputs)
@@ -324,26 +418,49 @@ def run_eval_in_process(
                 torch.cuda.empty_cache()
             else:
                 ref_cmp = ref_out
-            if guard:
-                with GuardMode():
+            with hg33.TritonLaunchCounter() as t_cnt:
+                if guard:
+                    with GuardMode():
+                        cand_out = cand_model(*inputs)
+                else:
                     cand_out = cand_model(*inputs)
-            else:
-                cand_out = cand_model(*inputs)
-            torch.cuda.synchronize()
+                torch.cuda.synchronize()
+            total_triton_launches += t_cnt.count
         if disallowed_ops:
             return {"case": case_name, "passed": False, "error": f"Forbidden ATen fallback: {sorted(set(disallowed_ops))[:6]}"}
         if isinstance(cand_out, (tuple, list)):
             cand_out = cand_out[0]
+        if tuple(cand_out.shape) != tuple(ref_cmp.shape):
+            return {"case": case_name, "passed": False, "error": f"Shape mismatch {tuple(cand_out.shape)} vs {tuple(ref_cmp.shape)}"}
+        if cand_out.dtype != ref_cmp.dtype:
+            return {"case": case_name, "passed": False, "error": f"Dtype mismatch {cand_out.dtype} vs {ref_cmp.dtype}"}
         if large_tensor:
-            cand_cmp = cand_out.detach().cpu()
-            del cand_out
+            # Compare in GPU chunks (64M elements = 256 MiB) to avoid slow CPU allclose & multi-GiB RAM spikes
+            flat_ref = ref_cmp.reshape(-1)
+            flat_cand = cand_out.reshape(-1)
+            n_el = flat_ref.numel()
+            chunk = 64 * 1024 * 1024
+            ok = True
+            max_diff = 0.0
+            for start in range(0, n_el, chunk):
+                end = min(n_el, start + chunk)
+                r_ch = flat_ref[start:end].to(device, non_blocking=False)
+                c_ch = flat_cand[start:end]
+                if r_ch.dtype.is_floating_point:
+                    if not bool(torch.allclose(c_ch, r_ch, rtol=rtol, atol=atol, equal_nan=True)):
+                        ok = False
+                    d = float((c_ch.float() - r_ch.float()).abs().max().item())
+                else:
+                    if not bool(torch.equal(c_ch, r_ch)):
+                        ok = False
+                    d = float((c_ch.long() - r_ch.long()).abs().max().item())
+                if d > max_diff:
+                    max_diff = d
+                del r_ch
+            del flat_ref, flat_cand, ref_cmp, cand_out
             torch.cuda.empty_cache()
-        else:
-            cand_cmp = cand_out
-        if tuple(cand_cmp.shape) != tuple(ref_cmp.shape):
-            return {"case": case_name, "passed": False, "error": f"Shape mismatch {tuple(cand_cmp.shape)} vs {tuple(ref_cmp.shape)}"}
-        if cand_cmp.dtype != ref_cmp.dtype:
-            return {"case": case_name, "passed": False, "error": f"Dtype mismatch {cand_cmp.dtype} vs {ref_cmp.dtype}"}
+            return {"case": case_name, "passed": ok, "max_diff": max_diff}
+        cand_cmp = cand_out
         if ref_cmp.dtype.is_floating_point:
             ok = bool(torch.allclose(cand_cmp, ref_cmp, rtol=rtol, atol=atol, equal_nan=True))
             max_diff = float((cand_cmp.float() - ref_cmp.float()).abs().max().item()) if ref_cmp.numel() > 0 else 0.0
@@ -356,7 +473,9 @@ def run_eval_in_process(
     # Build OOD cases using CPU reference shapes first so ood-smoke uses minimal VRAM (<200 MiB)!
     torch.manual_seed(seed)
     canon0_cpu = list(ref_mod.get_inputs())
-    ood_cases = build_ood_cases(ref_mod, init_inputs, canon0_cpu, device, smoke_only=(mode == "ood-smoke"))
+    ood_cases = build_ood_cases(
+        ref_mod, init_inputs, canon0_cpu, device, smoke_only=(mode == "ood-smoke"), v33_extra_ood=v33_extra_ood
+    )
     del canon0_cpu
 
     case_results: list[dict[str, Any]] = []
@@ -377,8 +496,9 @@ def run_eval_in_process(
                 }
         return {"task_id": task_id, "mode": mode, "all_pass": True, "cases": case_results}
 
-    # Full final evaluation: 5 canonical + all OOD cases
-    for i in range(5):
+    # Full final evaluation: 5 canonical (1 in --ref-dry-run) + all OOD cases
+    n_canon = 1 if ref_dry_run else 5
+    for i in range(n_canon):
         torch.manual_seed(seed + i)
         torch.cuda.manual_seed_all(seed + i)
         inps = [t.to(device) if isinstance(t, torch.Tensor) else t for t in ref_mod.get_inputs()]
@@ -443,20 +563,36 @@ def run_eval_in_process(
     ref_med = statistics.median(ref_times)
     cand_med = statistics.median(cand_times)
     speedup = ref_med / cand_med if cand_med > 0 else 0.0
+    clk = hg33.query_gpu_clock_fingerprint(0)
+    l3_verdict = None
+    final_pass = True
+    if is_l3_fusion and not ref_dry_run:
+        ast_rej = hg33.hard_gate_v33_pre_eval_lint(candidate_path.read_bytes())
+        l3_verdict = hg33.check_l3_fusion_gate(
+            ast_rejects=ast_rej,
+            all_dist_passed=True,
+            custom_triton_launches=total_triton_launches,
+            speedup_eager=speedup,
+        )
+        final_pass = bool(l3_verdict["passed"])
     return {
         "task_id": task_id,
         "mode": mode,
+        "gate_profile": gate_profile,
         "source": str(candidate_path),
-        "contract_id": "strict-universal-final-v2",
-        "all_pass": True,
+        "contract_id": "strict-universal-final-v3.3" if (v33_extra_ood or is_l3_fusion) else "strict-universal-final-v2",
+        "all_pass": final_pass,
         "valid": True,
         "correct": True,
         "cases_passed": len(case_results),
         "cases_total": len(case_results),
+        "custom_triton_launches": total_triton_launches,
+        "l3_gate_verdict": l3_verdict,
         "candidate_ms": round(cand_med, 6),
         "reference_ms": round(ref_med, 6),
         "speedup_eager": round(speedup, 6),
         "gpu_name": torch.cuda.get_device_name(0),
+        "gpu_clock": clk,
         **attach_roofline(task_id, cand_med, ref_med),
     }
 
@@ -468,8 +604,11 @@ def main() -> int:
     ap.add_argument("--task-id", required=True)
     ap.add_argument("--output", type=Path, default=None)
     ap.add_argument("--mode", choices=("final", "ood-smoke"), default="final")
+    ap.add_argument("--gate-profile", choices=("l12_pure_triton", "l3_fusion_verified"), default="l12_pure_triton")
+    ap.add_argument("--v33-extra-ood", action="store_true")
     ap.add_argument("--seed", type=int, default=1042)
     ap.add_argument("--timing-trials", type=int, default=100)
+    ap.add_argument("--warmup", type=int, default=10)
     ap.add_argument("--strip-template", action="store_true")
     ap.add_argument("--ref-dry-run", action="store_true", help="Allow ref-vs-ref dry-run without ATen guard")
     args = ap.parse_args()
@@ -493,7 +632,10 @@ def main() -> int:
             task_id=args.task_id,
             seed=args.seed,
             timing_trials=args.timing_trials,
+            warmup=args.warmup,
             ref_dry_run=args.ref_dry_run,
+            gate_profile=args.gate_profile,
+            v33_extra_ood=args.v33_extra_ood,
         )
         res["stripped_template"] = bool(tmp_file is not None)
     except Exception as e:

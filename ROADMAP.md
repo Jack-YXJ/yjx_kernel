@@ -94,7 +94,7 @@
 | **X02** | 四代 GPU 2×2 跨架构解耦（V100S / T4 / A30 / L4）+ Ada L4 闭环恢复 | ✅ 已闭环 | [`results/cross_gpu_20261208/V100S_XVAL_20261208_SUMMARY.md`](results/cross_gpu_20261208/V100S_XVAL_20261208_SUMMARY.md) · [`L4_EXTENDED_L2_XVAL_20261208_SUMMARY.md`](results/cross_gpu_20261208/L4_EXTENDED_L2_XVAL_20261208_SUMMARY.md) · [`fig5_4gpu_2x2_decoupling.png`](deliverables/assets_20261208/fig5_4gpu_2x2_decoupling.png) |
 | **X03** | A30 四卡 SM 频率锁死诊断（`930 vs 1440 MHz`）与满频口径还原 | ✅ 已闭环 | [`deliverables/assets_20261208/fig8_clock_lock_diag.png`](deliverables/assets_20261208/fig8_clock_lock_diag.png) · [`waveA_gpu0_unified_with_compile_20261208.json`](results/waveA_3arm_ablation_20261208/waveA_gpu0_unified_with_compile_20261208.json) |
 | **X04** | 独立大模型（GPT-6.2-Sol）逐行对抗源码审计（0 作弊 / 沉淀 v3.3 边界） | ✅ 已闭环 | 详见 [`GPU_Kernel进化优化_完整实验历程与全量成果汇报_20261208.pptx`](deliverables/GPU_Kernel进化优化_完整实验历程与全量成果汇报_20261208.pptx) P13 & [`15页PPT逐页完整讲稿`](deliverables/GPU_Kernel进化优化_15页PPT逐页完整讲稿_20261208.md) |
-| **X05** | 完整汇报可视化成品链（8 张 300-DPI 图 + 15 页 PPTX + 逐页讲稿 + 看板） | ✅ 已闭环 | [`deliverables/`](deliverables/) · [`scripts/deliverables_20261208/`](scripts/deliverables_20261208/) |
+| **X05** | 完整汇报可视化成品链（8 张 300-DPI 图 + 16 页 PPTX + 逐页讲稿 + 看板） | ✅ 已闭环 | [`deliverables/`](deliverables/) · [`scripts/deliverables_20261208/`](scripts/deliverables_20261208/) |
 
 ---
 

@@ -1,0 +1,109 @@
+--- baseline/pi/extension.ts.v22
++++ baseline/pi/extension.ts.v23
+@@ -24,6 +24,14 @@
+   pi.registerProvider("local_3425", {
+     api: "openai-completions",
+     streamSimple: (model: any, context: any, options: any) =>
+       boundedStream(api.streamSimple, model, context, options, budget, config, createAssistantMessageEventStream)
+   });
++  // Experience v2.3: OpenKodo OpenAI-compatible provider (reads OPENKODO_API_KEY from env only)
++  pi.registerProvider("openkodo", {
++    api: "openai-completions",
++    baseUrl: process.env.OPENKODO_BASE_URL || "https://api.openkodo.ai/v1",
++    streamSimple: (model: any, context: any, options: any) =>
++      boundedStream(api.streamSimple, model, context, options, budget, config, createAssistantMessageEventStream)
++  });
+   if (!process.env.BASELINE_EXTRACTION && !process.env.BASELINE_PI_WIKI_INTENT) {
+@@ -60,11 +68,14 @@
+   const guardrailStyle = (process.env.STARMIND_EXP_GUARDRAIL_STYLE || "advisory").trim().toLowerCase();
+   const cwdMatch = /[/\\]e0*([0-9]+)(?:[-/\\]|$)/.exec(process.cwd());
+   const currentEpisode = cwdMatch ? Number(cwdMatch[1]) : 1;
+-  const phasedEp23 = (routingMode === "v21_phased_hybrid" || routingMode === "v22_adaptive") && currentEpisode >= 2;
++  const isV23 = routingMode === "v23_throttled";
++  const isAdaptive = routingMode === "v22_adaptive" || isV23;
++  const phasedEp23 = (routingMode === "v21_phased_hybrid" || isAdaptive) && currentEpisode >= 2;
+   const activeIdsRaw = (process.env.STARMIND_EXP_ACTIVE_INJECT_IDS || "").trim();
++  const initialInjectIds = activeIdsRaw ? activeIdsRaw.split(",").map((s) => s.trim()).filter(Boolean) : [];
+   let v22Playbook: any = null;
+-  if (routingMode === "v22_adaptive") {
++  if (isAdaptive) {
+     try {
+       const inlinePb = (process.env.STARMIND_EXP_V22_PLAYBOOK_JSON || "").trim();
+       if (inlinePb) {
+@@ -78,6 +89,11 @@
+   const v22InjectedBuckets = new Set<string>();
++  const v23InjectedCardIds = new Set<string>(initialInjectIds);
++  const v23MaxDynInj = Number(v22Playbook?.limits?.max_dynamic_injections ?? (isV23 ? 2 : 99));
++  const v23MaxTotalCards = Number(v22Playbook?.limits?.max_total_cards ?? (isV23 ? 4 : 99));
++  let v23DynInjCount = 0;
+   const v22PendingRescues: Array<{ trigger: string; card: any }> = [];
+   let v22EvalFailStreak = 0;
+@@ -117,15 +133,38 @@
+       } catch (_e) {}
+   }
+-  if (routingMode === "v22_adaptive" && v22Playbook && v22Playbook.buckets) {
++  if (isAdaptive && v22Playbook && v22Playbook.buckets) {
+     const queueBucket = (bucketName: string, triggerLabel: string) => {
++      const logThrottle = (reason: string) => {
++        if (!process.env.BASELINE_EXPERIENCE_LOG) return;
++        try {
++          fs.appendFileSync(process.env.BASELINE_EXPERIENCE_LOG, JSON.stringify({
++            event: "v23_inject_throttled",
++            episode: currentEpisode,
++            bucket: bucketName,
++            trigger: triggerLabel,
++            reason,
++            dyn_count: v23DynInjCount,
++            total_cards: v23InjectedCardIds.size,
++            time: new Date().toISOString(),
++          }) + "\n");
++        } catch (_e) {}
++      };
++      if (v23DynInjCount >= v23MaxDynInj || v23InjectedCardIds.size >= v23MaxTotalCards) {
++        logThrottle("cap_reached");
++        return;
++      }
+       if (v22InjectedBuckets.has(bucketName)) {
++        logThrottle("duplicate_bucket");
+         return;
+       }
+       const cards = v22Playbook.buckets?.[bucketName];
+       if (!Array.isArray(cards) || cards.length === 0) return;
++      const remSlots = Math.max(0, v23MaxTotalCards - v23InjectedCardIds.size);
++      const fresh = cards.filter((c: any) => !v23InjectedCardIds.has(String(c?.id || ""))).slice(0, remSlots);
++      if (fresh.length === 0) {
++        logThrottle("duplicate_or_empty_cards");
++        return;
++      }
+       v22InjectedBuckets.add(bucketName);
+-      for (const c of cards) {
++      v23DynInjCount += 1;
++      for (const c of fresh) {
++        v23InjectedCardIds.add(String(c?.id || ""));
+         v22PendingRescues.push({ trigger: triggerLabel, card: c });
+       }
+     };
+@@ -206,7 +245,7 @@
+       (activeInjectBanner && includeFullEnv ? activeInjectBanner : "") +
+       (() => {
+-        if (routingMode !== "v22_adaptive" || v22PendingRescues.length === 0) return "";
++        if (!isAdaptive || v22PendingRescues.length === 0) return "";
+         const drained = v22PendingRescues.splice(0, v22PendingRescues.length);
+         const triggers = Array.from(new Set(drained.map((d) => d.trigger))).join(",");
+         const blocks = drained.map(({ trigger, card }) => {
+@@ -216,7 +255,7 @@
+         if (process.env.BASELINE_EXPERIENCE_LOG) {
+           try {
+             fs.appendFileSync(process.env.BASELINE_EXPERIENCE_LOG, JSON.stringify({
+-              event: "v22_dynamic_inject",
++              event: isV23 ? "v23_dynamic_inject" : "v22_dynamic_inject",
+               episode: currentEpisode,
+               trigger: triggers,
+               time: new Date().toISOString(),
+               cards: drained.map(({ card }) => ({ id: card.id, version: card.version || 1 })),
+             }) + "\n");
+           } catch (_e) {}
+         }
+-        return `\n[EXPERIENCE v2.2 DYNAMIC SYMPTOM/BOTTLENECK RESCUE — trigger=${triggers}]\n` + blocks.join("\n\n") + "\n";
++        return `\n[EXPERIENCE ${isV23 ? "v2.3 THROTTLED" : "v2.2"} DYNAMIC SYMPTOM/BOTTLENECK RESCUE — trigger=${triggers}]\n` + blocks.join("\n\n") + "\n";
+       })() +

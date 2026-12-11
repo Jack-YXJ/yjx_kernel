@@ -1,5 +1,6 @@
-"""Build the complete 15-slide Executive Research Presentation Deck (2026-12-08 Final).
-Covers full experimental journey (Nov 25 - Dec 8, 2026) and all verified results:
+"""Build the complete 16-slide Executive Research Presentation Deck (2026-12-09 Updated).
+Covers full experimental journey (Nov 19 baseline + Nov 25 - Dec 8, 2026 mainline):
+  - Phase 0 (Nov 19): Early Direct vs AKA (Starmind) 2x2 baseline & Step 2b pivot
   - HardGate v3 / v3.2 51-winner backscan
   - Experience v2.2 architecture & A30 mainline + Wave 3 0-exp bootstrapping
   - 4-GPU 2x2 cross-architecture decoupling (Volta V100S / Turing T4 / Ampere A30 / Ada L4)
@@ -7,7 +8,8 @@ Covers full experimental journey (Nov 25 - Dec 8, 2026) and all verified results
   - Unified idle single-GPU vs torch.compile (Inductor) 6/6 sweep
   - Flagship Triton kernel anatomy (L1_P40 / L1_P88 / L2_P99)
   - A30 930 vs 1440 MHz SM clock-lock root-cause diagnostic + GPT-6.2-Sol adversarial audit
-  - Experience v2.3 + HardGate v3.3 roadmap
+  - Minimalist framework retrospective & outlook (Direct + HardGate in the era of stronger LLMs)
+  - Experience v2.3 + HardGate v3.3 + M5 Pareto roadmap
 Uses pure standard-library OOXML (zero python-pptx dependency) with full XML validation.
 """
 from __future__ import annotations
@@ -29,7 +31,7 @@ SLIDE_W_PT = 960
 SLIDE_H_PT = 540
 SLIDE_W = SLIDE_W_PT * PT
 SLIDE_H = SLIDE_H_PT * PT
-TOTAL_PAGES = 15
+TOTAL_PAGES = 16
 
 # Palette (uppercase hex without '#')
 C_NAVY = "0F172A"
@@ -366,7 +368,7 @@ def build_slides() -> list[SlideBuilder]:
     )
     s.add_textbox(
         54, 192, 852, 46,
-        [{"text": "HardGate v3/v3.2 反作弊体系 · Experience v2.2 硬件参数化与 0 经验自举 · 四代 GPU 2×2 架构解耦 (V100S/T4/A30/L4) · Wave A 18/18 严格三臂消融 · 同卡对标 torch.compile 6/6 全胜 · A30 锁频根因与独立对抗审计", "size": 11.8, "color": "CBD5E1", "line_pct": 130}],
+        [{"text": "HardGate v3/v3.2 反作弊体系 · Experience v2.2 硬件参数化与 0 经验自举 · 四代 GPU 2×2 架构解耦 (V100S/T4/A30/L4) · Wave A 18/18 严格三臂消融 · 同卡对标 torch.compile 6/6 全胜 · 前期 2×2 反思与极简框架展望", "size": 11.8, "color": "CBD5E1", "line_pct": 130}],
         pad_lr_pt=0,
     )
     kpis = [
@@ -393,18 +395,18 @@ def build_slides() -> list[SlideBuilder]:
         pad_lr_pt=0,
     )
     s.notes = [
-        "开场用 30 秒讲清整份汇报的主线：我们不是挑几个漂亮算子报喜，而是完整走完了「立规打假 -> 机制演进 -> 四代跨卡解耦 -> 严格三臂消融与编译对标 -> 硬件锁频破案与独立对抗审计」的五阶段闭环。",
+        "开场用 30 秒讲清整份汇报的主线：我们不是挑几个漂亮算子报喜，而是完整走完了「前期 Direct vs AKA 基线诊断 -> 立规打假 -> 机制演进 -> 四代跨卡解耦 -> 严格三臂消融与编译对标 -> 硬件锁频破案与极简框架展望」的科研闭环。",
     ]
     slides.append(s)
 
     # ==========================================================================
-    # SLIDE 2: 01 · Complete 5-Phase Research Journey Timeline
+    # SLIDE 2: 01 · Complete Research Journey Timeline (Phase 0 + Phase 1..5)
     # ==========================================================================
     s = SlideBuilder()
     s.add_header(
-        "01 · 实验全历程总览（2026.11.25 – 2026.12.08）",
-        "五阶段迭代闭环：从「反作弊立规」到「四代跨卡、编译对标与对抗审计」",
-        "每一个新阶段均由上一阶段实测暴露的真问题驱动，形成可追溯、可复现的科研演进主线",
+        "01 · 实验全历程总览（前序 11.19 基线 ＋ 主线 2026.11.25 – 12.08）",
+        "从「Direct vs. AKA 2×2」到「立规、自举、跨卡、编译对标与对抗审计」",
+        "每个新阶段均由前一阶段暴露的真问题驱动，并在文末回溯前序基线引出“强模型+极简框架”展望",
         2,
     )
     phases = [
@@ -440,37 +442,49 @@ def build_slides() -> list[SlideBuilder]:
         ),
     ]
     # Horizontal progress bar connector
-    s.add_rect(54, 108, 852, 4, fill=C_BORDER, name="TimelineBar")
+    s.add_rect(54, 102, 852, 4, fill=C_BORDER, name="TimelineBar")
     for i, (ptitle, pdate, col, bg, pain, act, out) in enumerate(phases):
         px = 36 + i * 180
-        # Phase dot + header badge
-        s.add_rect(px + 72, 101, 18, 18, fill=col, rounded=True)
-        s.add_textbox(px + 72, 102, 18, 16, [{"text": str(i + 1), "size": 9, "bold": True, "color": C_WHITE, "align": "c"}], pad_lr_pt=0, pad_tb_pt=0, valign="ctr")
-        s.add_rect(px, 128, 168, 368, fill=C_WHITE, border=col, border_pt=1.0, rounded=True)
-        s.add_rect(px, 128, 168, 42, fill=bg, border=col, border_pt=0.75, rounded=True)
+        s.add_rect(px + 72, 95, 18, 18, fill=col, rounded=True)
+        s.add_textbox(px + 72, 96, 18, 16, [{"text": str(i + 1), "size": 9, "bold": True, "color": C_WHITE, "align": "c"}], pad_lr_pt=0, pad_tb_pt=0, valign="ctr")
+        s.add_rect(px, 120, 168, 326, fill=C_WHITE, border=col, border_pt=1.0, rounded=True)
+        s.add_rect(px, 120, 168, 39, fill=bg, border=col, border_pt=0.75, rounded=True)
         s.add_textbox(
-            px + 6, 132, 156, 36,
+            px + 6, 123, 156, 34,
             [
-                {"text": ptitle, "size": 10.5, "bold": True, "color": col, "align": "c", "spc_aft": 1},
-                {"text": pdate, "size": 8.5, "bold": True, "color": C_SLATE, "align": "c"},
+                {"text": ptitle, "size": 10.2, "bold": True, "color": col, "align": "c", "spc_aft": 1},
+                {"text": pdate, "size": 8.2, "bold": True, "color": C_SLATE, "align": "c"},
             ],
             pad_lr_pt=2, pad_tb_pt=1,
         )
         s.add_textbox(
-            px + 8, 178, 152, 312,
+            px + 8, 164, 152, 276,
             [
-                {"text": "【发现问题】", "size": 9.2, "bold": True, "color": C_RED, "spc_aft": 2},
-                {"text": pain, "size": 9.1, "color": C_SLATE, "spc_aft": 10, "line_pct": 122},
-                {"text": "【核心动作】", "size": 9.2, "bold": True, "color": C_NAVY, "spc_aft": 2},
-                {"text": act, "size": 9.1, "color": C_NAVY, "spc_aft": 10, "line_pct": 122},
-                {"text": "【实证成果】", "size": 9.2, "bold": True, "color": col, "spc_aft": 2},
-                {"text": out, "size": 9.1, "bold": True, "color": C_NAVY, "line_pct": 122},
+                {"text": "【发现问题】", "size": 8.9, "bold": True, "color": C_RED, "spc_aft": 1.5},
+                {"text": pain, "size": 8.7, "color": C_SLATE, "spc_aft": 7, "line_pct": 116},
+                {"text": "【核心动作】", "size": 8.9, "bold": True, "color": C_NAVY, "spc_aft": 1.5},
+                {"text": act, "size": 8.7, "color": C_NAVY, "spc_aft": 7, "line_pct": 116},
+                {"text": "【实证成果】", "size": 8.9, "bold": True, "color": col, "spc_aft": 1.5},
+                {"text": out, "size": 8.7, "bold": True, "color": C_NAVY, "line_pct": 116},
             ],
             pad_lr_pt=2, pad_tb_pt=2,
         )
+    s.add_textbox(
+        36, 454, 888, 50,
+        [
+            {
+                "runs": [
+                    {"text": "Phase 0 · 前序基线原点（11.10 – 11.19，Direct vs. AKA 2×2）：", "size": 8.9, "bold": True, "color": C_NAVY},
+                    {"text": "轻量 3 轮 Direct (full-v2) 仅耗均 134k Token 即达 ~838 GB/s（3/3 过盲测，短板在 V1 泛化仅 27/36）；原版 AKA (Starmind) 耗 4.61M 仅 0/3 晋升。Step 2b 加装 HardGate v2 后逆转至 3/3 且泛化反超（34/36），促使团队于 11.25 并轨 AKA/Pi 底座开展机制主线（详见 P15 回溯与极简框架展望）。", "size": 8.6, "color": C_SLATE},
+                ],
+                "line_pct": 118,
+            }
+        ],
+        fill=C_ROW_ALT, border=C_NAVY2, rounded=True, pad_lr_pt=10, pad_tb_pt=5, name="Phase0Bar",
+    )
     s.notes = [
-        "这页是最适合口头讲「实验历程」的骨架页：按时间顺序把近两周的探索压缩成 5 个因果相扣的阶段。",
-        "重点突出：我们不是一帆风顺套模板，而是每一次遇到真异常（INT8 作弊、L1_P44 负迁移、T4 OOM、Wave A v2.2 过度注入、A30 锁频分母漂移）都深挖到底并形成可复现的工程解法。",
+        "这页是最适合口头讲「实验历程」的骨架页：底部补齐了 11.10–11.19 的 Phase 0 前序基线（Direct vs. AKA 2×2），向上串联起 11.25–12.08 的五个主线迭代阶段。",
+        "重点突出：团队之所以 11.25 后全面并轨 AKA/Pi，是因为 Step 2b 加门禁后泛化反超至 34/36；而 Direct 仅 134k Token 的低成本记忆，会在第 15 页作为关键范式反思重新点亮。",
     ]
     slides.append(s)
 
@@ -949,76 +963,147 @@ def build_slides() -> list[SlideBuilder]:
             fill=C_WHITE, border=C_BORDER, rounded=True, pad_lr_pt=9, pad_tb_pt=6,
         )
     s.notes = [
-        "左边讲清楚我们做到了什么、有多硬；右边坦诚交代 4 项已知局限，正好无缝衔接到最后一页的 v2.3 / v3.3 演进路线。",
+        "左边讲清楚我们做到了什么、有多硬；右边坦诚交代 4 项已确认工程边界，接着用下一页补充最深层的“框架复杂度 vs 强模型能力”反思。",
     ]
     slides.append(s)
 
     # ==========================================================================
-    # SLIDE 15: Dark Navy Finale — Experience v2.3 & HardGate v3.3 Roadmap
+    # SLIDE 15: 11 · Retrospective & Minimalist Framework Thesis (Phase 0 2x2)
+    # ==========================================================================
+    s = SlideBuilder()
+    s.add_header(
+        "11 · 范式反思与前瞻（补齐前期 11.19 基线对照）",
+        "重温 Direct vs. AKA 2×2：强模型时代，更简单的框架或可实现更好效果",
+        "回溯 11.19 轻量基线被隐去后的 10×–30× 成本落差，结合 Wave A 静态反超信号，重新审视脚手架复杂度",
+        15,
+    )
+    t15_rows = [
+        [{"text": "象限"}, {"text": "框架 × 模型 (L1_P47/48/49)"}, {"text": "Token 消耗"}, {"text": "严格 final-v2 / V1"}, {"text": "关键诊断与去向"}],
+        [{"text": "Q1", "bold": True}, {"text": "Starmind (AKA) × deepseek"}, {"text": "8.58–12.22M/题"}, {"text": "0/9 PASS (FAIL)", "color": C_RED, "bold": True}, {"text": "7/9 含 PyTorch 回退；另跑[1,1,1]崩"}],
+        [{"text": "Q2", "bold": True}, {"text": "Direct (rounds6) × deepseek"}, {"text": "168k/199k/121k"}, {"text": "3/3 PASS (18/18)"}, {"text": "确定性三轮十万级 Token 稳过盲测"}],
+        [{"text": "Q3", "bold": True, "color": C_TEAL, "bg": C_TEAL_BG}, {"text": "Direct (full-v2) × gpt-6.1-sol", "bg": C_TEAL_BG}, {"text": "均 134,093", "bold": True, "color": C_TEAL, "bg": C_TEAL_BG}, {"text": "3/3 PASS · V1 27/36", "bg": C_TEAL_BG}, {"text": "仅 134k 跑 ~838 GB/s，短板在偏科 dim=1", "bg": C_TEAL_BG}],
+        [{"text": "Q4", "bold": True, "color": C_RED, "bg": C_RED_BG}, {"text": "Starmind (off) × gpt-6.1-sol", "bg": C_RED_BG}, {"text": "合计 4,607,589", "color": C_RED, "bold": True, "bg": C_RED_BG}, {"text": "0/3 晋升 (FAIL)", "color": C_RED, "bold": True, "bg": C_RED_BG}, {"text": "比 Q3 贵 11.45× 却零合法晋升", "bg": C_RED_BG}],
+        [{"text": "Step 2b", "bold": True}, {"text": "Starmind+HG v2 × gpt-6.1-sol"}, {"text": "合计 1,847,094"}, {"text": "3/3 PASS · V1 34/36", "bold": True, "color": C_TEAL}, {"text": "加硬门禁逆转且泛化反超 Direct"}],
+    ]
+    s.add_table(36, 88, [56, 152, 86, 108, 188], [24, 27, 27, 29, 29, 29], t15_rows, name="RetroTable")
+
+    s.add_textbox(
+        638, 88, 286, 165,
+        [
+            {"text": "为何 11.25 后“隐去”了 Direct？", "size": 10.5, "bold": True, "color": C_NAVY, "spc_aft": 5},
+            {"text": "• 泛化与接口动因：Step 2b 加硬门禁后泛化达 34/36（Phase B 更达 108/108），反超 Direct 的 27/36；且 Direct 缺多轮 NCU 与 list_notes 记忆接口。", "size": 8.6, "color": C_SLATE, "spc_aft": 5, "line_pct": 118},
+            {"text": "• 团队并轨切换：为统一基于共享 AKA/Pi 底座推进 20 题与 Experience v2.2，11.25 起所有消融只在底座内对比 EXP_OFF 与 v2.2，未再交叉复测 Direct。", "size": 8.6, "color": C_SLATE, "line_pct": 118},
+        ],
+        fill=C_ROW_ALT, border=C_NAVY2, rounded=True, pad_lr_pt=10, pad_tb_pt=8,
+    )
+
+    s.add_textbox(
+        36, 266, 434, 236,
+        [
+            {"text": "诚实复盘：跨框架 Cost-per-Success 盲区与噪声证据", "size": 10.8, "bold": True, "color": C_AMBER, "spc_aft": 6},
+            {"text": "1. 数量级成本差尚未定界（134k vs. 1.42M–7.8M）：", "size": 9.4, "bold": True, "color": C_NAVY, "spc_aft": 2},
+            {"text": "Wave 3 虽将首晋升开销压低 68% 至 1.42M，Wave A 单题仍均耗 6.8M–7.8M Token；而当年 Direct 仅 134k 即跑出 ~838 GB/s（相差 10×–30×）。除 L2_P99 类极难融合算子外，重型 Agent 底座是否具备正性价比仍缺正面对比。", "size": 8.7, "color": C_SLATE, "spc_aft": 8, "line_pct": 118},
+            {"text": "2. 同底座内已现“复杂编排稀释效应”：", "size": 9.4, "bold": True, "color": C_NAVY, "spc_aft": 2},
+            {"text": "Wave A (18/18) 中机制克制的静态顶卡组 FLAT_LOTO（6/6 纯 Triton · 5/6 双门禁）全面胜出重动态架构 V22_LOTO（4/6 · 3/6），证明繁杂状态机与过度注入极易稀释强模型核心分块推理焦点。", "size": 8.7, "color": C_SLATE, "line_pct": 118},
+        ],
+        fill=C_AMBER_BG, border=C_AMBER, rounded=True, pad_lr_pt=12, pad_tb_pt=9,
+    )
+
+    s.add_textbox(
+        490, 266, 434, 236,
+        [
+            {"text": "后续核心展望：强模型时代的“重约束 + 极简框架”假说", "size": 10.8, "bold": True, "color": "5EEAD4", "spc_aft": 6},
+            {"text": "核心判断：在基础模型自身能力越来越强的今天，也许更简单的框架也能实现更好效果！", "size": 9.6, "bold": True, "color": "FBBF24", "spc_aft": 6, "line_pct": 120},
+            {"text": "• 强裁判 · 弱脚手架（Direct + HardGate v3.2/v3.3）：保留 AST / DispatchMode / 极端分布压测与实测时钟硬门禁，剥离厚重多轮上下文历史，让新一代强推理模型在 1–3 轮极简短循环内高效精修，冲击十万级 Token 帕累托最优。", "size": 8.7, "color": "E2E8F0", "spc_aft": 6, "line_pct": 118},
+            {"text": "• 按需升级路由（Complexity-Gated Escalation）：常规算子由极简框架 + 1–2 张精选净卡极速收口；仅当遭遇 L2_P99 类硬骨头性能平台期时，才按需唤醒定向搜索，兼顾极低开销与绝对上限。", "size": 8.7, "color": "E2E8F0", "line_pct": 118},
+        ],
+        fill=C_NAVY, border=C_TEAL, border_pt=1.5, rounded=True, pad_lr_pt=12, pad_tb_pt=9,
+    )
+    s.notes = [
+        "这页是给整场汇报画龙点睛的方法论反思页：主动把 11.19 被“遗忘”在归档里的 Direct vs. AKA 2×2 拉回台面。",
+        "讲透两个逻辑层次：第一，当时收敛至 AKA/Pi 是有工程依据的（Step 2b 泛化反超），但代价是长期没有回头做轻量 Direct 的性价比对照（134k vs 3M–7M Token）；第二，结合 Wave A 里极简静态 FLAT_LOTO 胜过复杂动态 V22_LOTO 的现象，在模型越来越强的今天，“硬核 HardGate 底座 + 极简轻框架”非常可能是更高效、更有潜力的下一代算子合成范式。",
+    ]
+    slides.append(s)
+
+    # ==========================================================================
+    # SLIDE 16: Dark Navy Finale — v2.3, v3.3 & Minimalist Framework Roadmap
     # ==========================================================================
     s = SlideBuilder(bg_hex=C_NAVY)
     s.add_rect(0, 0, 960, 6, fill=C_TEAL, name="TopStripe")
     s.add_textbox(
-        48, 34, 864, 38,
-        [{"text": "11 · 下一阶段演进路线：Experience v2.3 × HardGate v3.3 × 多架构拓展", "size": 20, "bold": True, "color": C_WHITE}],
+        48, 30, 864, 36,
+        [{"text": "12 · 下一阶段演进路线：极简框架对照 × Experience v2.3 × HardGate v3.3", "size": 19.5, "bold": True, "color": C_WHITE}],
         pad_lr_pt=0,
     )
     s.add_textbox(
-        48, 70, 864, 22,
-        [{"text": "直接针对 Wave A 消融、四代跨卡实证与独立对抗审计暴露的真实瓶颈，三条线并行推进", "size": 11.2, "color": "94A3B8"}],
+        48, 66, 864, 22,
+        [{"text": "吸收 Wave A 消融、独立源码审计与 Direct vs. AKA 范式反思，三条线并行推动可信赖轻量化演进", "size": 10.8, "color": "94A3B8"}],
         pad_lr_pt=0,
     )
     lanes = [
         (
-            "路线 1 · Experience v2.3 机制收敛",
-            "精准治理 Wave A 暴露的注入过载与预检盲区",
+            "路线 1 · Experience v2.3 收敛",
+            "治理由繁致杂：节流、去重与预检",
             "2DD4BF",
             [
-                "• 动态救援节流与卡片去重：单题注入设上限（如 ≤2 次 / 总加载 ≤4 张）并按失败指纹去重，杜绝 L2_P99 上下文稀释。",
-                "• Pre-Eval 轻量 AST + OOD 冒烟自愈：送测 GPU 前拦截 int.to() 与 nn.Parameter(torch.empty) 等低级硬伤，减少无效 Token 浪费。",
-                "• 算法不变量 × 硬件调度分层存储：把 L1 跨代通用原语与 L2 微架构分块参数彻底分层管理。",
+                "• 动态救援硬节流与指纹去重：单题注入设上限（≤2 次 / 总卡 ≤4 张），根治 L2_P99 上下文稀释。",
+                "• Pre-Eval 轻量 AST + OOD 冒烟自愈：送测前拦截 int.to() 与 nn.Parameter(torch.empty)，削减无效 Token。",
+                "• 算法不变量 × 硬件调度分层存储：把 L1 跨代原语与 L2 微架构分块解耦管理。",
             ],
         ),
         (
-            "路线 2 · HardGate v3.3 对抗门禁升级",
-            "消化 GPT-6.2-Sol 审计与硬件锁频诊断成果",
+            "路线 2 · HardGate v3.3 加固",
+            "把硬裁判焊死：越强框架越需强门禁",
             "38BDF8",
             [
-                "• 扩展极端数值压测集：新增高偏移低方差（专杀 E[x²]-E[x]²）与 2^30 局部脉冲（专杀 cumsum 差分）。",
-                "• 引入内存安全与高维边界：集成 compute-sanitizer --tool memcheck 抓 1-elem OOB 读，新增 grid.y>65535 与 >8D 非连续测试。",
-                "• 评测环境强制指纹化：自动记录目标卡实测 SM/HBM 频率、统一 64 MiB L2 Flush 规范并默认输出 vs Eager / vs torch.compile 双口径。",
+                "• 极端数值分布扩增：加入高偏移低方差（9999/10001 专杀方差归零）与 2^30 局部脉冲压测。",
+                "• 内存安全与高维边界：集成 compute-sanitizer --tool memcheck 抓 1-elem OOB 读及 grid.y>65535 / 9D 检测。",
+                "• 硬件环境强制指纹化：自动采集实测 SM/HBM 频率、统一 64 MiB L2 Flush 并双报 vs Eager / Compile。",
             ],
         ),
         (
-            "路线 3 · 统计置信度与高阶硬件拓展",
-            "从机制验证走向可发表级全矩阵基准",
+            "路线 3 · 极简对照与高阶扩展 (M5)",
+            "正面验证“强模型 + 简单框架”帕累托边界",
             "FBBF24",
             [
-                "• 补齐 Wave A rep2 / rep3 多随机种子消融，给出带标准差的统计显著性对比（EXP_OFF vs FLAT vs v2.3）。",
-                "• 依托 Colab 充裕算力余额（343.30 CU）与集群资源，将 LOTO 扩展至更多 L2 计算融合算子与 A100 / H100 等高阶架构。",
-                "• 探索硬件参数模板向异构加速卡（如国产 NPU / Triton-Ascend 显式 UB 与 Cube/Vector 分离架构）的泛化适配。",
+                "• 正面开展 Direct+HG v3.2/3.3 vs v2.3 对标：同等严格盲测下比较通过率、vs Compile 及单位成功成本。",
+                "• 补齐 Wave A rep2/rep3 多随机种子统计 CI，并用 343.30 CU 扩展更多 L2 融合与 A100/H100 架构。",
+                "• 探索按需升级调度及向国产 NPU / Triton-Ascend（显式 UB 与 Cube/Vector 分离）参数化泛化。",
             ],
         ),
     ]
     for i, (lt, lsub, lcol, pts) in enumerate(lanes):
         lx = 48 + i * 296
-        s.add_rect(lx, 112, 276, 344, fill=C_NAVY2, border="334155", rounded=True)
-        s.add_rect(lx, 112, 276, 5, fill=lcol)
+        s.add_rect(lx, 102, 276, 330, fill=C_NAVY2, border="334155", rounded=True)
+        s.add_rect(lx, 102, 276, 5, fill=lcol)
         paras = [
-            {"text": lt, "size": 12.2, "bold": True, "color": lcol, "spc_aft": 3},
-            {"text": lsub, "size": 9.0, "bold": True, "color": "94A3B8", "spc_aft": 9},
+            {"text": lt, "size": 11.8, "bold": True, "color": lcol, "spc_aft": 3},
+            {"text": lsub, "size": 8.9, "bold": True, "color": "94A3B8", "spc_aft": 8},
         ]
         for pt in pts:
-            paras.append({"text": pt, "size": 9.6, "color": "E2E8F0", "spc_aft": 7.5, "line_pct": 122})
-        s.add_textbox(lx + 13, 128, 250, 320, paras, pad_lr_pt=0)
+            paras.append({"text": pt, "size": 9.3, "color": "E2E8F0", "spc_aft": 6.5, "line_pct": 120})
+        s.add_textbox(lx + 13, 117, 250, 308, paras, pad_lr_pt=0)
 
     s.add_textbox(
-        48, 476, 864, 34,
-        [{"text": "汇报完毕 · 全部原始 JSON / 实测脚本 / 8 张 300-DPI 高清图均已归档至 deliverables/assets_20261208/   |   15 / 15", "size": 9.6, "color": "94A3B8", "align": "c"}],
+        48, 444, 864, 42,
+        [
+            {
+                "runs": [
+                    {"text": "核心展望总结：", "size": 9.8, "bold": True, "color": "FBBF24"},
+                    {"text": "以不可作弊的 HardGate 为刚性基座，对上层 Agent 框架敢于做“减法”——在模型能力持续跃升的今天，探索「更简单框架 + 按需微经验」在十万级 Token 成本下实现超越复杂编排的真实性能上限。", "size": 9.4, "color": "E2E8F0"},
+                ],
+                "line_pct": 118,
+            }
+        ],
+        fill=C_NAVY2, border="0F766E", border_pt=1.0, rounded=True, pad_lr_pt=12, pad_tb_pt=6,
+    )
+    s.add_textbox(
+        48, 496, 864, 24,
+        [{"text": "汇报完毕 · 全部原始 JSON / 实测脚本 / 8 张 300-DPI 高清图均已归档至 deliverables/assets_20261208/   |   16 / 16", "size": 9.2, "color": "94A3B8", "align": "c"}],
         pad_lr_pt=0,
     )
     s.notes = [
-        "收尾给出清晰、可立刻落地的三条演进路线：v2.3 治过度注入、v3.3 吸收独立审计与锁频诊断、算力端补多 seed 与高阶架构。",
+        "收尾不仅列出 v2.3 与 v3.3 的近期工程修复，更在路线 3 与底部核心展望里直接响应“强模型时代更简单框架能否实现更好效果”的研究命题：用极简 Direct+HardGate 与多轮进化正面同台竞技，把系统做到又硬又轻。",
     ]
     slides.append(s)
 

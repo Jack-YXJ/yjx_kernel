@@ -60,8 +60,8 @@
 | [`results/cross_gpu_20261208/HIGHEND_XVAL_20261208_SUMMARY.md`](../results/cross_gpu_20261208/HIGHEND_XVAL_20261208_SUMMARY.md) | 2026-12-08 | 高阶 Colab GPU (`A100/G4/H100`) 配额与实测状态记录 | ✅ 最新实测记录 |
 | [`results/stageA_ryan50_audit_20261208/STAGE_A_SUMMARY.md`](../results/stageA_ryan50_audit_20261208/STAGE_A_SUMMARY.md) | 2026-12-08 | Stage A 50 候选只读严格重评对照总结 | ✅ 最新一手审计 |
 | [`results/waveA_3arm_ablation_20261208/WAVE_A_3ARM_SUMMARY.md`](../results/waveA_3arm_ablation_20261208/WAVE_A_3ARM_SUMMARY.md) | 2026-12-08 | Wave A `18/18` 正式三臂受控消融全量汇总（配套 JSON 与 14 个优胜核及空闲 GPU 0 `vs torch.compile` 基准） | ✅ 最新一手实测 |
-| [`deliverables/GPU_Kernel进化优化_完整实验历程与全量成果汇报_20261208.pptx`](../deliverables/GPU_Kernel进化优化_完整实验历程与全量成果汇报_20261208.pptx) | 2026-12-08 | 最终 15 页 16:9 汇报 PPTX（涵盖全部 5 阶段、8 张 300-DPI 图、锁频破案与对抗审计） | ✅ 终版汇报成品 |
-| [`deliverables/GPU_Kernel进化优化_15页PPT逐页完整讲稿_20261208.md`](../deliverables/GPU_Kernel进化优化_15页PPT逐页完整讲稿_20261208.md) | 2026-12-08 | 对应 15 页 PPT 的完整逐页口播讲稿 + 3 个高压 Q&A 备查 | ✅ 终版汇报成品 |
+| [`deliverables/GPU_Kernel进化优化_完整实验历程与全量成果汇报_20261208.pptx`](../deliverables/GPU_Kernel进化优化_完整实验历程与全量成果汇报_20261208.pptx) | 2026-12-09 | 最终 16 页 16:9 汇报 PPTX（涵盖 Phase 0 2×2、主体 5 阶段、8 张 300-DPI 图、锁频破案、对抗审计与极简框架展望） | ✅ 终版汇报成品 |
+| [`deliverables/GPU_Kernel进化优化_15页PPT逐页完整讲稿_20261208.md`](../deliverables/GPU_Kernel进化优化_15页PPT逐页完整讲稿_20261208.md) | 2026-12-09 | 对应 16 页 PPT 的完整逐页口播讲稿 + 4 个高压 Q&A 备查 | ✅ 终版汇报成品 |
 | [`deliverables/科研探索与实验成果总汇报_20261208.md`](../deliverables/科研探索与实验成果总汇报_20261208.md) | 2026-12-08 | 00:39 阶段深度总汇报（顶部已补充 21:00 终版增量与锁频/`64 MiB` 校准声明） | ✅ 已校准无矛盾 |
 | [`deliverables/科研探索与实验汇报看板_20261208.html`](../deliverables/科研探索与实验汇报看板_20261208.html) | 2026-12-08 | 交互式实验数据看板 HTML | ✅ 配套成品 |
 

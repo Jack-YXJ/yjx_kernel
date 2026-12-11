@@ -112,7 +112,12 @@ def quantiles(vals: list[float]) -> dict:
     }
 
 
-def bench_fn(fn, inputs, l2_buf, warmup=6, trials=40) -> tuple[dict, int]:
+WARMUP_DEFAULT = int(os.environ.get("BENCH_WARMUP", "10"))
+TRIALS_DEFAULT = int(os.environ.get("BENCH_TRIALS", "100"))
+MIN_SM_MHZ = int(os.environ.get("BENCH_MIN_SM_MHZ", "0"))  # Set e.g. 1350 to reject 930 MHz clock-locked GPUs
+
+
+def bench_fn(fn, inputs, l2_buf, warmup=WARMUP_DEFAULT, trials=TRIALS_DEFAULT) -> tuple[dict, int]:
     with torch.no_grad():
         for _ in range(warmup):
             _ = fn(*inputs)
@@ -159,6 +164,10 @@ def main():
     del a, b, c
     torch.cuda.empty_cache()
     print("UNDER-GEMM-LOAD GPU STATE:", json.dumps(st_load), flush=True)
+    if MIN_SM_MHZ > 0 and st_load["sm_mhz"] < MIN_SM_MHZ:
+        raise RuntimeError(
+            f"GPU {GPU_INDEX} SM clock {st_load['sm_mhz']} MHz < required BENCH_MIN_SM_MHZ={MIN_SM_MHZ} MHz (clock-locked guard triggered)"
+        )
 
     manifest_path = Path("/data/weiruiyang2024/starmind_hardgate_v3_probe/audits/waveA_3arm_ablation_20261208/waveA_3arm_manifest.json")
     manifest = json.loads(manifest_path.read_text())
@@ -176,7 +185,9 @@ def main():
         "torch_version": torch.__version__,
         "allow_tf32": False,
         "l2_flush_mib": 64,
-        "trials": 40,
+        "warmup": WARMUP_DEFAULT,
+        "trials": TRIALS_DEFAULT,
+        "min_sm_mhz_guard": MIN_SM_MHZ,
         "pre_state": st0,
         "under_gemm_load_state": st_load,
         "tasks": {},
@@ -197,7 +208,7 @@ def main():
         with torch.no_grad():
             ref_out = ref_model(*inputs).detach().clone()
 
-        eager_stats, eager_sm = bench_fn(ref_model, inputs, l2_buf, warmup=6, trials=40)
+        eager_stats, eager_sm = bench_fn(ref_model, inputs, l2_buf)
         print(
             f"  Eager:         median={eager_stats['median_ms']:.4f} ms "
             f"(p10={eager_stats['p10_ms']:.4f}, p90={eager_stats['p90_ms']:.4f}) sm={eager_sm} MHz",
@@ -212,7 +223,7 @@ def main():
             with torch.no_grad():
                 comp_out = compiled_model(*inputs)
                 comp_diff = float((comp_out - ref_out).abs().max().item())
-            comp_stats, comp_sm = bench_fn(compiled_model, inputs, l2_buf, warmup=6, trials=40)
+            comp_stats, comp_sm = bench_fn(compiled_model, inputs, l2_buf)
             compile_res = {
                 "ok": True,
                 "mode": "default",
@@ -260,7 +271,7 @@ def main():
                 with torch.no_grad():
                     cand_out = cand_model(*inputs)
                     max_diff = float((cand_out - ref_out).abs().max().item())
-                cand_stats, cand_sm = bench_fn(cand_model, inputs, l2_buf, warmup=6, trials=40)
+                cand_stats, cand_sm = bench_fn(cand_model, inputs, l2_buf)
                 sp_eager = round(eager_stats["median_ms"] / cand_stats["median_ms"], 4)
                 sp_comp = round(compile_res["median_ms"] / cand_stats["median_ms"], 4) if compile_res.get("ok") else None
                 rl_1440 = ROOFLINE_A30_1440[tid]["roofline_ms"]

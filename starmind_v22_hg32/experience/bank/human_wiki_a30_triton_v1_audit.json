@@ -1,0 +1,187 @@
+{
+  "generated_at": "2026-12-11 15:05:59 +0800",
+  "total_raw": 852,
+  "prefilter_dropped_count": 478,
+  "llm_evaluated_count": 373,
+  "llm_dropped_count": 326,
+  "postcheck_rejected_count": 0,
+  "final_clean_cards_count": 47,
+  "prefilter_drop_summary": {
+    "non_triton_dsl:flydsl": 120,
+    "non_triton_dsl:cutedsl": 104,
+    "non_triton_dsl:gluon": 96,
+    "non_actionable_doc": 42,
+    "nextgen_hw_locked:blackwell": 37,
+    "nextgen_non_triton:blackwell-geforce/cuda": 27,
+    "low_precision_quant_topic": 20,
+    "non_nvidia_arch:amd/cdna3": 13,
+    "amd_specific_generic_doc": 7,
+    "nextgen_hw_locked:hopper": 6,
+    "nextgen_non_triton:zwm890p/cuda": 2,
+    "non_nvidia_arch:amd/cdna4": 2,
+    "non_nvidia_arch:amd/rdna4": 2
+  },
+  "postcheck_rejected": [],
+  "llm_dropped_sample": [
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.coalesced-access-load-store-width.common-causes-and-fixes",
+      "reason": "The heading names coalescing and instruction width but supplies no cause or fix."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.coalesced-access-load-store-width.core-principles",
+      "reason": "The heading supplies no concrete lane mapping, alignment condition, or load/store rule."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.coalesced-access-load-store-width.diagnostic-methods",
+      "reason": "The heading supplies no profiling metric, code inspection step, or diagnostic procedure."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.cross-architecture-conditional-compilation.pattern-runtime-architecture-detection",
+      "reason": "Architecture detection alone supplies no concrete kernel optimization or dispatch criteria."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.lds-bank-conflict-optimization.bank-architecture",
+      "reason": "The entry names LDS bank architecture without supplying a portable optimization or diagnostic."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.lds-bank-conflict-optimization.conflict-checking-for-ds-read-b128-and-ds-write-b128",
+      "reason": "The conflict checks depend on AMD-specific LDS instructions and lane grouping."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.lds-bank-conflict-swizzle.pattern-xor16-swizzle",
+      "reason": "The XOR16 pattern targets AMD LDS and supplies no mapping validated for A30 Triton."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.moe-2stage-fusion.pattern-mixed-moe-different-experts-with-different-precisions",
+      "reason": "The pattern depends on assigning different precisions to different experts."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.occupancy-optimization.relationship-between-vgpr-and-occupancy",
+      "reason": "The record centers on AMD VGPR allocation. The portable occupancy diagnostic is covered by the register-inspection card."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.profiling-tools-overview.memory-debugging",
+      "reason": "The entry supplies no memory failure mode, diagnostic procedure, or optimization criterion."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.roofline-analysis-methodology.2-tile-size-selection-guidance",
+      "reason": "The heading supplies no tile-selection criterion."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.roofline-analysis-methodology.3-cu-utilization-pre-check",
+      "reason": "The heading gives no utilization metric, threshold, or corrective action."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.roofline-analysis-methodology.4-utilization-assessment",
+      "reason": "The heading supplies no metric or interpretation rule."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.roofline-analysis-methodology.5-theoretical-performance-upper-bound-assessment",
+      "reason": "The heading supplies no performance model or traffic-accounting method."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.scratch-elimination-vgpr-spill.background",
+      "reason": "The record names register spills without supplying a diagnostic or remedy."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.scratch-elimination-vgpr-spill.common-causes-and-fixes",
+      "reason": "The supplied record lists no actual causes or fixes."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.scratch-elimination-vgpr-spill.diagnostic-methods",
+      "reason": "The supplied record specifies no diagnostic procedure or observable."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.scratch-elimination-vgpr-spill.vgpr-limits",
+      "reason": "The heading names AMD VGPR limits and gives no transferable register-budget rule."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.small-matrix-cu-utilization.cu-utilization-quick-reference",
+      "reason": "The heading identifies low grid utilization but supplies no scheduling technique or decision rule."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.small-matrix-cu-utilization.optimization-checklist",
+      "reason": "The record names a checklist without supplying any optimization steps."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.small-matrix-cu-utilization.optimizations-to-avoid-for-small-matrices-prevent-negative-optimization",
+      "reason": "The record identifies no optimization to avoid or condition under which it regresses."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.small-matrix-cu-utilization.when-to-use",
+      "reason": "The record supplies no technique or applicability criteria."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.software-pipelining.cdna3-register-based-pipeline",
+      "reason": "The pipeline is specific to AMD CDNA3."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.software-pipelining.cdna4-hardware-async-dma-pipeline",
+      "reason": "The pipeline depends on AMD CDNA4 asynchronous DMA."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.kernel-opt.software-pipelining.rdna4-tdm-async-copy",
+      "reason": "The asynchronous copy mechanism is specific to AMD RDNA4."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.ref-docs.ck-fmha-pipelines",
+      "reason": "AMD Composable Kernel implementation overview with no concrete Triton optimization."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.ref-docs.ck-memory-optimization",
+      "reason": "Centers on AMD CK memory abstractions and LDS pipelines, with traversal methods mentioned only by name."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.ref-docs.ck-moe-norm-conv",
+      "reason": "AMD CK operator catalog with no actionable pure-FP32 Triton guidance."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.ref-docs.ck-quantization-mx",
+      "reason": "Depends on AMD CK Tile and reduced-precision quantization."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.symptom.memory-bound",
+      "reason": "Names the bottleneck without a profiling check or optimization lever."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.symptom.pipeline-stalls",
+      "reason": "Names pipeline stalls without a diagnostic or scheduling change."
+    },
+    {
+      "source_wiki_id": "amd.generic.any.symptom.register-pressure",
+      "reason": "Names register pressure without a way to verify spills or adjust the schedule."
+    },
+    {
+      "source_wiki_id": "generic.generic.any.converter.pytorch-to-triton",
+      "reason": "The supplied migration overview gives no concrete optimization or pitfall."
+    },
+    {
+      "source_wiki_id": "generic.generic.any.kernel-opt.autotune-config-pruning.pattern-multi-dimensional-parameter-search-heuristic-pruning",
+      "reason": "The entry names heuristic pruning without giving a concrete pruning rule or resource model."
+    },
+    {
+      "source_wiki_id": "generic.generic.any.kernel-opt.grouped-gemm-deepgemm.pattern-multi-problem-gemm-batching",
+      "reason": "The entry names a DeepGEMM mode and supplies no standalone FP32 Triton tile mapping or scheduling rule."
+    },
+    {
+      "source_wiki_id": "generic.generic.any.ref-docs.gemm-optimization-guide",
+      "reason": "The supplied CUDA GEMM overview gives no specific Triton-applicable technique."
+    },
+    {
+      "source_wiki_id": "generic.generic.any.ref-docs.llm-inference-kernel-optimization",
+      "reason": "Lists inference topics without specifying an actionable FP32 kernel optimization."
+    },
+    {
+      "source_wiki_id": "generic.generic.any.ref-docs.operator-optimization-cookbook",
+      "reason": "Names operator families without supplying a concrete algorithm, schedule, or diagnostic."
+    },
+    {
+      "source_wiki_id": "generic.generic.any.ref-docs.training-optimization-practice",
+      "reason": "The supplied training survey names profiling and compiler topics without a concrete FP32 Triton technique."
+    },
+    {
+      "source_wiki_id": "generic.generic.any.symptom.low-sm-utilization",
+      "reason": "Names low SM utilization without a grid-size check or scheduling remedy."
+    }
+  ]
+}
