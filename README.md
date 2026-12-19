@@ -4,7 +4,7 @@
 
 - **核心机制与评测**：Experience `v2.1 → v2.2 → v2.3/v2.5 → v2.6`（LOTO 留一、远域留白、三关净化、AST 死分支剪枝轨迹锚定、前提子集门控、波次冻结快照、`2+1` 零挤占选择器与 Beta-LCB 熔断）× HardGate `v3 → v3.3`；零 GPU 单元测试 **`38/38 PASS`**。
 - **收官实测复盘**：[KB250 收官复盘（加速比亮点与可信基准）](docs/KB250_RETROSPECTIVE_HIGHLIGHTS_20261219.md)（v2.6 95 对有效配对 43 vs 43 / 注入子集 23 题 17 vs 10；125 核 × 5 次重跑全部严格正确、118 个仍 >1.02×，基频最高 `L2_P72 58.72×` / `L2_P42 50.70×`）。
-- **结课答辩材料**：[完整答辩 PPT（21 页，v3）](deliverables/创新实践汇报-1213(2)_第三部分更新_v3.pptx) · [第三部分独立版 PPT（7 页，v3）](deliverables/创新实践汇报-1213(2)_第三部分_独立版_v3.pptx) · [全项目 15 分钟逐页答辩讲稿与 Q&A](deliverables/创新实践结课答辩_全项目15分钟逐页讲稿_20261219.md) · [Experience v2.5 机制规范](docs/EXPERIENCE_MECHANISM_V25_SPEC.md)
+- **结课答辩材料**：[完整答辩 PPT（20 页，v4）](deliverables/创新实践汇报-1213(2)_第三部分更新_v4.pptx) · [第三部分独立版 PPT（6 页，v4）](deliverables/创新实践汇报-1213(2)_第三部分_独立版_v4.pptx) · [全项目 15 分钟逐页答辩讲稿与 Q&A](deliverables/创新实践结课答辩_全项目15分钟逐页讲稿_20261219.md) · [Experience v2.5 机制规范](docs/EXPERIENCE_MECHANISM_V25_SPEC.md)
 
 ## KB250 当前入口　2026-12-14 至 12-25
 
