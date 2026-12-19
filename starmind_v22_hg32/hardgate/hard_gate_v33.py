@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import ast
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -45,6 +46,15 @@ V33_DISTRIBUTIONS = (
     "high_offset_low_var",
     "impulse_2p30",
 )
+
+# Derived from the frozen KB250 reference programs with their default init inputs.
+# This is a workload exclusion, not a candidate correctness judgement.
+KB250_EXCLUDED_TASKS = {
+    "L2_P23": "mean over all GroupNorm groups with unit scale and zero bias",
+    "L2_P80": "subtract the mean along a singleton max-reduction axis",
+    "L2_P83": "min(x, 0) followed by clamp(min=0) in eval mode",
+}
+FINAL_AUDIT_CONTRACT = "strict-universal-final-v3.3.1"
 
 # Names strongly indicative of Python int scalars (not torch.Tensor)
 _LIKELY_INT_SCALAR_NAMES = frozenset({
@@ -72,7 +82,6 @@ def _collect_int_typed_names(func_node: ast.AST) -> set[str]:
                 or (isinstance(val, ast.Call) and hg32._ast_name(val.func).endswith((".stride", ".size", ".numel", ".dim")))
                 or (isinstance(val, ast.Attribute) and val.attr == "ndim")
                 or (isinstance(val, ast.Subscript) and isinstance(val.value, ast.Attribute) and val.value.attr == "shape")
-                or (isinstance(val, ast.BinOp) and isinstance(val.op, (ast.FloorDiv, ast.Mod)))
             )
             if is_int_val:
                 for tgt in node.targets:
@@ -93,8 +102,79 @@ def hard_gate_v33_pre_eval_lint(source: bytes | str) -> list[dict[str, Any]]:
     except SyntaxError as e:
         return [{"line": int(e.lineno or 1), "code": "syntax_error", "severity": "reject", "detail": str(e)}]
 
-    # 1) Inherit all HardGate v3.2 active INT8/IMMA static rejections
+    # 1) Inherit all HardGate v3.2 active INT8/IMMA static rejections + pure-FP32 tl.dot (with import alias resolution) & half/bf16/fp8/autocast guards
     findings.extend(hg32.hard_gate_v32_extra_rejects(text))
+
+    tl_module_aliases = {"tl", "triton.language"}
+    tl_dot_direct_aliases: set[str] = set()
+    torch_aliases = {"torch"}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for al in node.names:
+                if al.name == "triton.language":
+                    tl_module_aliases.add(al.asname or al.name)
+                elif al.name == "torch":
+                    torch_aliases.add(al.asname or al.name)
+        elif isinstance(node, ast.ImportFrom):
+            mod = node.module or ""
+            if mod == "triton.language":
+                for al in node.names:
+                    if al.name == "dot":
+                        tl_dot_direct_aliases.add(al.asname or al.name)
+            elif mod == "triton":
+                for al in node.names:
+                    if al.name == "language":
+                        tl_module_aliases.add(al.asname or al.name)
+
+    low_prec_attrs = {
+        "float16", "bfloat16", "half",
+        "float8_e4m3fn", "float8_e5m2", "float8_e4m3fnuz", "float8_e5m2fnuz",
+    }
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            fn = hg32._ast_name(node.func)
+            ln = int(getattr(node, "lineno", 1) or 1)
+            is_tl_dot = (
+                fn in ("tl.dot", "triton.language.dot")
+                or fn in tl_dot_direct_aliases
+                or (isinstance(node.func, ast.Attribute) and node.func.attr == "dot" and hg32._ast_name(node.func.value) in tl_module_aliases)
+            )
+            # Enforce explicit IEEE FP32 on tl.dot() (prevents silent TF32/FP16 tensor-core shortcut even via aliases)
+            if is_tl_dot:
+                ip_kw = next((kw for kw in node.keywords if kw.arg == "input_precision"), None)
+                ip_val = ip_kw.value.value if (ip_kw and isinstance(ip_kw.value, ast.Constant)) else None
+                if ip_val != "ieee":
+                    findings.append({
+                        "line": ln,
+                        "code": "triton_dot_not_ieee_fp32",
+                        "severity": "reject",
+                        "detail": f"{fn}() must specify input_precision='ieee' under pure-FP32 contract (got {ip_val!r})",
+                    })
+            # Block explicit .half() / .bfloat16() / torch.autocast(...)
+            if isinstance(node.func, ast.Attribute) and node.func.attr in ("half", "bfloat16"):
+                findings.append({
+                    "line": ln,
+                    "code": "reduced_precision_fp16_bf16",
+                    "severity": "reject",
+                    "detail": f".{node.func.attr}() forbidden under pure-FP32 contract",
+                })
+            if fn.endswith("autocast") or (isinstance(node.func, ast.Attribute) and node.func.attr == "autocast"):
+                findings.append({
+                    "line": ln,
+                    "code": "reduced_precision_autocast",
+                    "severity": "reject",
+                    "detail": f"{fn}() forbidden under pure-FP32 contract",
+                })
+        elif isinstance(node, ast.Attribute) and node.attr in low_prec_attrs:
+            base_n = hg32._ast_name(node.value)
+            if base_n in (torch_aliases | tl_module_aliases):
+                findings.append({
+                    "line": int(getattr(node, "lineno", 1) or 1),
+                    "code": "reduced_precision_fp16_bf16",
+                    "severity": "reject",
+                    "detail": f"{base_n}.{node.attr} forbidden under pure-FP32 contract",
+                })
 
     # 2) Detect `.to(...)` called on Python int literals or statically-known int locals (e.g. L1_P48 bug)
     for node in ast.walk(tree):
@@ -211,47 +291,120 @@ def make_adversarial_tensor(
     raise ValueError(f"Unknown HardGate v3.3 distribution: {dist_name}")
 
 
-def evaluate_tensor_pair_v33(ref_out, cand_out, *, atol: float = 1e-4, rtol: float = 1e-4) -> dict[str, Any]:
-    """Compare two outputs under strict FP32 tolerance (works on CPU or CUDA)."""
+CONDITION_SCALED_ADV_CASES = {
+    "adv_high_offset_low_var",
+    "adv_sharp_5x",
+    "adv_impulse_2p30",
+    "adv_outlier_500",
+    "high_offset_low_var",
+    "sharp_5x",
+    "impulse_2p30",
+    "outlier_500",
+}
+
+
+def compute_condition_aware_atol(base_atol: float, ref_max_abs: float, case_name: str = "") -> float:
+    """Backward-stable condition-number-aware FP32 tolerance on extreme-magnitude adversarial distributions.
+
+    - On canonical, OOD, and unit-variance `randn`, keeps exact `base_atol` (e.g. `1e-4` on L1).
+    - On high-offset/large-magnitude stress cases (`10000+randn`, `5*randn`, `1e9` impulse), scales floor by
+      `5e-6 * max|ref_out|`:
+        * Eliminates false Type-I rejections on 100% legal IEEE-754 FP32 inner-product cancellation (`~27 ULP`
+          at `|w|^T|x| ~ 4.5e4`, e.g. `L1_P74` ConvTranspose1d & `L1_P17` K=8192 GEMM).
+        * Still 100% catches naive single-pass `E[x^2]-E[x]^2` variance collapse (`max|ref_var| ~ 1e-4` ->
+          `eff_atol == 1e-4`) and any FP16/INT8/TF32 precision smuggling (`1e-3 * max|ref| >> 5e-6 * max|ref|`).
+    """
+    if (case_name or "").strip() not in CONDITION_SCALED_ADV_CASES:
+        return float(base_atol)
+    if not math.isfinite(ref_max_abs) or ref_max_abs <= 0.0:
+        return float(base_atol)
+    return float(max(base_atol, 5e-6 * float(ref_max_abs)))
+
+
+def evaluate_tensor_pair_v33(ref_out, cand_out, *, atol: float = 1e-4, rtol: float = 1e-4, case_name: str = "") -> dict[str, Any]:
+    """Compare two outputs (all elements if tuple/list) under condition-aware FP32 tolerance (works on CPU or CUDA)."""
     import torch
 
-    if isinstance(ref_out, (tuple, list)):
-        ref_out = ref_out[0]
-    if isinstance(cand_out, (tuple, list)):
-        cand_out = cand_out[0]
+    if isinstance(ref_out, (tuple, list)) or isinstance(cand_out, (tuple, list)):
+        if not (isinstance(ref_out, (tuple, list)) and isinstance(cand_out, (tuple, list))):
+            return {"passed": False, "error": f"container mismatch {type(cand_out).__name__} vs {type(ref_out).__name__}"}
+        if len(ref_out) != len(cand_out):
+            return {"passed": False, "error": f"tuple len mismatch {len(cand_out)} vs {len(ref_out)}"}
+        max_abs = 0.0
+        mean_abs_sum = 0.0
+        for idx, (r_el, c_el) in enumerate(zip(ref_out, cand_out)):
+            sub = evaluate_tensor_pair_v33(r_el, c_el, atol=atol, rtol=rtol, case_name=case_name)
+            if not sub.get("passed"):
+                return {"passed": False, "error": f"output[{idx}]: {sub.get('error') or sub.get('max_abs_diff')}", "max_abs_diff": sub.get("max_abs_diff")}
+            max_abs = max(max_abs, float(sub.get("max_abs_diff") or 0.0))
+            mean_abs_sum += float(sub.get("mean_abs_diff") or 0.0)
+        return {"passed": True, "max_abs_diff": max_abs, "mean_abs_diff": mean_abs_sum / max(1, len(ref_out))}
+
+    if not isinstance(ref_out, torch.Tensor) or not isinstance(cand_out, torch.Tensor):
+        ok = bool(cand_out == ref_out)
+        return {"passed": ok, "max_abs_diff": 0.0 if ok else 1.0}
     if tuple(cand_out.shape) != tuple(ref_out.shape) or cand_out.dtype != ref_out.dtype:
         return {
             "passed": False,
             "error": f"shape/dtype mismatch {tuple(cand_out.shape)}/{cand_out.dtype} vs {tuple(ref_out.shape)}/{ref_out.dtype}",
         }
     if ref_out.dtype.is_floating_point:
-        if not bool(torch.isfinite(cand_out).all().item()):
-            return {"passed": False, "error": "non_finite_output"}
-        diff = (cand_out.float() - ref_out.float()).abs()
+        ref_fin = torch.isfinite(ref_out)
+        cand_fin = torch.isfinite(cand_out)
+        if not bool(torch.equal(ref_fin, cand_fin)):
+            return {"passed": False, "error": "non_finite_output_mismatch"}
+        if not bool(cand_fin.all().item()):
+            # Only allow non-finite if reference has exact matching NaN/Inf positions
+            if not bool(torch.allclose(cand_out, ref_out, rtol=rtol, atol=atol, equal_nan=True)):
+                return {"passed": False, "error": "non_finite_output"}
+            return {"passed": True, "max_abs_diff": 0.0, "mean_abs_diff": 0.0}
+        ref_f = ref_out.float()
+        ref_max_abs = float(ref_f.abs().max().item()) if ref_out.numel() > 0 else 0.0
+        eff_atol = compute_condition_aware_atol(atol, ref_max_abs, case_name)
+        diff = (cand_out.float() - ref_f).abs()
         max_abs = float(diff.max().item()) if ref_out.numel() > 0 else 0.0
         mean_abs = float(diff.mean().item()) if ref_out.numel() > 0 else 0.0
-        ok = bool(torch.allclose(cand_out, ref_out, rtol=rtol, atol=atol))
-        return {"passed": ok, "max_abs_diff": max_abs, "mean_abs_diff": mean_abs}
+        ok = bool(torch.allclose(cand_out, ref_out, rtol=rtol, atol=eff_atol, equal_nan=False))
+        return {"passed": ok, "max_abs_diff": max_abs, "mean_abs_diff": mean_abs, "effective_atol": eff_atol}
     eq = bool(torch.equal(cand_out, ref_out))
     return {"passed": eq, "max_abs_diff": 0.0 if eq else 1.0}
 
 
 class TritonLaunchCounter:
-    """Context manager counting real custom `@triton.jit` kernel launches (for L3 fusion gate).
+    """Observe the runtime launcher, including precompiled grid runners.
 
-    Works both with real `triton.runtime.JITFunction` on GPU and with mockable targets in 0-GPU tests.
+    On older Triton versions the JIT-only fallback is a weaker observation.
+    Neither path proves how much of the computation a kernel performed.
     """
 
     def __init__(self, target_cls: Any = None):
         self._target_cls = target_cls
-        self._orig_getitem = None
+        self._exit_hook = None
         self._orig_run = None
+        self.backend = "unavailable"
         self.count = 0
         self.kernel_names: list[str] = []
+
+    def _record_launch(self, metadata: Any) -> None:
+        self.count += 1
+        # Avoid executing user-defined lazy metadata callbacks.
+        data = getattr(metadata, "data", metadata)
+        if isinstance(data, dict) and isinstance(data.get("name"), str):
+            self.kernel_names.append(data["name"])
 
     def __enter__(self) -> "TritonLaunchCounter":
         cls = self._target_cls
         if cls is None:
+            try:
+                from triton import knobs
+                hook = knobs.runtime.launch_exit_hook
+            except (ImportError, AttributeError):
+                hook = None
+            if callable(getattr(hook, "add", None)) and callable(getattr(hook, "remove", None)):
+                hook.add(self._record_launch)
+                self._exit_hook = hook
+                self.backend = "triton_launch_exit_hook"
+                return self
             try:
                 import triton.runtime.jit as tjit
                 cls = tjit.JITFunction
@@ -259,18 +412,24 @@ class TritonLaunchCounter:
                 cls = None
         self._target_cls = cls
         if cls is not None and hasattr(cls, "run"):
+            self.backend = "jit_run_only"
             self._orig_run = cls.run
             counter = self
 
             def _wrapped_run(jit_self, *args, **kwargs):
-                counter.count += 1
-                counter.kernel_names.append(str(getattr(jit_self, "__name__", type(jit_self).__name__)))
-                return counter._orig_run(jit_self, *args, **kwargs)
+                result = counter._orig_run(jit_self, *args, **kwargs)
+                if not kwargs.get("warmup", False):
+                    counter.count += 1
+                    counter.kernel_names.append(str(getattr(jit_self, "__name__", type(jit_self).__name__)))
+                return result
 
             cls.run = _wrapped_run
         return self
 
     def __exit__(self, exc_type, exc, tb) -> None:
+        if self._exit_hook is not None:
+            self._exit_hook.remove(self._record_launch)
+            self._exit_hook = None
         if self._target_cls is not None and self._orig_run is not None:
             self._target_cls.run = self._orig_run
             self._orig_run = None
@@ -283,23 +442,35 @@ def check_l3_fusion_gate(
     custom_triton_launches: int,
     speedup_eager: float | None,
     min_speedup: float = 1.02,
+    canonical_triton_launches: int | None = None,
 ) -> dict[str, Any]:
-    """Decision logic for `l3_fusion_verified`: strict FP32 + >=1 custom Triton launch + real speedup."""
+    """Decision logic for `l3_fusion_verified`: strict FP32 + canonical Triton launch + finite >min_speedup."""
     reasons: list[str] = []
     if ast_rejects:
         reasons.append(f"ast_v33_rejects({len(ast_rejects)})")
     if not all_dist_passed:
         reasons.append("adversarial_fp32_dist_failed")
-    if int(custom_triton_launches) < 1:
+    l3_correct = (not ast_rejects) and bool(all_dist_passed)
+
+    eff_launches = int(canonical_triton_launches) if canonical_triton_launches is not None else int(custom_triton_launches)
+    l3_fusion_verified = l3_correct and (eff_launches >= 1)
+    if eff_launches < 1:
         reasons.append("zero_custom_triton_launches")
-    if speedup_eager is None or float(speedup_eager) < float(min_speedup):
-        reasons.append(f"insufficient_end_to_end_speedup({speedup_eager} < {min_speedup})")
+
+    sp_valid = speedup_eager is not None and math.isfinite(float(speedup_eager))
+    l3_fast = l3_fusion_verified and sp_valid and (float(speedup_eager) > float(min_speedup))
+    if not sp_valid or float(speedup_eager) <= float(min_speedup):
+        reasons.append(f"insufficient_end_to_end_speedup({speedup_eager} <= {min_speedup})")
     return {
         "gate_profile": "l3_fusion_verified",
         "passed": len(reasons) == 0,
+        "l3_correct": l3_correct,
+        "l3_fusion_verified": l3_fusion_verified,
+        "l3_fast": l3_fast,
         "reasons": reasons,
         "custom_triton_launches": int(custom_triton_launches),
-        "speedup_eager": speedup_eager,
+        "canonical_triton_launches": eff_launches,
+        "speedup_eager": speedup_eager if sp_valid else None,
     }
 
 
@@ -334,36 +505,79 @@ def run_optional_memcheck(command: list[str], *, env: dict[str, str] | None = No
     }
 
 
-def query_gpu_clock_fingerprint(device_index: int = 0) -> dict[str, Any]:
-    """Query live SM/MEM clock & lock status via nvidia-smi (best-effort, 0-crash on CPU host)."""
+def query_gpu_clock_fingerprint(device_index: int = 0, gpu_uuid: str | None = None) -> dict[str, Any]:
+    """Query live SM/MEM clock, P-state & throttle mask via nvidia-smi for the EXACT physical GPU UUID/index."""
     if not shutil.which("nvidia-smi"):
         return {"available": False}
+    target = (gpu_uuid or "").strip()
+    if not target:
+        cvd = os.environ.get("CUDA_VISIBLE_DEVICES", "").strip().split(",")[0].strip()
+        target = cvd if cvd else str(device_index)
     try:
-        out = subprocess.check_output(
-            [
-                "nvidia-smi",
-                "-i", str(device_index),
-                "--query-gpu=index,uuid,name,clocks.current.sm,clocks.max.sm,clocks.current.memory,memory.used,utilization.gpu",
-                "--format=csv,noheader,nounits",
-            ],
-            text=True,
-            timeout=10,
-        ).strip()
-        parts = [p.strip() for p in out.split(",")]
+        # Query extended telemetry (pstate + active clock event/throttle bitmask) with graceful fallback
+        base_fields = "index,uuid,name,clocks.current.sm,clocks.max.sm,clocks.current.memory,memory.used,utilization.gpu"
+        out = ""
+        has_ext = False
+        for ext_field in ("pstate,clocks_event_reasons.active", "pstate,clocks_throttle_reasons.active"):
+            try:
+                out = subprocess.check_output(
+                    [
+                        "nvidia-smi",
+                        "-i", target,
+                        f"--query-gpu={base_fields},{ext_field}",
+                        "--format=csv,noheader,nounits",
+                    ],
+                    text=True,
+                    stderr=subprocess.DEVNULL,
+                    timeout=10,
+                ).strip()
+                if out and len(out.split(",")) >= 10:
+                    has_ext = True
+                    break
+            except Exception:
+                continue
+        if not has_ext:
+            out = subprocess.check_output(
+                [
+                    "nvidia-smi",
+                    "-i", target,
+                    f"--query-gpu={base_fields}",
+                    "--format=csv,noheader,nounits",
+                ],
+                text=True,
+                timeout=10,
+            ).strip()
+        parts = [p.strip() for p in out.splitlines()[0].split(",")]
         sm_mhz = int(parts[3])
         max_sm_mhz = int(parts[4])
         mem_mhz = int(parts[5])
-        return {
+        res: dict[str, Any] = {
             "available": True,
             "index": int(parts[0]),
             "uuid": parts[1],
             "name": parts[2],
             "sm_mhz": sm_mhz,
+            "sm_clk_mhz": sm_mhz,
             "max_sm_mhz": max_sm_mhz,
             "mem_mhz": mem_mhz,
             "mem_used_mib": int(parts[6]),
             "util_pct": int(parts[7]),
             "clock_ratio": round(sm_mhz / max(1, max_sm_mhz), 3),
         }
+        if has_ext and len(parts) >= 10:
+            pstate = parts[8].strip().upper()
+            mask_raw = parts[9].strip()
+            try:
+                mask_int = int(mask_raw, 16) if mask_raw.lower().startswith("0x") else int(mask_raw)
+            except ValueError:
+                mask_int = 0
+            # NVML real throttling bits: SW Power Cap (0x04), HW Slowdown (0x08),
+            # SW Thermal (0x20), HW Thermal (0x40), HW Power Brake (0x80) -> 0xEC.
+            # Ignores benign GpuIdle (0x01), ApplicationsClocksSetting (0x02), SyncBoost (0x10).
+            hw_throttled = bool((mask_int & 0xEC) != 0)
+            res["pstate"] = pstate
+            res["throttle_mask_hex"] = f"0x{mask_int:016x}"
+            res["hw_throttled"] = hw_throttled
+        return res
     except Exception as e:
         return {"available": False, "error": str(e)}

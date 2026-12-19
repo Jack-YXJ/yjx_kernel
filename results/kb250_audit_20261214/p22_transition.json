@@ -1,0 +1,87 @@
+{
+  "task_id": "L2_P22",
+  "contract_id": "strict-universal-final-v3.3.1",
+  "canonical_launch_backend": "triton_launch_exit_hook",
+  "canonical_kernel_names": [
+    "_gemm_clamp_partial_lse",
+    "_merge_lse_mish",
+    "_transpose_kernel"
+  ],
+  "canonical_triton_launches": 3,
+  "adv_cases_executed": 5,
+  "adv_cases_passed": 5,
+  "adv_cases_skipped": 0,
+  "replay": {
+    "case": "canon_replay",
+    "passed": true,
+    "max_diff": 2.288818359375e-05,
+    "effective_atol": 0.01,
+    "triton_launches": 3,
+    "reused_input_buffers": 1
+  },
+  "all_pass": true,
+  "speedup_eager": 1.034343,
+  "candidate_ms": 22.690817,
+  "reference_ms": 23.470079,
+  "strict_correct": true,
+  "cases_passed": 16,
+  "cases_total": 16,
+  "adv_cases": [
+    {
+      "case": "adv_randn",
+      "passed": true,
+      "max_diff": 3.0517578125e-05,
+      "effective_atol": 0.01,
+      "triton_launches": 3
+    },
+    {
+      "case": "adv_outlier_500",
+      "passed": true,
+      "max_diff": 9.1552734375e-05,
+      "effective_atol": 0.01,
+      "triton_launches": 3
+    },
+    {
+      "case": "adv_sharp_5x",
+      "passed": true,
+      "max_diff": 9.1552734375e-05,
+      "effective_atol": 0.01,
+      "triton_launches": 3
+    },
+    {
+      "case": "adv_high_offset_low_var",
+      "passed": true,
+      "max_diff": 0.0,
+      "effective_atol": 0.01,
+      "triton_launches": 3
+    },
+    {
+      "case": "adv_impulse_2p30",
+      "passed": true,
+      "max_diff": 0.0,
+      "effective_atol": 0.01,
+      "triton_launches": 3
+    }
+  ],
+  "candidate_sha256": "c427731dd3ef3bb8d7f37236f25dbda44f982b893931cd2389e11362f50bdb3f",
+  "finished_at": "2026-12-13T16:31:25Z",
+  "arm": "WIKI_PLUS_EVO",
+  "wave": 3,
+  "selected_evo": [],
+  "staged_count": 1,
+  "commit_dry_run": {
+    "admitted": [
+      {
+        "task_id": "L2_P22",
+        "card_id": "gemm-partial-lse-mish-fusion"
+      }
+    ],
+    "merged": [],
+    "rejected": [
+      {
+        "task_id": "L1_P74",
+        "reason": "unverified_manifest_source"
+      }
+    ]
+  }
+}

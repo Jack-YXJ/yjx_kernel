@@ -1,0 +1,139 @@
+﻿{
+  "active_status": {
+    "L2_P39__WIKI_PLUS_EVO": {
+      "limit": 5500000,
+      "retry_exhausted": false,
+      "total": 1834971,
+      "usage_retries": 0
+    },
+    "L2_P39__WIKI_STATIC": {
+      "limit": 5500000,
+      "retry_exhausted": false,
+      "total": 2313446,
+      "usage_retries": 0
+    },
+    "L2_P65__WIKI_PLUS_EVO": {
+      "limit": 5500000,
+      "retry_exhausted": false,
+      "total": 4247682,
+      "usage_retries": 0
+    }
+  },
+  "checked_at": "2026-12-14T00:49:57+08:00",
+  "classes": {
+    "degenerate": 2,
+    "eligible": 37,
+    "hardware_oom": 87,
+    "receipt_unresolved": 3
+  },
+  "cost_fuse": 255.0,
+  "cost_fuse_triggered": false,
+  "current_stage1_evo_exposure": {},
+  "dashboard": "129/600",
+  "eligibility_warnings": [
+    "L3_P11__WIKI_STATIC:receipt_unresolved:",
+    "L3_P35__WIKI_STATIC:receipt_unresolved:",
+    "L3_P20__WIKI_PLUS_EVO:receipt_unresolved:",
+    "L1_P46__WIKI_PLUS_EVO:eligible:evo_bank_mismatch",
+    "L1_P12__WIKI_PLUS_EVO:eligible:evo_bank_mismatch"
+  ],
+  "exploratory_mixed_versions": {
+    "both": 2,
+    "delta_pp": -7.143,
+    "evo_only": 1,
+    "n": 14,
+    "neither": 9,
+    "static_only": 2,
+    "tasks": {
+      "L1_P17": "neither",
+      "L1_P72": "neither",
+      "L1_P97": "neither",
+      "L2_P2": "neither",
+      "L2_P22": "both",
+      "L2_P29": "neither",
+      "L2_P41": "evo_only",
+      "L2_P43": "neither",
+      "L2_P52": "neither",
+      "L2_P54": "neither",
+      "L2_P74": "static_only",
+      "L2_P86": "neither",
+      "L3_P30": "both",
+      "L3_P4": "static_only"
+    }
+  },
+  "file_pins_ok": true,
+  "heartbeat_age_s": 1,
+  "manifest_at": "2026-12-13T16:49:56Z",
+  "manifest_changed_during_read": false,
+  "non_oom_record_revisions": {
+    "unmarked": 42
+  },
+  "pair_field_mismatches": {
+    "L1_P74": [
+      "wave"
+    ]
+  },
+  "pending": [
+    {
+      "contract": "strict-universal-final-v3.3",
+      "task_id": "L1_P74",
+      "wave": 3
+    },
+    {
+      "contract": "strict-universal-final-v3.3.1",
+      "task_id": "L2_P22",
+      "wave": 3
+    }
+  ],
+  "plan_sha256": "4a853a42842d9a875b11e6f3a359ed942881179ee9cd3b01b2e0df167dc6f6e3",
+  "planned": 600,
+  "primary_after_cutover": {
+    "both": 0,
+    "delta_pp": null,
+    "evo_only": 0,
+    "n": 0,
+    "neither": 0,
+    "static_only": 0,
+    "tasks": {}
+  },
+  "primary_blocked": false,
+  "primary_not_fully_confirmed": [],
+  "published_sources": {
+    "L2_P41": {
+      "contract": "strict-universal-final-v3.3",
+      "wave": 1
+    },
+    "L3_P30": {
+      "contract": "strict-universal-final-v3.3",
+      "wave": 2
+    }
+  },
+  "records": 129,
+  "spend_estimate": 19.4573,
+  "supervisor_at": "2026-12-13T16:49:56Z",
+  "supervisor_status": "running",
+  "terminal_statuses": {
+    "completed": 39,
+    "failed": 90
+  },
+  "usage": {
+    "confirmed": 24,
+    "partial": 15,
+    "retry_exhausted": 3,
+    "unavailable": 87
+  },
+  "workers": {
+    "kb250_v24_20261213_w1_g0": {
+      "gpu": 0,
+      "pid": 625100
+    },
+    "kb250_v24_20261213_w2_g2": {
+      "gpu": 2,
+      "pid": 625101
+    },
+    "kb250_v24_20261213_w3_g3": {
+      "gpu": 3,
+      "pid": 625102
+    }
+  }
+}

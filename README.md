@@ -1,5 +1,21 @@
 # yjx_kernel — 面向可信 GPU 算子优化的自进化跨任务经验迁移研究仓库
 
+## 最新收官与结课答辩交付（2026-12-19）
+
+- **核心机制与评测**：Experience `v2.1 → v2.2 → v2.3/v2.5 → v2.6`（LOTO 留一、远域留白、三关净化、AST 死分支剪枝轨迹锚定、前提子集门控、波次冻结快照、`2+1` 零挤占选择器与 Beta-LCB 熔断）× HardGate `v3 → v3.3`；零 GPU 单元测试 **`38/38 PASS`**。
+- **收官实测复盘**：[KB250 收官复盘（加速比亮点与可信基准）](docs/KB250_RETROSPECTIVE_HIGHLIGHTS_20261219.md)（v2.6 95 对有效配对 43 vs 43 / 注入子集 23 题 17 vs 10；125 核 × 5 次重跑全部严格正确、118 个仍 >1.02×，基频最高 `L2_P72 58.72×` / `L2_P42 50.70×`）。
+- **结课答辩材料**：[完整答辩 PPT（21 页，v3）](deliverables/创新实践汇报-1213(2)_第三部分更新_v3.pptx) · [第三部分独立版 PPT（7 页，v3）](deliverables/创新实践汇报-1213(2)_第三部分_独立版_v3.pptx) · [全项目 15 分钟逐页答辩讲稿与 Q&A](deliverables/创新实践结课答辩_全项目15分钟逐页讲稿_20261219.md) · [Experience v2.5 机制规范](docs/EXPERIENCE_MECHANISM_V25_SPEC.md)
+
+## KB250 当前入口　2026-12-14 至 12-25
+
+**先看[操作边界和交班卡](docs/KB250_RULES_TO_CHRISTMAS_20261214.md)**。保留在跑 worker，按实际题对收束。新版终审与派发器生效时间不同。下方 12 月 12 日材料保留为历史记录，不能直接用于当前实验或简历。
+
+- [12 月 14–25 日实验安排、阶段优先级与每日进度参考](docs/KB250_EXPERIMENT_PLAN_20261214.md)
+- [Gemini Neon Extra 一次巡检](docs/KB250_PROMPT_GEMINI_NEON_EXTRA.md) · [Carbon High 独立复核](docs/KB250_PROMPT_CARBON_HIGH.md)
+- [项目故事](docs/KB250_PROJECT_STORY_20261214.md) · [实验手册](docs/KB250_HANDOFF_20261214.md) · [面试练习](docs/KB250_INTERVIEW_20261214.md) · [圣诞节一页结题](docs/KB250_CHRISTMAS_REPORT_TEMPLATE.md)
+
+## 12 月 12 日版历史说明
+
 > **核心研究问题**：在严格杜绝“偷调库、降精度”等虚假加速的纯 IEEE FP32（`allow_tf32=False`）前提下，GPU 算子优化 Agent 能否通过**三关去伪、硬件参数解耦、整题级限流**的跨任务自进化经验机制，以更低成本稳定生成逼近物理硬件上限且可跨代显卡迁移的纯 Triton 内核？  
 > **最新同步口径**：`2026-12-12`（**Experience v2.3 + HardGate v3.3 + GPU-Wiki 852→47 纯 FP32 A30 人工专家库 + 全量 KernelBench 250 题 4 臂无人值守框架**已上线运行；零 GPU 单元测试 **`14/14 PASS`**）  
 > **核心导航**：📄 **[项目总结与简历/面试素材 (`docs/RESUME_PROJECT_SUMMARY_20261212.md`)](docs/RESUME_PROJECT_SUMMARY_20261212.md)** ｜ 🗺️ **[全量 35 项演进路线图 (`ROADMAP.md`)](ROADMAP.md)** ｜ 📊 **[4 页极简汇报 PPT](deliverables/GPU_Kernel经验机制与延伸验证_20261211.pptx)** ｜ 📊 **[10+5 聚焦汇报 PPT](deliverables/GPU_Kernel可信经验迁移_聚焦精简汇报_20261210.pptx)** ｜ 🔎 **[全库文档核验台账](docs/DOCUMENT_AUDIT_20261208.md)**  

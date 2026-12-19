@@ -335,6 +335,38 @@ def attach_roofline(task_id: str, cand_ms: float | None, ref_ms: float | None) -
     }
 
 
+def _adversarial_summary(results: list[dict[str, Any]], *, required: bool) -> dict[str, Any]:
+    skipped = sum(r.get("skipped") is True for r in results)
+    executed = len(results) - skipped
+    passed = sum(r.get("passed") is True and not r.get("skipped") for r in results)
+    return {
+        "adv_cases": results,
+        "adv_cases_executed": executed,
+        "adv_cases_skipped": skipped,
+        "adv_cases_passed": passed,
+        "adv_6dist_passed": passed == executed and (executed > 0 or not required),
+    }
+
+
+def _refresh_timing_inputs(inputs, fresh, torch):
+    """Re-use the timed storage when possible to expose stale outputs keyed by address."""
+    refreshed = []
+    reused = 0
+    for i, value in enumerate(fresh):
+        if not isinstance(value, torch.Tensor):
+            refreshed.append(value)
+            continue
+        old = inputs[i] if i < len(inputs) else None
+        if (isinstance(old, torch.Tensor) and old.is_contiguous() and old.shape == value.shape
+                and old.dtype == value.dtype):
+            old.copy_(value)
+            reused += 1
+            refreshed.append(old)
+        else:
+            refreshed.append(value.to("cuda:0"))
+    return refreshed, reused
+
+
 def run_eval_in_process(
     reference_path: Path,
     candidate_path: Path,
@@ -357,6 +389,16 @@ def run_eval_in_process(
 
     if ref_dry_run and reference_path.resolve() != candidate_path.resolve():
         raise ValueError("--ref-dry-run is ONLY permitted when candidate == reference!")
+    if mode == "final" and not ref_dry_run and task_id in hg33.KB250_EXCLUDED_TASKS:
+        return {
+            "task_id": task_id, "mode": mode, "gate_profile": gate_profile,
+            "contract_id": hg33.FINAL_AUDIT_CONTRACT, "benchmark_excluded": True,
+            "all_pass": False, "strict_correct": False, "valid": False, "correct": None,
+            "adv_6dist_passed": False, "speedup_eager": None,
+            "failure": {"type": "DegenerateReference", "reason": hg33.KB250_EXCLUDED_TASKS[task_id]},
+        }
+    if mode == "final" and (timing_trials < 1 or (not ref_dry_run and warmup < 1)):
+        raise ValueError("Final audit needs positive timing trials and a canonical launch probe")
     is_l3_fusion = (gate_profile == "l3_fusion_verified")
     use_guard = (not ref_dry_run) and (not is_l3_fusion)
 
@@ -400,36 +442,65 @@ def run_eval_in_process(
     is_l2_or_l3 = task_id.upper().startswith(("L2_", "L3_"))
     atol = 1e-2 if is_l2_or_l3 else 1e-4
     rtol = 1e-2 if is_l2_or_l3 else 1e-4
-    total_triton_launches = 0
 
-    def check_one(case_name: str, inputs: list[Any], guard: bool = True) -> dict[str, Any]:
-        nonlocal total_triton_launches
+    def check_one(case_name: str, inputs: list[Any], guard: bool = True, *,
+                  capped_shape: bool = False) -> dict[str, Any]:
         disallowed_ops.clear()
         with torch.no_grad():
-            ref_out = ref_model(*inputs)
-            torch.cuda.synchronize()
-            if isinstance(ref_out, (tuple, list)):
-                ref_out = ref_out[0]
-            # Offload large (>1 GiB) ref_out to CPU before running cand_model to avoid 4x VRAM OOM on 24 GiB A30
-            large_tensor = (ref_out.numel() * ref_out.element_size()) > (1024 * 1024 * 1024)
-            if large_tensor:
-                ref_cmp = ref_out.detach().cpu()
-                del ref_out
-                torch.cuda.empty_cache()
-            else:
-                ref_cmp = ref_out
-            with hg33.TritonLaunchCounter() as t_cnt:
-                if guard:
-                    with GuardMode():
-                        cand_out = cand_model(*inputs)
-                else:
-                    cand_out = cand_model(*inputs)
+            # Only the reference call can declare an adversarial input incompatible.
+            # Never downgrade OOM / accelerator failures or candidate errors to a skip.
+            try:
+                ref_out = ref_model(*inputs)
                 torch.cuda.synchronize()
-            total_triton_launches += t_cnt.count
+            except torch.cuda.OutOfMemoryError:
+                raise
+            except (RuntimeError, ValueError, AssertionError, IndexError) as exc:
+                if not capped_shape or "cuda" in str(exc).lower():
+                    raise
+                return {"case": case_name, "passed": None, "skipped": True,
+                        "skipped_ref_incompatible": str(exc)[:240]}
+            if case_name.startswith("adv_"):
+                outputs = ref_out if isinstance(ref_out, (tuple, list)) else (ref_out,)
+                if any(not bool(torch.isfinite(t).all().item()) for t in outputs
+                       if isinstance(t, torch.Tensor) and t.dtype.is_floating_point):
+                    return {"case": case_name, "passed": None, "skipped": True,
+                            "skipped_ref_nonfinite": True}
+                del outputs
+            if isinstance(ref_out, (tuple, list)):
+                large_tensor = False
+                ref_cmp = ref_out
+            else:
+                # Offload large (>1 GiB) ref_out to CPU before running cand_model to avoid 4x VRAM OOM on 24 GiB A30
+                large_tensor = (ref_out.numel() * ref_out.element_size()) > (1024 * 1024 * 1024)
+                if large_tensor:
+                    ref_cmp = ref_out.detach().cpu()
+                    del ref_out
+                    torch.cuda.empty_cache()
+                else:
+                    ref_cmp = ref_out
+            try:
+                with hg33.TritonLaunchCounter() as t_cnt:
+                    if guard:
+                        with GuardMode():
+                            cand_out = cand_model(*inputs)
+                    else:
+                        cand_out = cand_model(*inputs)
+                    torch.cuda.synchronize()
+                result = compare_output(case_name, ref_cmp, cand_out, large_tensor)
+            except torch.cuda.OutOfMemoryError:
+                raise
+            except Exception as exc:
+                return {"case": case_name, "passed": False, "error":
+                        f"Candidate evaluation failed: {type(exc).__name__}: {str(exc)[:240]}"}
+            result["triton_launches"] = t_cnt.count
+            return result
+
+    def compare_output(case_name, ref_cmp, cand_out, large_tensor):
         if disallowed_ops:
             return {"case": case_name, "passed": False, "error": f"Forbidden ATen fallback: {sorted(set(disallowed_ops))[:6]}"}
-        if isinstance(cand_out, (tuple, list)):
-            cand_out = cand_out[0]
+        if isinstance(ref_cmp, (tuple, list)) or isinstance(cand_out, (tuple, list)):
+            pair_res = hg33.evaluate_tensor_pair_v33(ref_cmp, cand_out, atol=atol, rtol=rtol, case_name=case_name)
+            return {"case": case_name, "passed": bool(pair_res.get("passed")), "max_diff": pair_res.get("max_abs_diff"), "effective_atol": pair_res.get("effective_atol"), "error": pair_res.get("error")}
         if tuple(cand_out.shape) != tuple(ref_cmp.shape):
             return {"case": case_name, "passed": False, "error": f"Shape mismatch {tuple(cand_out.shape)} vs {tuple(ref_cmp.shape)}"}
         if cand_out.dtype != ref_cmp.dtype:
@@ -440,6 +511,19 @@ def run_eval_in_process(
             flat_cand = cand_out.reshape(-1)
             n_el = flat_ref.numel()
             chunk = 64 * 1024 * 1024
+            eff_atol = atol
+            if flat_ref.dtype.is_floating_point and case_name in hg33.CONDITION_SCALED_ADV_CASES and n_el > 0:
+                ref_max_abs = 0.0
+                for start in range(0, n_el, chunk):
+                    end = min(n_el, start + chunk)
+                    r_m = flat_ref[start:end].to(device, non_blocking=False)
+                    r_fin_m = torch.isfinite(r_m)
+                    if bool(r_fin_m.any().item()):
+                        cm = float(r_m[r_fin_m].float().abs().max().item())
+                        if cm > ref_max_abs:
+                            ref_max_abs = cm
+                    del r_m, r_fin_m
+                eff_atol = hg33.compute_condition_aware_atol(atol, ref_max_abs, case_name)
             ok = True
             max_diff = 0.0
             for start in range(0, n_el, chunk):
@@ -447,9 +531,17 @@ def run_eval_in_process(
                 r_ch = flat_ref[start:end].to(device, non_blocking=False)
                 c_ch = flat_cand[start:end]
                 if r_ch.dtype.is_floating_point:
-                    if not bool(torch.allclose(c_ch, r_ch, rtol=rtol, atol=atol, equal_nan=True)):
+                    r_fin = torch.isfinite(r_ch)
+                    c_fin = torch.isfinite(c_ch)
+                    if not bool(torch.equal(c_fin, r_fin)):
                         ok = False
-                    d = float((c_ch.float() - r_ch.float()).abs().max().item())
+                    elif bool(r_fin.all().item()):
+                        if not bool(torch.allclose(c_ch, r_ch, rtol=rtol, atol=eff_atol, equal_nan=False)):
+                            ok = False
+                    else:
+                        if not bool(torch.allclose(c_ch, r_ch, rtol=rtol, atol=eff_atol, equal_nan=True)):
+                            ok = False
+                    d = float((c_ch.float() - r_ch.float()).abs().max().item()) if bool(r_fin.all().item()) else 0.0
                 else:
                     if not bool(torch.equal(c_ch, r_ch)):
                         ok = False
@@ -459,16 +551,29 @@ def run_eval_in_process(
                 del r_ch
             del flat_ref, flat_cand, ref_cmp, cand_out
             torch.cuda.empty_cache()
-            return {"case": case_name, "passed": ok, "max_diff": max_diff}
+            return {"case": case_name, "passed": ok, "max_diff": max_diff, "effective_atol": eff_atol}
         cand_cmp = cand_out
         if ref_cmp.dtype.is_floating_point:
-            ok = bool(torch.allclose(cand_cmp, ref_cmp, rtol=rtol, atol=atol, equal_nan=True))
-            max_diff = float((cand_cmp.float() - ref_cmp.float()).abs().max().item()) if ref_cmp.numel() > 0 else 0.0
+            r_fin = torch.isfinite(ref_cmp)
+            c_fin = torch.isfinite(cand_cmp)
+            if not bool(torch.equal(r_fin, c_fin)):
+                del ref_cmp, cand_cmp
+                return {"case": case_name, "passed": False, "error": "non_finite_output_mismatch"}
+            if bool(r_fin.all().item()):
+                ref_max_abs = float(ref_cmp.float().abs().max().item()) if ref_cmp.numel() > 0 else 0.0
+                eff_atol = hg33.compute_condition_aware_atol(atol, ref_max_abs, case_name)
+                ok = bool(torch.allclose(cand_cmp, ref_cmp, rtol=rtol, atol=eff_atol, equal_nan=False))
+                max_diff = float((cand_cmp.float() - ref_cmp.float()).abs().max().item()) if ref_cmp.numel() > 0 else 0.0
+            else:
+                eff_atol = atol
+                ok = bool(torch.allclose(cand_cmp, ref_cmp, rtol=rtol, atol=eff_atol, equal_nan=True))
+                max_diff = 0.0
         else:
+            eff_atol = atol
             ok = bool(torch.equal(cand_cmp, ref_cmp))
             max_diff = float((cand_cmp.long() - ref_cmp.long()).abs().max().item()) if ref_cmp.numel() > 0 else 0.0
         del ref_cmp, cand_cmp
-        return {"case": case_name, "passed": ok, "max_diff": max_diff}
+        return {"case": case_name, "passed": ok, "max_diff": max_diff, "effective_atol": eff_atol}
 
     # Build OOD cases using CPU reference shapes first so ood-smoke uses minimal VRAM (<200 MiB)!
     torch.manual_seed(seed)
@@ -496,29 +601,109 @@ def run_eval_in_process(
                 }
         return {"task_id": task_id, "mode": mode, "all_pass": True, "cases": case_results}
 
-    # Full final evaluation: 5 canonical (1 in --ref-dry-run) + all OOD cases
+    # Pre-check static v3.3 pure-FP32 precision lint (covers INT8/FP16/BF16 + tl.dot IEEE + sm80 traps)
+    ast_rej = [] if ref_dry_run else hg33.hard_gate_v33_pre_eval_lint(candidate_path.read_bytes())
+    if ast_rej and mode == "final":
+        return {
+            "task_id": task_id,
+            "mode": mode,
+            "contract_id": hg33.FINAL_AUDIT_CONTRACT,
+            "gate_profile": gate_profile,
+            "source": str(candidate_path),
+            "all_pass": False,
+            "strict_correct": False,
+            "adv_6dist_passed": False,
+            "valid": True,
+            "correct": False,
+            "ast_v33_rejects": ast_rej,
+            "candidate_ms": None,
+            "reference_ms": None,
+            "speedup_eager": None,
+            "failure": {"type": "StaticHardGateV33Failed", "reason": str(ast_rej[0])},
+        }
+
+    # Full final evaluation: 5 canonical (1 in --ref-dry-run) + all OOD cases + 5 adversarial FP32 distributions (6 total with canon)
     n_canon = 1 if ref_dry_run else 5
+    canon_sample_meta: list[Any] = []
     for i in range(n_canon):
         torch.manual_seed(seed + i)
         torch.cuda.manual_seed_all(seed + i)
-        inps = [t.to(device) if isinstance(t, torch.Tensor) else t for t in ref_mod.get_inputs()]
+        inps_cpu = list(ref_mod.get_inputs())
+        if i == 0:
+            canon_sample_meta = [
+                (tuple(t.shape), t.dtype, True) if isinstance(t, torch.Tensor) else (t, None, False)
+                for t in inps_cpu
+            ]
+        inps = [t.to(device) if isinstance(t, torch.Tensor) else t for t in inps_cpu]
+        del inps_cpu
         case_results.append(check_one(f"canon_{i}", inps, guard=use_guard))
         del inps
         torch.cuda.empty_cache()
+
     for cname, c_in in ood_cases:
         case_results.append(check_one(cname, c_in, guard=use_guard))
         del c_in
     del ood_cases
     torch.cuda.empty_cache()
 
-    all_correct = all(c["passed"] for c in case_results)
+    # Real HardGate v3.3 6-distribution adversarial numerical stress (wired directly into final verdict!)
+    adv_results: list[dict[str, Any]] = []
+    if not ref_dry_run and canon_sample_meta:
+        ref_src_low = reference_path.read_text(encoding="utf-8", errors="replace").lower()
+        is_prob_simplex = ("kldiv" in ref_src_low) or ("kl_div" in ref_src_low)
+        adv_dists = ("randn", "outlier_500", "sharp_5x", "high_offset_low_var", "impulse_2p30")
+        for d_idx, dname in enumerate(adv_dists):
+            adv_inps: list[Any] = []
+            capped_shape = False
+            for m_idx, (sh_or_val, dt, is_t) in enumerate(canon_sample_meta):
+                if is_t and dt is not None and dt.is_floating_point:
+                    # Cap batch dim on ultra-huge tensors (>256M elems) while preserving trailing dims
+                    sh = list(sh_or_val)
+                    numel = 1
+                    for dim_v in sh:
+                        numel *= int(dim_v)
+                    if numel > 256 * 1024 * 1024 and len(sh) >= 2:
+                        scale_b = max(1, int(sh[0] * (128 * 1024 * 1024) // max(1, numel)))
+                        capped_shape |= scale_b != sh[0]
+                        sh[0] = scale_b
+                    t_adv = hg33.make_adversarial_tensor(
+                        tuple(sh), dt, dname, seed=3042 + d_idx * 17 + m_idx, is_prob_simplex=is_prob_simplex
+                    ).to(device)
+                    adv_inps.append(t_adv)
+                    del t_adv
+                elif is_t:
+                    # Recreate non-float (e.g. index/target) tensor safely from get_inputs()
+                    torch.manual_seed(3042 + d_idx)
+                    orig_in = list(ref_mod.get_inputs())[m_idx]
+                    adv_inps.append(orig_in.to(device) if isinstance(orig_in, torch.Tensor) else orig_in)
+                    del orig_in
+                else:
+                    adv_inps.append(sh_or_val)
+            try:
+                r_adv = check_one(f"adv_{dname}", adv_inps, guard=use_guard, capped_shape=capped_shape)
+                adv_results.append(r_adv)
+                if not r_adv.get("skipped"):
+                    case_results.append(r_adv)
+            finally:
+                del adv_inps
+                torch.cuda.empty_cache()
+
+    adv_summary = _adversarial_summary(adv_results, required=not ref_dry_run)
+    adv_6dist_passed = adv_summary["adv_6dist_passed"]
+    all_correct = all(c["passed"] for c in case_results) and adv_6dist_passed
     if not all_correct:
-        first_fail = next(c for c in case_results if not c["passed"])
+        first_fail = next((c for c in case_results if not c["passed"]),
+                          {"case": "adversarial", "error": "No applicable adversarial cases"})
         return {
             "task_id": task_id,
             "mode": mode,
+            "gate_profile": gate_profile,
             "source": str(candidate_path),
             "all_pass": False,
+            "strict_correct": False,
+            "contract_id": hg33.FINAL_AUDIT_CONTRACT,
+            **adv_summary,
+            "cases": case_results,
             "valid": True,
             "correct": False,
             "cases_passed": sum(1 for c in case_results if c["passed"]),
@@ -530,17 +715,30 @@ def run_eval_in_process(
         }
 
     # Interleaved L2-flushed timing (64 MiB flush buffer = 2.67x A30 24 MiB L2)
+    # Probe the warmed path, outside CUDA event timing. A first-call compile is insufficient.
     flush_buf = torch.empty((16 * 1024 * 1024,), dtype=torch.int32, device=device)  # 64 MiB
     torch.manual_seed(seed)
     t_inputs = [t.to(device) if isinstance(t, torch.Tensor) else t for t in ref_mod.get_inputs()]
+    canonical_triton_launches = 0
+    canonical_kernel_names = []
+    counter_backend = None
     with torch.no_grad():
-        for _ in range(warmup):
+        for w_i in range(warmup):
             _ = ref_model(*t_inputs)
-            _ = cand_model(*t_inputs)
+            if w_i == warmup - 1 and not ref_dry_run:
+                with hg33.TritonLaunchCounter() as canon_t_cnt:
+                    _ = cand_model(*t_inputs)
+                canonical_triton_launches = canon_t_cnt.count
+                canonical_kernel_names = sorted(set(canon_t_cnt.kernel_names))
+                counter_backend = canon_t_cnt.backend
+            else:
+                _ = cand_model(*t_inputs)
         torch.cuda.synchronize()
 
         ref_times: list[float] = []
         cand_times: list[float] = []
+        hot_clk: dict[str, Any] | None = None
+        mid_trial = max(0, timing_trials // 2)
         for i in range(timing_trials):
             order = ("ref", "cand") if i % 2 == 0 else ("cand", "ref")
             for who in order:
@@ -559,35 +757,68 @@ def run_eval_in_process(
                     ref_times.append(ms)
                 else:
                     cand_times.append(ms)
+                    if i == mid_trial and hot_clk is None:
+                        hot_clk = hg33.query_gpu_clock_fingerprint(0)
 
+    del _, flush_buf
+    replay = None
+    if not ref_dry_run:
+        # A same-address, changed-value replay after repeated calls detects stale output
+        # caches without forbidding legitimate caches of compiled plans or layout metadata.
+        with torch.no_grad():
+            torch.manual_seed(seed + n_canon)
+            t_inputs, reused = _refresh_timing_inputs(t_inputs, ref_mod.get_inputs(), torch)
+            replay = check_one("canon_replay", t_inputs, guard=use_guard)
+        replay["reused_input_buffers"] = reused
+        case_results.append(replay)
+    total_triton_launches = sum(c.get("triton_launches", 0) for c in case_results)
+    execution_ok = ref_dry_run or (canonical_triton_launches >= 1 and replay.get("triton_launches", 0) >= 1)
+    all_correct = all_correct and (replay is None or replay["passed"])
+    strict_ok = bool(all_correct and not ast_rej and execution_ok)
     ref_med = statistics.median(ref_times)
     cand_med = statistics.median(cand_times)
     speedup = ref_med / cand_med if cand_med > 0 else 0.0
-    clk = hg33.query_gpu_clock_fingerprint(0)
+    clk = hot_clk if (hot_clk is not None and hot_clk.get("available")) else hg33.query_gpu_clock_fingerprint(0)
     l3_verdict = None
-    final_pass = True
+    final_pass = strict_ok
     if is_l3_fusion and not ref_dry_run:
-        ast_rej = hg33.hard_gate_v33_pre_eval_lint(candidate_path.read_bytes())
         l3_verdict = hg33.check_l3_fusion_gate(
             ast_rejects=ast_rej,
-            all_dist_passed=True,
+            all_dist_passed=bool(all_correct and adv_6dist_passed),
             custom_triton_launches=total_triton_launches,
+            canonical_triton_launches=canonical_triton_launches,
             speedup_eager=speedup,
         )
-        final_pass = bool(l3_verdict["passed"])
+        final_pass = strict_ok and bool(l3_verdict["passed"])
+    failure = None
+    if not all_correct:
+        failure = {"type": "ReplayFailed", "reason": replay.get("error") or str(replay.get("max_diff"))}
+    elif not execution_ok:
+        failure = {"type": "MissingTritonLaunch", "reason": "Warm or replay path lacks Triton launch evidence"}
     return {
         "task_id": task_id,
         "mode": mode,
         "gate_profile": gate_profile,
         "source": str(candidate_path),
-        "contract_id": "strict-universal-final-v3.3" if (v33_extra_ood or is_l3_fusion) else "strict-universal-final-v2",
+        "contract_id": hg33.FINAL_AUDIT_CONTRACT,
         "all_pass": final_pass,
+        "strict_correct": strict_ok,
+        **adv_summary,
+        "cases": case_results,
+        "execution_verified": execution_ok and not ref_dry_run,
+        "canonical_launch_backend": counter_backend,
+        "canonical_kernel_names": canonical_kernel_names,
+        "replay": replay,
+        **({"failure": failure} if failure else {}),
         "valid": True,
-        "correct": True,
-        "cases_passed": len(case_results),
+        "correct": bool(all_correct and adv_6dist_passed),
+        "cases_passed": sum(c["passed"] for c in case_results),
         "cases_total": len(case_results),
         "custom_triton_launches": total_triton_launches,
+        "triton_kernel_launches": total_triton_launches,
+        "canonical_triton_launches": canonical_triton_launches,
         "l3_gate_verdict": l3_verdict,
+        "l3_fusion_gate": l3_verdict,
         "candidate_ms": round(cand_med, 6),
         "reference_ms": round(ref_med, 6),
         "speedup_eager": round(speedup, 6),
@@ -652,6 +883,12 @@ def main() -> int:
         if tmp_file is not None:
             tmp_file.unlink(missing_ok=True)
 
+    if args.mode == "final":
+        import hard_gate_v33 as hg33
+        res.setdefault("contract_id", hg33.FINAL_AUDIT_CONTRACT)
+        res.setdefault("strict_correct", False)
+        res.setdefault("adv_6dist_passed", False)
+        res["ref_dry_run"] = args.ref_dry_run
     out_txt = json.dumps(res, indent=2, ensure_ascii=False)
     if args.output is not None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
